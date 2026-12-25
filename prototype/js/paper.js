@@ -59,10 +59,11 @@ const BACKTEST = {
 };
 
 const DATA_SOURCES = [
-  { name: '国内期货行情（CTP / 模拟）', type: '行情', status: '正常', delay: '< 1s', cover: '26 主力', updated: '14:32:05', conf: '高' },
-  { name: '国际期货行情（LME / COMEX 等）', type: '行情', status: '模拟', delay: '延迟', cover: '10 标的', updated: '14:30:00', conf: '中' },
-  { name: '交易所库存 / 仓单', type: '基本面', status: '正常', delay: '日频', cover: '18 品种', updated: '12-24 收盘', conf: '高' },
-  { name: '全球资讯（中 / 英）', type: '资讯', status: '正常', delay: '< 5min', cover: '11 条', updated: '14:20', conf: '中高' },
-  { name: '宏观数据（利率 / 通胀 / 汇率）', type: '宏观', status: '模拟', delay: '日频', cover: '—', updated: '12-24', conf: '中' },
-  { name: '产业链付费数据', type: '产业', status: '未接入', delay: '—', cover: 'V2', updated: '—', conf: '—' }
+  { name: '国内期货行情（CTP 接口规划 · 示例源）', type: '行情', status: '模拟', delay: '< 1s（示例）', cover: '26 主力', updated: '14:32:05', conf: '高（模拟）' },
+  { name: '国际期货行情（示例源）', type: '行情', status: '模拟', delay: '延迟（示例）', cover: '10 标的', updated: '14:30:00', conf: '中（模拟）' },
+  { name: '交易所库存 / 仓单（示例口径）', type: '基本面', status: '模拟', delay: '日频（示例）', cover: '8 品种', updated: '12-24 收盘', conf: '高（模拟）' },
+  { name: '全球资讯（示例内容）', type: '资讯', status: '模拟', delay: '< 5min（示例）', cover: '11 条', updated: '14:20', conf: '中（模拟）' },
+  { name: '宏观数据（示例源）', type: '宏观', status: '模拟', delay: '日频（示例）', cover: '—', updated: '12-24', conf: '中（模拟）' },
+  { name: '产业链付费数据', type: '产业', status: '未接入', delay: '—', cover: 'V2', updated: '—', conf: '—' },
+  { name: '模型 API（DeepSeek）', type: 'AI', status: '未接入', delay: '—', cover: '原型规则推演', updated: '—', conf: '—' }
 ];
