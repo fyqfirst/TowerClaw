@@ -85,12 +85,23 @@ UNIVERSAL_MOCK_KEYS: Dict[str, Any] = {
 }
 
 
+def _detect_role(user_text: str) -> str:
+    try:
+        parsed = json.loads(user_text)
+        if isinstance(parsed, dict):
+            role = parsed.get("ROLE") or parsed.get("role")
+            if role:
+                return str(role)
+    except (ValueError, TypeError):
+        pass
+    if "ROLE:" in user_text:
+        return user_text.split("ROLE:", 1)[1].split()[0].strip('"', ",")
+    return "unknown"
+
+
 def mock_report_for(messages: List[Dict[str, str]]) -> Dict[str, Any]:
     user_text = "\n".join(str(m.get("content", "")) for m in messages if m.get("role") == "user")
-    role = "unknown"
-    marker = "ROLE:"
-    if marker in user_text:
-        role = user_text.split(marker, 1)[1].split()[0].strip('"', ",")
+    role = _detect_role(user_text)
     payload = dict(UNIVERSAL_MOCK_KEYS)
     payload["summary"] = "mock 报告（role=%s）" % role
     payload["role"] = role

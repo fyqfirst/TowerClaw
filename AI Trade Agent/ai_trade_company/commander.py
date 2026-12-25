@@ -235,7 +235,8 @@ class Commander:
     def report_summary(cycle_result: Dict[str, Any]) -> str:
         synthesis = cycle_result.get("synthesis") or {}
         report = synthesis.get("report") or {}
-        data = report.get("data") or {}
+        payload = report.get("payload") or report
+        data = payload.get("data") or {}
         return json.dumps(
             {
                 "root_task_id": cycle_result.get("root_task_id"),
