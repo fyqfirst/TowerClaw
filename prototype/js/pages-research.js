@@ -28,7 +28,11 @@ function researchTabContent(v) {
       <div class="metric"><div class="k">阻力位</div><div class="v">${fmtPrice(v.price * 1.022)}</div><div class="s">前高 / 密集区</div></div>
       <div class="metric"><div class="k">波动率 ATR</div><div class="v">${(v.price * 0.011).toFixed(priceDigits(v.price))}</div><div class="s">约 1.1% / 日</div></div>
       <div class="metric"><div class="k">多周期共振</div><div class="v accent">${v.dir === 'long' ? '偏多' : '偏空'}</div><div class="s">日线 + 60 分钟一致</div></div>
-    </div><p class="card-sub" style="margin:12px 2px 0;line-height:1.6">技术面仅作为多维证据之一（权重 30%），不单独决定交易方向。指标口径与阈值将在正式版配置。</p>`;
+    </div>
+    <div class="kv-row" style="margin-top:10px"><span class="kv-k">合约</span><span class="kv-v">${v.contract}（主力识别中 · 示例）</span></div>
+    <div class="kv-row"><span class="kv-k">最后交易日</span><span class="kv-v">${contractInfo(v).lastTrade}</span></div>
+    <div class="kv-row"><span class="kv-k">换月</span><span class="kv-v">${contractInfo(v).roll}</span></div>
+    <p class="card-sub" style="margin:10px 2px 0;line-height:1.6">技术面仅作为多维证据之一（权重 30%），不单独决定交易方向。合约月份为示例映射，正式版由合约主数据动态维护。</p>`;
   }
   if (tab === '资金持仓') {
     return `<div class="metric-grid" style="margin-bottom:12px">
