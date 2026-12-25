@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from datetime import datetime
 
+from ai_trade_company.commander import Commander
 from ai_trade_company.models import Priority, Status
 from tests.helpers import FixedClock, build_env
 
@@ -54,6 +55,9 @@ class TestCommander(unittest.TestCase):
         self.assertEqual(payload["agent"], "commander")
         self.assertIn("consensus", payload["data"])
         self.assertEqual(result["synthesis"]["status"], Status.DONE)
+        summary = Commander.report_summary(result)
+        self.assertIn("mock 报告（role=commander）", summary)
+        self.assertIn("consensus", summary)
 
         budget = env["gateway"].budget_status()
         self.assertEqual(budget["spent_cny"], 0.0)

@@ -32,6 +32,9 @@ class Commander:
         child_ids = self._plan_children(root, symbols, cycle_date)
         results = self._dispatch(exclude={root.id})
         synthesis = self._run_to_completion(root.id)
+        report = self.tc.report_for_task(root.id)
+        if report is not None:
+            synthesis["report"] = report
         tasks = [self.tc.get(tid) for tid in child_ids]
         return {
             "root_task_id": root.id,
