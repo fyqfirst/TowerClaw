@@ -1,0 +1,315 @@
+"""TowerClaw V1.5 FastAPI layer (mock data, local prototype).
+
+Run:  python3 -m uvicorn backend.api.main:app --reload --port 8000
+Docs: http://127.0.0.1:8000/docs
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+from dataclasses import asdict
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from backend.data import mock
+from backend.services.state import ApiError, AppState
+
+DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "towerclaw.db")
+
+
+class ConfigUpdate(BaseModel):
+    key: str
+    value: float
+
+
+class EmergencyBody(BaseModel):
+    stop: bool
+
+
+class WatchBody(BaseModel):
+    code: str
+
+
+def _contract_info(contract: str) -> dict:
+    digits = "".join(ch for ch in contract if ch.isdigit())
+    if len(digits) == 4:
+        year, month = 2000 + int(digits[:2]), int(digits[2:])
+        return {"month": "%d-%02d" % (year, month),
+                "last_trade": "%d-%02d-15（示例）" % (year, month),
+                "roll": "到期前一个月逐步移仓（示例）"}
+    return {"month": "—", "last_trade": "示例", "roll": "示例"}
+
+
+def create_app(db_path: Optional[str] = None) -> FastAPI:
+    app = FastAPI(
+        title="TowerClaw V1.5 API",
+        version="1.5.0",
+        description="AI 期货研究与交易决策系统原型 API（全部为模拟数据，未接入真实行情 / 模型 / 交易接口）",
+    )
+    app.add_middleware(
+        CORSMiddleware, allow_origins=["*"], allow_credentials=True,
+        allow_methods=["*"], allow_headers=["*"],
+    )
+
+    state = AppState(db_path or os.environ.get("TOWERCLAW_DB", DEFAULT_DB))
+    app.state.tower = state
+
+    @app.exception_handler(ApiError)
+    async def _api_error(_request, exc: ApiError):
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
+
+    # ---------- meta ----------
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok", "version": "1.5.0", "data": "mock",
+                "note": "全部为模拟数据；未接入真实行情 / 模型 API / 交易接口"}
+
+    @app.get("/api/meta")
+    def meta():
+        return {
+            "data_status": "模拟",
+            "disclaimer": "原型 V1.5 · 全部行情 / 资讯 / 分析 / 交易均为模拟数据，不构成投资建议。",
+            "sectors": ["黑色", "有色", "能化", "农产品", "贵金属", "金融"],
+            "config": state.get_config(),
+            "contract_map": mock.CONTRACT_MAP,
+            "tick_map": mock.TICK_MAP,
+            "instruments": [asdict(v) for v in state.instruments.values()],
+        }
+
+    @app.get("/api/instruments")
+    def instruments():
+        return [asdict(v) for v in state.instruments.values()]
+
+    @app.get("/api/instruments/{code}")
+    def instrument_detail(code: str):
+        inst = state.instrument(code)
+        fund = state.fundamentals.get(inst.code)
+        return {
+            "instrument": asdict(inst),
+            "fundamental": asdict(fund) if fund else None,
+            "fundamental_status": "模拟" if fund else "未接入",
+            "contract_info": _contract_info(inst.contract),
+            "meta": {"type": "模拟", "status": "正常（模拟）", "source": inst.exchange + " 行情（模拟）",
+                     "data_time": "2026-12-25 14:32", "updated_at": "14:32:05", "confidence": "高（模拟）"},
+        }
+
+    # ---------- cockpit / news ----------
+    @app.get("/api/cockpit")
+    def cockpit():
+        vals = list(state.instruments.values())
+        longs = sorted([v for v in vals if v.signal_dir == "long"], key=lambda x: -x.score)[:5]
+        shorts = sorted([v for v in vals if v.signal_dir == "short"], key=lambda x: -x.score)[:5]
+        sectors = {}
+        for s in ["黑色", "有色", "能化", "农产品", "贵金属", "金融"]:
+            arr = [v for v in vals if v.sector == s]
+            sectors[s] = round(sum(v.trend for v in arr) / len(arr)) if arr else 0
+        return {
+            "data_status": "模拟",
+            "counts": {"instruments": len(vals), "candidates": 12, "watch": 5 + len(state.watchlist)},
+            "market_trend_strength": 76,
+            "daily_summary": {
+                "model": "deepseek-reasoner（示例 / 未接入真实 API）",
+                "snapshot": "2026-12-25 08:45（模拟）",
+                "points": [
+                    "海外：美联储纪要偏鹰、美元走强，有色与贵金属承压；LME 铜高位震荡。",
+                    "国内：11 月 PMI 回升，黑色系情绪回暖；螺纹钢、铁矿石放量突破。",
+                    "能化：OPEC+ 维持减产支撑油价，SC 内盘偏弱；甲醇 / 纯碱维持空头结构。",
+                    "风险：今晚 21:30 美国 PCE、周六 02:00 FOMC，建议控制隔夜仓位。",
+                ],
+            },
+            "leaderboards": {
+                "long": [{"code": v.code, "name": v.name, "sector": v.sector, "score": v.score, "chg_pct": v.chg_pct} for v in longs],
+                "short": [{"code": v.code, "name": v.name, "sector": v.sector, "score": v.score, "chg_pct": v.chg_pct} for v in shorts],
+            },
+            "heatmap": [{"code": v.code, "name": v.name, "sector": v.sector, "score": v.score,
+                         "trend": v.trend, "dir": v.signal_dir} for v in
+                        sorted(vals, key=lambda x: -x.score)],
+            "sector_trend": sectors,
+            "global": mock.global_feed(),
+            "events": mock.EVENTS,
+            "alerts": mock.ALERTS,
+            "emergency": state.emergency,
+        }
+
+    @app.get("/api/news")
+    def news(cat: Optional[str] = None, code: Optional[str] = None):
+        rows = mock.NEWS_FEED
+        if cat and cat != "全部":
+            rows = [n for n in rows if n["cat"] == cat]
+        if code:
+            rows = [n for n in rows if code.upper() in n["codes"]]
+        return {"data_status": "模拟", "items": rows}
+
+    # ---------- analysis / plan / config / risk ----------
+    @app.get("/api/analysis/{code}")
+    def analysis(code: str):
+        return state.analysis(code)
+
+    @app.get("/api/plan/{code}")
+    def plan(code: str):
+        return state.plan(code)
+
+    @app.get("/api/config")
+    def get_config():
+        return state.get_config()
+
+    @app.put("/api/config")
+    def put_config(body: ConfigUpdate):
+        return {"config": state.update_config(body.key, body.value)}
+
+    @app.get("/api/risk")
+    def risk():
+        return {
+            "data_status": "模拟",
+            "rules": state.risks(),
+            "exposure": state.exposure(),
+            "account": state.account(),
+            "emergency": state.emergency,
+            "config": state.get_config(),
+        }
+
+    @app.post("/api/risk/emergency")
+    def emergency(body: EmergencyBody):
+        return {"emergency": state.set_emergency(body.stop)}
+
+    # ---------- watchlist / orders / paper / sim ----------
+    @app.get("/api/watchlist")
+    def watchlist():
+        return {"items": state.watchlist, "emergency": state.emergency}
+
+    @app.post("/api/watchlist")
+    def add_watch(body: WatchBody):
+        return {"item": state.add_watch(body.code), "items": state.watchlist}
+
+    @app.delete("/api/watchlist/{code}")
+    def remove_watch(code: str):
+        state.remove_watch(code)
+        return {"items": state.watchlist}
+
+    @app.post("/api/watchlist/{code}/order")
+    def watch_order(code: str):
+        return {"order": state.watch_to_order(code), "items": state.watchlist}
+
+    @app.get("/api/orders")
+    def orders():
+        return {"orders": state.orders}
+
+    @app.post("/api/orders/{order_id}/cancel")
+    def cancel_order(order_id: str):
+        return {"order": state.cancel_order(order_id)}
+
+    @app.post("/api/sim/run")
+    def sim_run():
+        return state.run_sim()
+
+    @app.post("/api/sim/check-stops")
+    def sim_check_stops():
+        return state.check_stops()
+
+    @app.get("/api/paper")
+    def paper():
+        return {
+            "data_status": "模拟",
+            "account": state.account(),
+            "positions": [asdict(p) for p in state.positions],
+            "orders": state.orders,
+            "trades": [asdict(t) for t in state.trades],
+            "equity_curve": state.equity_curve,
+            "exposure": state.exposure(),
+        }
+
+    # ---------- verify / admin ----------
+    @app.get("/api/predictions")
+    def predictions():
+        return {"data_status": "模拟记录", "items": state.predictions}
+
+    @app.get("/api/backtest")
+    def backtest():
+        return {"data_status": "模拟回测（合成行情）", **mock.BACKTEST}
+
+    @app.get("/api/data-quality")
+    def data_quality():
+        return {"data_status": "模拟", "sources": mock.DATA_SOURCES}
+
+    @app.get("/api/admin")
+    def admin():
+        return {
+            "models": [
+                {"name": "deepseek-chat", "type": "轻量模型", "role": "新闻去重 / 分类 / 摘要、一般任务", "status": "未接入（原型）"},
+                {"name": "deepseek-reasoner（R1）", "type": "推理模型", "role": "综合研判 / 反向验证 / 研究报告 / 复盘归因", "status": "未接入（原型）"},
+            ],
+            "agents": [
+                {"name": "行情分析", "mode": "程序（指标计算）", "note": "角色化呈现，不单独调模型"},
+                {"name": "资金分析", "mode": "程序（量仓计算）", "note": "角色化呈现"},
+                {"name": "基本面分析", "mode": "程序 + 免费库存口径", "note": "角色化呈现"},
+                {"name": "国际资讯", "mode": "deepseek-chat 摘要", "note": "仅重点品种 / 新闻"},
+                {"name": "宏观分析", "mode": "程序 + 资讯摘要", "note": "角色化呈现"},
+                {"name": "跨市场分析", "mode": "程序（比价 / 相关）", "note": "角色化呈现"},
+                {"name": "综合研判", "mode": "deepseek-reasoner", "note": "4 个关键 LLM 节点之一"},
+                {"name": "反向验证", "mode": "deepseek-reasoner", "note": "4 个关键 LLM 节点之一"},
+                {"name": "风险控制", "mode": "确定性程序", "note": "AI 不可绕过"},
+                {"name": "交易计划 / 复盘", "mode": "程序 + deepseek-reasoner", "note": "复盘归因节点"},
+            ],
+            "tasks": [
+                {"node": "国内开盘前", "task": "汇总海外市场、隔夜新闻、重要事件", "status": "运行", "trigger": "08:30"},
+                {"node": "开盘前研究", "task": "生成今日重点观察品种与风险提示", "status": "运行", "trigger": "08:50"},
+                {"node": "交易时段", "task": "更新行情、扫描异动、触发条件预警", "status": "定时快照", "trigger": "每 1–5 分钟"},
+                {"node": "午间休市", "task": "更新上午分析、检查机会变化", "status": "运行", "trigger": "11:35"},
+                {"node": "国内收盘后", "task": "全市场复盘、更新趋势与候选名单", "status": "运行", "trigger": "15:10"},
+                {"node": "夜盘前", "task": "关注海外变化、事件与夜盘风险", "status": "运行", "trigger": "20:45"},
+                {"node": "每日结束", "task": "汇总信号表现、模拟交易、错误归因", "status": "运行", "trigger": "23:10"},
+            ],
+            "cost": {
+                "today": 1.84, "day_limit": 5.0, "month": 28.60, "month_limit": 100.0,
+                "policy": "超限降级为纯程序、不调 AI",
+                "breakdown": [
+                    {"node": "资讯去重 / 分类 / 摘要", "model": "deepseek-chat", "cost": 0.42, "calls": 12},
+                    {"node": "重点品种综合研判", "model": "deepseek-reasoner", "cost": 0.86, "calls": 3},
+                    {"node": "反向验证", "model": "deepseek-reasoner", "cost": 0.38, "calls": 3},
+                    {"node": "研究报告 / 复盘", "model": "deepseek-reasoner", "cost": 0.18, "calls": 2},
+                ],
+                "note": "全部为模拟计费数据；未接入真实模型 API",
+            },
+            "audit": state.audit_log,
+        }
+
+    @app.get("/api/audit")
+    def audit():
+        return {"items": state.audit_log}
+
+    # ---------- WebSocket skeleton ----------
+    @app.websocket("/ws")
+    async def ws_endpoint(websocket: WebSocket):
+        await websocket.accept()
+        await websocket.send_json({
+            "type": "hello", "version": "1.5.0", "data": "模拟",
+            "message": "TowerClaw V1.5 WebSocket skeleton（模拟，不含真实推送）",
+        })
+        try:
+            while True:
+                await asyncio.sleep(2)
+                await websocket.send_json({
+                    "type": "tick", "emergency": state.emergency,
+                    "positions": len(state.positions), "orders": len(state.orders),
+                    "data": "模拟",
+                })
+        except WebSocketDisconnect:
+            return
+
+    @app.get("/")
+    def root():
+        return {"name": "TowerClaw V1.5 API", "docs": "/docs", "health": "/api/health", "data": "mock"}
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)
