@@ -179,11 +179,13 @@ function onInput(e) {
 }
 
 function boot() {
+  loadPersist();
   applyHash();
   buildShell();
   render();
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
+  window.addEventListener('hashchange', () => { applyHash(); render(); });
   (function tick() {
     const base = new Date(2026, 11, 25, 14, 32, 10).getTime(), start = Date.now(), pad = (n) => String(n).padStart(2, '0');
     function upd() {
