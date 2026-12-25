@@ -37,7 +37,7 @@ function buildShell() {
           <div class="avatar">Y</div>
         </div>
       </header>
-      <div class="mockbar">⚠ 原型 V1.1 · 本页全部行情 / 资讯 / 分析 / 交易均为<b>模拟数据</b>，非真实市场信息，不构成投资建议；数据来源与时间仅用于演示。</div>
+      <div class="mockbar">⚠ 原型 V1.5 · 本页全部行情 / 资讯 / 分析 / 交易均为<b>模拟数据</b>，非真实市场信息，不构成投资建议；数据来源、来源机构与时间均为示例，未接入真实模型 API 与交易接口。</div>
       <main class="content" id="content"></main>
     </div>
   </div>`;
