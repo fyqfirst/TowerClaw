@@ -1,18 +1,14 @@
 """Mock dataset for V1.5 API demo. ALL data is simulation only (not real market data)."""
 from __future__ import annotations
 
+from datetime import date
 from typing import Dict, List
 
 from backend.core.models import Fundamental, GlobalQuote, Instrument, NewsItem, Position, Trade
+from backend.data.contracts import EXCHANGE_OF, main_contract_code
 
-CONTRACT_MAP = {
-    "RB": "RB2705", "CU": "CU2702", "I": "I2705", "SC": "SC2702", "JM": "JM2705",
-    "SA": "SA2705", "MA": "MA2705", "M": "M2705", "AU": "AU2702", "AG": "AG2702",
-    "J": "J2705", "TA": "TA2705", "P": "P2705", "HC": "HC2705", "SR": "SR2705",
-    "AL": "AL2702", "FG": "FG2705", "Y": "Y2705", "ZN": "ZN2702", "CF": "CF2705",
-    "RU": "RU2705", "NI": "NI2702", "IF": "IF2701", "AP": "AP2705", "LH": "LH2705",
-    "T": "T2703",
-}
+REF_DATE = date(2026, 12, 25)
+CONTRACT_MAP = {code: main_contract_code(code, REF_DATE) for code in EXCHANGE_OF}
 TICK_MAP = {
     "RB": 1, "CU": 10, "I": 0.5, "SC": 0.1, "JM": 0.5, "SA": 1, "MA": 1, "M": 1,
     "AU": 0.02, "AG": 1, "J": 0.5, "TA": 2, "P": 2, "HC": 1, "SR": 1, "AL": 5,
@@ -158,10 +154,10 @@ def global_feed() -> List[dict]:
 
 def positions() -> List[Position]:
     return [
-        Position("RB", "RB2705", "螺纹钢", "long", 1, 3480, 3524, 10, 3418),
-        Position("M", "M2705", "豆粕", "long", 1, 2990, 3021, 10, 2936),
-        Position("SA", "SA2705", "纯碱", "short", 1, 1450, 1426, 20, 1476),
-        Position("HC", "HC2705", "热卷", "long", 1, 3650, 3688, 10, 3584),
+        Position("RB", CONTRACT_MAP["RB"], "螺纹钢", "long", 1, 3480, 3524, 10, 3418),
+        Position("M", CONTRACT_MAP["M"], "豆粕", "long", 1, 2990, 3021, 10, 2936),
+        Position("SA", CONTRACT_MAP["SA"], "纯碱", "short", 1, 1450, 1426, 20, 1476),
+        Position("HC", CONTRACT_MAP["HC"], "热卷", "long", 1, 3650, 3688, 10, 3584),
     ]
 
 
