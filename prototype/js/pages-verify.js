@@ -36,10 +36,11 @@ function verifyRiskBody() {
       <div class="card-body"><div class="card-sub" style="margin-bottom:6px">板块保证金敞口（占权益）</div>${expoRows}
         <div class="expo-row"><div class="expo-k">现金</div><div class="bar"><i style="width:${cash}%;background:#33455f"></i></div><div class="expo-v">${cash.toFixed(1)}%</div></div>
         <hr class="sep"/><div class="card-sub" style="margin-bottom:8px">方向分布</div>
-        <div style="display:flex;gap:10px"><div class="metric" style="flex:1"><div class="k">多头</div><div class="v up">${longCount} 笔</div><div class="s">${POSITIONS.filter((p) => p.dir === 'long').map((p) => p.code).join(' / ')}</div></div><div class="metric" style="flex:1"><div class="k">空头</div><div class="v down">${shortCount} 笔</div><div class="s">${POSITIONS.filter((p) => p.dir === 'short').map((p) => p.code).join(' / ')}</div></div></div>
+        <div style="display:flex;gap:10px"><div class="metric" style="flex:1"><div class="k">多头</div><div class="v up">${longCount} 笔</div><div class="s">${positions.filter((p) => p.dir === 'long').map((p) => p.code).join(' / ')}</div></div><div class="metric" style="flex:1"><div class="k">空头</div><div class="v down">${shortCount} 笔</div><div class="s">${positions.filter((p) => p.dir === 'short').map((p) => p.code).join(' / ')}</div></div></div>
         <hr class="sep"/><div class="card-sub" style="margin-bottom:6px">人工控制</div>
         <button class="btn btn-danger btn-block btn-lg" data-action="stop-open">■ 人工紧急停止</button>
-        <div class="card-sub" style="margin-top:6px;text-align:center">触发后立即停止新开仓并进入风控模式</div>
+        ${state.emergency ? `<button class="btn btn-block" style="margin-top:8px" data-action="restore-emergency">确认恢复交易（需人工）</button>` : ''}
+        <div class="card-sub" style="margin-top:6px;text-align:center">持久化状态（原型 localStorage）；正式版由后端风控网关执行，含权限与审批</div>
       </div></div>
     <div class="card c12"><div class="card-head"><div class="card-title">${icon('news', 14)} 风险告警</div><div class="card-sub">实时 / 定时</div></div><div class="card-body">${alerts}</div></div>
   </div>`;
@@ -110,7 +111,9 @@ function verifyDataBody() {
   <div class="grid-12">
     <div class="card c8"><div class="card-head"><div class="card-title">${icon('verify', 14)} 数据源健康度</div><div class="card-sub">行情 · 资讯 · 基本面 · 宏观</div></div>
       <div class="card-body tight"><table class="table"><thead><tr><th class="l">数据源</th><th class="c">类型</th><th class="c">状态</th><th class="c">延迟</th><th class="c">覆盖</th><th class="l">最后更新</th><th class="c">可信度</th></tr></thead><tbody>${rows}</tbody></table>
-        <div class="card-sub" style="padding:10px 8px 4px">原型数据均为模拟；正式版将接入 CTP 行情、交易所公开口径、资讯源与 DeepSeek，并持续监控质量。</div></div></div>
+        <div class="chips" style="padding:10px 8px 2px"><span class="tag amber">模拟</span><span class="tag">已连接</span><span class="tag">正常</span><span class="tag">延迟</span><span class="tag">部分缺失</span><span class="tag">异常</span><span class="tag">未接入</span><span class="tag">断开</span></div>
+        <div class="card-sub" style="padding:4px 8px 4px">状态口径：区分“接口连接”与“数据有效”。原型全部为模拟数据；正式版接入 CTP 行情、交易所公开口径、资讯源与 DeepSeek，并持续监控质量。</div>
+        <div class="banner banner-info" style="margin:8px 8px 4px"><span class="bi">i</span><span>合约主数据：主力合约示例已按 2026-12 之后月份更新（如 RB2705 / CU2702 / I2705）；健康检查与换月由合约主数据动态维护。</span></div></div></div>
     <div class="card c4"><div class="card-head"><div class="card-title">${icon('verify', 14)} 数据治理字段</div><div class="card-sub">每条重要数据的统一属性</div></div>
       <div class="card-body">${checks.map(([k, v]) => `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v" style="font-weight:500;text-align:right;max-width:70%">${v}</span></div>`).join('')}
         <div class="banner banner-info" style="margin-top:10px"><span class="bi">i</span><span>同时需解决国内外时区、节假日、夜盘、换月与计价单位差异。</span></div></div></div>
