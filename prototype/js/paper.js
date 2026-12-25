@@ -14,14 +14,16 @@ const ORDERS_INIT = [
 ];
 state.orders = ORDERS_INIT.slice();
 const TRADES = [
-  { code: 'RB', name: '螺纹钢', dir: 'long', lots: 1, open: 3440, close: 3502, pnl: 620 },
-  { code: 'MA', name: '甲醇', dir: 'short', lots: 1, open: 2530, close: 2487, pnl: 430 },
-  { code: 'M', name: '豆粕', dir: 'long', lots: 1, open: 2960, close: 2931, pnl: -290 },
-  { code: 'SA', name: '纯碱', dir: 'short', lots: 1, open: 1408, close: 1432, pnl: -480 },
-  { code: 'P', name: '棕榈油', dir: 'long', lots: 1, open: 9080, close: 9205, pnl: 1250 },
-  { code: 'SR', name: '白糖', dir: 'long', lots: 1, open: 6060, close: 6110, pnl: 500 },
-  { code: 'HC', name: '热卷', dir: 'long', lots: 1, open: 3620, close: 3602, pnl: -180 }
+  { date: '12-25', code: 'RB', name: '螺纹钢', dir: 'long', lots: 1, open: 3440, close: 3502, pnl: 620 },
+  { date: '12-25', code: 'MA', name: '甲醇', dir: 'short', lots: 1, open: 2530, close: 2487, pnl: 430 },
+  { date: '12-24', code: 'M', name: '豆粕', dir: 'long', lots: 1, open: 2960, close: 2931, pnl: -290 },
+  { date: '12-23', code: 'SA', name: '纯碱', dir: 'short', lots: 1, open: 1408, close: 1432, pnl: -480 },
+  { date: '12-22', code: 'P', name: '棕榈油', dir: 'long', lots: 1, open: 9080, close: 9205, pnl: 1250 },
+  { date: '12-20', code: 'SR', name: '白糖', dir: 'long', lots: 1, open: 6060, close: 6110, pnl: 500 },
+  { date: '12-19', code: 'HC', name: '热卷', dir: 'long', lots: 1, open: 3620, close: 3602, pnl: -180 }
 ];
+state.positions = POSITIONS.map((p) => Object.assign({}, p));
+state.trades = TRADES.map((t) => Object.assign({}, t));
 const REVIEWS = [
   { code: 'RB', date: '12-22', reason: '日线突破 + 增仓', source: 'AI 综合研判', dev: '按计划入场，无偏差', result: '止盈 +620' },
   { code: 'MA', date: '12-18', reason: '空头趋势延续', source: 'AI 综合研判', dev: '入场偏早 0.4%', result: '止盈 +430' },
@@ -33,8 +35,8 @@ const REVIEWS = [
 ];
 const EQUITY_PTS = (function () {
   const r = rngFor('equity'); const pts = []; let v = 50000;
-  for (let i = 0; i < 70; i++) { const t = i / 69, target = 50000 + 1742 * t; v = v * 0.6 + target * 0.4 + (r() - 0.5) * 420; if (i >= 38 && i <= 46) v -= (i - 38) * 95; pts.push(v); }
-  pts[pts.length - 1] = 51742; return pts;
+  for (let i = 0; i < 70; i++) { const t = i / 69, target = 50000 + 3460 * t; v = v * 0.6 + target * 0.4 + (r() - 0.5) * 420; if (i >= 38 && i <= 46) v -= (i - 38) * 95; pts.push(v); }
+  pts[pts.length - 1] = 53460; return pts;
 })();
 
 const PREDICTIONS = [
