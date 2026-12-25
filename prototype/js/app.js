@@ -141,27 +141,74 @@ function onClick(e) {
   }
   else if (a === 'add-watch') {
     if (state.emergency) { toast('已紧急停止，禁止新开仓', 'danger'); return; }
-    const v = byCode[t.dataset.code];
-    const p = planFor(v);
+    const v = byCode[t.dataset.code], p = planFor(v), ai = analysisFor(v);
     if (!p.pass) { toast('风控拦截：该品种不满足资金 / 风险约束，无法加入观察池', 'danger'); return; }
+    if (ai.direction === 'neutral') { toast('AI 研判为中性 / 无法判断，暂不建议加入观察池', 'warn'); return; }
     if (state.watchlist.find((w) => w.code === v.code)) { toast(`${v.name} ${v.code} 已在观察池中`, 'warn'); return; }
-    state.watchlist.push({ code: v.code, entry: p.entry, stop: p.stop, target: p.target1, lots: p.finalLots });
-    toast(`${v.name} ${v.code} 已加入观察池（${p.finalLots} 手，条件触发后生成模拟委托）`, 'ok');
+    state.watchlist.push({ code: v.code, entry: p.entry, stop: p.stop, target: p.target1, lots: p.finalLots, status: '观察中' });
+    audit('加入观察池', `${v.name} ${v.code} · ${p.finalLots} 手 · 触发 ${fmtPrice(p.entry)} / 止损 ${fmtPrice(p.stop)}`);
+    savePersist();
+    toast(`${v.name} ${v.code} 已加入观察池（${p.finalLots} 手，生成“待撮合”演示委托）`, 'ok');
     render();
   }
   else if (a === 'watch-order') {
     if (state.emergency) { toast('已紧急停止，禁止新开仓', 'danger'); return; }
     const w = state.watchlist[+t.dataset.idx]; if (!w) return;
     const v = byCode[w.code];
-    state.orders.unshift({ time: '14:35', code: w.code, name: v.name, dir: v.dir === 'long' ? 'buy' : 'sell', type: '条件单', lots: w.lots, price: w.entry, status: '已生成', note: '由观察池生成（模拟）', fee: Math.round(w.entry * v.mult * state.config.feeRate) });
+    state.orders.unshift({ time: '14:35', code: w.code, name: v.name, dir: v.dir === 'long' ? 'buy' : 'sell', type: '条件单', lots: w.lots, price: w.entry, status: '待撮合', note: '由观察池生成（演示委托 · 待撮合）', fee: 0 });
     state.watchlist.splice(+t.dataset.idx, 1);
-    toast(`已为 ${v.name} ${v.code} 生成模拟委托 ${w.lots} 手`, 'ok');
+    audit('生成演示委托', `${v.name} ${v.code} · ${w.lots} 手 · 待撮合`);
+    savePersist();
+    toast(`已为 ${v.name} ${v.code} 生成“待撮合”演示委托 ${w.lots} 手（需运行演示撮合）`, 'ok');
     state.tabs.trade = 'paper'; state.page = 'trade'; render();
+  }
+  else if (a === 'run-sim') {
+    if (state.emergency) { toast('已紧急停止，禁止撮合新开仓', 'danger'); return; }
+    let filled = 0;
+    state.orders.forEach((o) => {
+      if (o.status !== '待撮合') return;
+      const v = byCode[o.code], cfg = state.config, isBuy = o.dir === 'buy';
+      const pf = planFor(v);
+      if (!pf.pass || o.lots > pf.finalLots) { o.status = '被风控拦截'; o.note = '撮合前风控复核：' + pf.binding + '约束不足'; filled++; return; }
+      const slip = v.price * cfg.slippageRate * (isBuy ? 1 : -1);
+      const fill = roundToTick(o.price + slip, v.tick);
+      const fee = Math.round(fill * v.mult * o.lots * cfg.feeRate);
+      const stop = roundToTick(fill * (isBuy ? 1 - cfg.stopPct / 100 : 1 + cfg.stopPct / 100), v.tick);
+      if (state.emergency) { return; }
+      o.status = '已成交'; o.price = fill; o.fee = fee; o.note = '演示撮合成交（含滑点）';
+      state.positions.push({ code: v.code, contract: v.contract, name: v.name, dir: isBuy ? 'long' : 'short', lots: o.lots, open: fill, price: v.price, mult: v.mult, stop: stop });
+      filled++;
+    });
+    if (filled) { audit('演示撮合', `处理 ${filled} 笔委托（本地模拟规则）`); toast(`演示撮合完成：处理 ${filled} 笔（本地模拟规则，非真实撮合）`, 'ok'); }
+    else toast('没有待撮合委托', 'warn');
+    savePersist(); render();
+  }
+  else if (a === 'check-stops') {
+    if (state.emergency) { toast('已紧急停止，暂不支持自动止损检查', 'danger'); return; }
+    let closed = 0; const remain = [];
+    (state.positions || []).forEach((p) => {
+      const v = byCode[p.code];
+      const hit = p.dir === 'long' ? p.price <= p.stop : p.price >= p.stop;
+      if (hit) {
+        const exit = p.stop, pnl = (p.dir === 'long' ? exit - p.open : p.open - exit) * p.mult * p.lots;
+        state.trades.push({ date: '12-25', code: p.code, name: p.name, dir: p.dir, lots: p.lots, open: p.open, close: exit, pnl: Math.round(pnl) });
+        closed++;
+      } else remain.push(p);
+    });
+    state.positions = remain;
+    if (closed) { audit('止损检查', `${closed} 笔触发止损并平仓（演示）`); toast(`止损检查：${closed} 笔触发并平仓（演示）`, 'warn'); }
+    else toast('止损检查完成：无持仓触发（当前模拟价未触及止损）', 'ok');
+    savePersist(); render();
+  }
+  else if (a === 'cancel-order') {
+    const o = state.orders[+t.dataset.idx];
+    if (o && (o.status === '待撮合' || o.status === '监控中')) { o.status = '已撤单'; o.note = '人工撤单'; audit('撤单', `${o.name} ${o.code}`); savePersist(); toast('已撤单', 'ok'); render(); }
   }
   else if (a === 'open-link') { toast('原型：原文链接为示意，真实版本将跳转来源并保留采集快照', 'warn'); }
   else if (a === 'run-backtest') { toast('模拟回测完成（合成数据）：样本内 / 样本外结果已展示', 'ok'); }
   else if (a === 'stop-open') { openModal(); }
-  else if (a === 'stop-confirm') { state.emergency = true; closeModal(); toast('已触发人工紧急停止：停止新开仓并进入风控模式', 'danger'); render(); }
+  else if (a === 'stop-confirm') { state.emergency = true; closeModal(); audit('人工紧急停止', '触发并持久化，停止新开仓'); savePersist(); toast('已触发人工紧急停止：停止新开仓并进入风控模式（原型持久化；正式版由后端强制执行）', 'danger'); render(); }
+  else if (a === 'restore-emergency') { state.emergency = false; audit('恢复交易', '人工确认恢复'); savePersist(); toast('已恢复交易（需人工确认）', 'ok'); render(); }
   else if (a === 'stop-cancel') { closeModal(); }
 }
 function onInput(e) {
@@ -171,8 +218,15 @@ function onInput(e) {
     state.query = t.value; const pos = t.selectionStart; render(true);
     const el = document.getElementById('scan-search'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) { } }
   } else if (t.dataset && t.dataset.cfg) {
-    const key = t.dataset.cfg; let val = parseFloat(t.value); if (isNaN(val)) return;
-    state.config[key] = val; render(true);
+    const key = t.dataset.cfg, val = parseFloat(t.value);
+    const chk = validateConfigKey(key, val);
+    if (!chk.ok) { toast('参数无效：' + chk.msg, 'danger'); render(true); return; }
+    const prev = state.config[key];
+    if (prev === val) { render(true); return; }
+    state.config[key] = val;
+    audit('修改参数', key + ': ' + prev + ' → ' + val);
+    savePersist();
+    render(true);
     const el = document.querySelector('[data-cfg="' + key + '"]');
     if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) { } }
   }
