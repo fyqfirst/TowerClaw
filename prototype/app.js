@@ -1215,6 +1215,23 @@
     const fn = PAGE_RENDER[state.page];
     c.innerHTML = fn ? fn() : pagePlaceholder(state.page);
     updateStatus();
+    try {
+      let code = '';
+      if (state.page === 'detail') code = state.variety;
+      else if (state.page === 'ai') code = state.aiVariety;
+      else if (state.page === 'plan') code = state.planVariety;
+      history.replaceState(null, '', '#/' + state.page + (code ? '/' + code : ''));
+    } catch (_) { /* file:// history may be restricted */ }
+  }
+
+  function applyHash() {
+    const h = (location.hash || '').replace(/^#\/?/, '');
+    if (!h) return;
+    const parts = h.split('/');
+    if (parts[0] && PAGES[parts[0]]) state.page = parts[0];
+    if (parts[1] && byCode[parts[1]]) {
+      state.variety = parts[1]; state.aiVariety = parts[1]; state.planVariety = parts[1];
+    }
   }
 
   /* ============ toast / modal ============ */
