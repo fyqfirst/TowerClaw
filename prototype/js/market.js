@@ -39,16 +39,16 @@ V.forEach((v) => {
 const byCode = {}; V.forEach((v) => { byCode[v.code] = v; });
 
 const GLOBAL = [
-  { g: '国际期货', name: 'LME 3M 铜', code: 'LME-CU', price: 9685, chgPct: 0.88, link: 'CU' },
-  { g: '国际期货', name: 'COMEX 铜', code: 'HG', price: 4.42, chgPct: 0.74, link: 'CU' },
-  { g: '国际期货', name: 'WTI 原油', code: 'CL', price: 70.3, chgPct: -1.42, link: 'SC' },
-  { g: '国际期货', name: 'CBOT 大豆', code: 'ZS', price: 1024, chgPct: -0.61, link: 'M' },
-  { g: '国际期货', name: 'COMEX 黄金', code: 'GC', price: 2684, chgPct: 0.42, link: 'AU' },
-  { g: '外汇', name: '美元指数', code: 'DXY', price: 106.8, chgPct: 0.31, link: 'CU' },
-  { g: '外汇', name: '离岸人民币', code: 'USD/CNH', price: 7.284, chgPct: 0.12, link: 'CU' },
-  { g: '债券', name: '美债 10Y 收益率', code: 'US10Y', price: 4.42, chgPct: 0.90, link: 'IF', unit: '%' },
-  { g: '股指', name: '标普 500', code: 'SPX', price: 5982, chgPct: 0.26, link: 'IF' },
-  { g: '股指', name: '沪深 300', code: 'IF', price: 3982.4, chgPct: 0.52, link: 'IF' }
+  { g: '国际期货', name: 'LME 3M 铜', code: 'LME-CU', price: 9685, chgPct: 0.88, link: 'CU', ccy: 'USD/吨', unit: '3M 连续' },
+  { g: '国际期货', name: 'COMEX 铜', code: 'HG', price: 4.42, chgPct: 0.74, link: 'CU', ccy: 'USD/磅', unit: '主力' },
+  { g: '国际期货', name: 'WTI 原油', code: 'CL', price: 70.3, chgPct: -1.42, link: 'SC', ccy: 'USD/桶', unit: '主力' },
+  { g: '国际期货', name: 'CBOT 大豆', code: 'ZS', price: 1024, chgPct: -0.61, link: 'M', ccy: '美分/蒲', unit: '主力' },
+  { g: '国际期货', name: 'COMEX 黄金', code: 'GC', price: 2684, chgPct: 0.42, link: 'AU', ccy: 'USD/盎司', unit: '主力' },
+  { g: '外汇', name: '美元指数', code: 'DXY', price: 106.8, chgPct: 0.31, link: 'CU', ccy: '指数', unit: '—' },
+  { g: '外汇', name: '离岸人民币', code: 'USD/CNH', price: 7.284, chgPct: 0.12, link: 'CU', ccy: 'CNY', unit: '即期' },
+  { g: '债券', name: '美债 10Y 收益率', code: 'US10Y', price: 4.42, chgPct: 0.90, link: 'IF', ccy: '%', unit: '收益率' },
+  { g: '股指', name: '标普 500', code: 'SPX', price: 5982, chgPct: 0.26, link: 'IF', ccy: '点', unit: '指数' },
+  { g: '股指', name: '沪深 300', code: 'IF', price: 3982.4, chgPct: 0.52, link: 'IF', ccy: 'CNY 点', unit: '指数' }
 ];
 const LINKAGE = [
   { code: 'CU', pair: '沪铜 ↔ LME 3M 铜', ratio: '7.67', spread: '内盘升水 +0.8%', corr: '0.92', lead: '外盘领先约 1 日', dir: 'long' },
