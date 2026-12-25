@@ -11,7 +11,7 @@ function pageVerify() {
 }
 
 function verifyRiskBody() {
-  const cfg = state.config, expo = currentExposure();
+  const cfg = state.config, expo = currentExposure(), acc = accountSummary(), positions = state.positions || [];
   const rules = computeRules();
   const rulesHtml = rules.map((r) => `<div class="rule-row"><div class="rule-main"><span class="dot ${r.status === 'warn' ? 'dot-warn' : 'dot-ok'}"></span><span>${r.name}</span></div>
     <div style="display:flex;align-items:center;gap:10px"><div><div class="rule-cur">${r.cur}</div><div class="rule-lim">限额 ${r.lim}</div></div><span class="pill ${r.status === 'warn' ? 'pill-warn' : 'pill-ok'}">${r.status === 'warn' ? '预警' : '正常'}</span></div></div>`).join('');
