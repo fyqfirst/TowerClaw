@@ -171,6 +171,28 @@ class TestApi(unittest.TestCase):
         dq = self.client.get("/api/data-quality").json()
         self.assertTrue(all(s["status"] in ("模拟", "未接入") for s in dq["sources"]))
 
+    def test_contracts_and_calendar_endpoints(self):
+        r = self.client.get("/api/contracts/RB")
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertEqual(body["main"]["code"], "RB2705")
+        self.assertEqual(body["ref_date"], "2026-12-25")
+        self.assertGreaterEqual(len(body["chain"]), 3)
+
+        r = self.client.get("/api/contracts/NOPE")
+        self.assertEqual(r.status_code, 404)
+
+        r = self.client.get("/api/calendar/status",
+                            params={"product": "CU", "time": "2026-12-25T14:32:00+08:00"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["market"], "day")
+        self.assertEqual(r.json()["trading_day"], "2026-12-25")
+
+        r = self.client.get("/api/calendar/status",
+                            params={"product": "CU", "time": "2026-12-25T21:30:00+08:00"})
+        self.assertEqual(r.json()["market"], "night")
+        self.assertEqual(r.json()["trading_day"], "2026-12-28")
+
     def test_websocket_skeleton(self):
         with self.client.websocket_connect("/ws") as ws:
             msg = ws.receive_json()
