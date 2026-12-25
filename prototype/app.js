@@ -1311,6 +1311,7 @@
   }
 
   /* ============ boot ============ */
+  applyHash();
   buildShell();
   render();
   document.addEventListener('click', onClick);
