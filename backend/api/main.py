@@ -101,6 +101,31 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
                      "data_time": "2026-12-25 14:32", "updated_at": "14:32:05", "confidence": "高（模拟）"},
         }
 
+    @app.get("/api/contracts/{product}")
+    def contracts(product: str):
+        try:
+            main = contract_master.main_contract(product, mock.REF_DATE)
+            chain = contract_master.contract_chain(product, mock.REF_DATE, limit=6)
+        except KeyError:
+            raise ApiError("未知品种: %s" % product, 404)
+        return {
+            "ref_date": mock.REF_DATE.isoformat(),
+            "main": asdict(main),
+            "chain": [asdict(c) for c in chain],
+            "note": "示例主力规则（交割月 15 日 / 提前 45 天）；正式版接入交易所合约日历与主数据",
+        }
+
+    @app.get("/api/calendar/status")
+    def calendar_status(product: str = "CU", time: Optional[str] = None):
+        if time:
+            try:
+                dt = datetime.fromisoformat(time)
+            except ValueError:
+                raise ApiError("时间格式需为 ISO8601，例如 2026-12-25T14:32:00+08:00")
+        else:
+            dt = datetime.now(trading_calendar.SHANGHAI)
+        return trading_calendar.session_status(dt, product)
+
     # ---------- cockpit / news ----------
     @app.get("/api/cockpit")
     def cockpit():
