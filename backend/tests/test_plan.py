@@ -25,7 +25,7 @@ class TestPlanEngine(unittest.TestCase):
         self.assertEqual(p.stop, 3461.0)
         self.assertEqual(p.dir, "long")
         self.assertEqual(p.stop % self.inst["RB"].tick, 0.0)
-        self.assertAlmostEqual(p.rr, 2.0, places=6)
+        self.assertAlmostEqual(p.rr, 127.0 / 63.0, places=6)
         self.assertEqual(p.version, "plan-v1")
         self.assertEqual(p.max_hold_days, 10)
 

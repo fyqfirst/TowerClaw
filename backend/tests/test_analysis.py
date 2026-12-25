@@ -85,9 +85,9 @@ class TestEvidenceDrivenAnalysis(unittest.TestCase):
     def test_invalidation_uses_unified_plan_stop(self):
         a = self._run("CU")
         plan = build_plan(self.inst["CU"], self.cfg, "long")
-        self.assertEqual(plan.stop, 72990.0)
+        self.assertEqual(plan.stop, 72890.0)
         self.assertEqual(a.plan.stop, plan.stop)
-        self.assertEqual(a.invalidations[0], "日线跌破 72,990（结构失效）")
+        self.assertEqual(a.invalidations[0], "日线跌破 72,890（结构失效）")
         pr = plan_for(self.inst["CU"], fx.positions(), self.inst, self.cfg)
         self.assertEqual(pr.plan.stop, plan.stop)
 

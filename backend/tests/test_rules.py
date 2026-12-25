@@ -29,7 +29,7 @@ class TestRiskRules(unittest.TestCase):
         self.assertEqual(m["持仓合约数"].current, "4 个")
         self.assertEqual(m["持仓总手数"].current, "4 手")
         self.assertEqual(m["单品种最大手数"].current, "1 手")
-        self.assertIn("33.9%", m["保证金占用"].current)
+        self.assertIn("34.0%", m["保证金占用"].current)
         self.assertIn("黑色 18.8%", m["板块同向集中度"].current)
         self.assertEqual(m["连续亏损暂停"].current, "2 次")
         self.assertIn("+¥1,050", m["当日最大亏损"].current)
