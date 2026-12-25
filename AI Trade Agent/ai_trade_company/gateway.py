@@ -31,12 +31,10 @@ def estimate_messages_tokens(messages: List[Dict[str, str]]) -> int:
 
 def price_for(model: str, prices: Dict[str, Tuple[float, float]]) -> Tuple[float, float]:
     key = model.strip()
-    if key.startswith("local:"):
-        return (0.0, 0.0)
-    if key.startswith("mock"):
-        return (0.0, 0.0)
     if key in prices:
         return prices[key]
+    if key.startswith("local:") or key.startswith("local") or key.startswith("mock"):
+        return (0.0, 0.0)
     for name, price in prices.items():
         if key.startswith(name):
             return price

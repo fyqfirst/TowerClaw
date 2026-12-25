@@ -43,6 +43,12 @@ KIND_TO_ROLE = {
     "review": "reviewer",
     "cycle_synthesis": "commander",
     "event_research": "strategy_analyst",
+    "live_trade": "paper_trader",
+    "real_account_link": "paper_trader",
+    "risk_limit_change": "risk_officer",
+    "strategy_rule_change": "strategy_analyst",
+    "paid_data_add": "commander",
+    "budget_change": "commander",
 }
 
 APPROVAL_REQUIRED_KINDS = {
