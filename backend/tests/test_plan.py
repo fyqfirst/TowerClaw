@@ -17,7 +17,7 @@ class TestPlanEngine(unittest.TestCase):
     def test_round_to_tick(self):
         self.assertEqual(round_to_tick(3460.568, 1), 3461.0)
         self.assertEqual(round_to_tick(798.5 * 0.982, 0.5), 784.0)
-        self.assertEqual(round_to_tick(74230 * 0.982, 10), 72990.0)
+        self.assertEqual(round_to_tick(74230 * 0.982, 10), 72890.0)
 
     def test_unified_plan_levels_and_rounding(self):
         p = build_plan(self.inst["RB"], self.cfg)
