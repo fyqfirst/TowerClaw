@@ -37,9 +37,12 @@ function loadPersist() {
     if (typeof d.emergency === 'boolean') state.emergency = d.emergency;
     if (Array.isArray(d.watchlist)) state.watchlist = d.watchlist;
     if (Array.isArray(d.auditLog)) state.auditLog = d.auditLog;
+    if (Array.isArray(d.positions)) state.positions = d.positions;
+    if (Array.isArray(d.orders)) state.orders = d.orders;
+    if (Array.isArray(d.trades)) state.trades = d.trades;
   } catch (_) { }
 }
-function savePersist() { try { localStorage.setItem(LS_KEY, JSON.stringify({ config: state.config, emergency: state.emergency, watchlist: state.watchlist, auditLog: state.auditLog })); } catch (_) { } }
+function savePersist() { try { localStorage.setItem(LS_KEY, JSON.stringify({ config: state.config, emergency: state.emergency, watchlist: state.watchlist, auditLog: state.auditLog, positions: state.positions, orders: state.orders, trades: state.trades })); } catch (_) { } }
 function audit(action, detail) { state.auditLog.unshift({ time: nowStamp(), action, detail }); state.auditLog = state.auditLog.slice(0, 60); savePersist(); }
 
 /* --- config validation --- */
