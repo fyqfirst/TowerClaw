@@ -80,13 +80,15 @@ function render(preserveScroll) {
   } catch (_) { }
 }
 
+const TAB_KEYS = { trade: ['plan', 'watch', 'paper', 'review'], verify: ['risk', 'backtest', 'predict', 'data'], admin: ['sources', 'models', 'tasks', 'cost', 'config'], research: ['行情技术', '资金持仓', '基本面', '产业链', '内外盘联动', '资讯', '研判'] };
 function applyHash() {
   const h = (location.hash || '').replace(/^#\/?/, '');
   if (!h) return;
   const parts = h.split('/');
   if (parts[0] && PAGES[parts[0]]) state.page = parts[0];
-  if (parts[1] && byCode[parts[1]]) {
-    state.variety = parts[1]; state.aiVariety = parts[1]; state.planVariety = parts[1];
+  if (parts[1]) {
+    if (byCode[parts[1]]) { state.variety = parts[1]; state.aiVariety = parts[1]; state.planVariety = parts[1]; }
+    if (state.tabs[state.page] !== undefined && TAB_KEYS[state.page] && TAB_KEYS[state.page].indexOf(parts[1]) >= 0) state.tabs[state.page] = parts[1];
   }
 }
 
