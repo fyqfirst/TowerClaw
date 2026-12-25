@@ -40,6 +40,9 @@ const state = {
   emergency: false,
   watchlist: [],
   orders: null,
+  positions: null,
+  trades: null,
+  auditLog: [],
   config: Object.assign({}, DEFAULT_CONFIG)
 };
 

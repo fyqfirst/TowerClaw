@@ -1,9 +1,9 @@
 /* TowerClaw V1.1 · paper account, predictions, backtest, data sources (mock) */
 const POSITIONS = [
-  { code: 'RB', contract: 'RB2610', name: '螺纹钢', dir: 'long', lots: 1, open: 3480, price: 3524, mult: 10, stop: 3418 },
-  { code: 'M', contract: 'M2605', name: '豆粕', dir: 'long', lots: 1, open: 2990, price: 3021, mult: 10, stop: 2936 },
-  { code: 'SA', contract: 'SA2605', name: '纯碱', dir: 'short', lots: 1, open: 1450, price: 1426, mult: 20, stop: 1476 },
-  { code: 'HC', contract: 'HC2610', name: '热卷', dir: 'long', lots: 1, open: 3650, price: 3688, mult: 10, stop: 3584 }
+  { code: 'RB', contract: 'RB2705', name: '螺纹钢', dir: 'long', lots: 1, open: 3480, price: 3524, mult: 10, stop: 3418 },
+  { code: 'M', contract: 'M2705', name: '豆粕', dir: 'long', lots: 1, open: 2990, price: 3021, mult: 10, stop: 2936 },
+  { code: 'SA', contract: 'SA2705', name: '纯碱', dir: 'short', lots: 1, open: 1450, price: 1426, mult: 20, stop: 1476 },
+  { code: 'HC', contract: 'HC2705', name: '热卷', dir: 'long', lots: 1, open: 3650, price: 3688, mult: 10, stop: 3584 }
 ];
 const ORDERS_INIT = [
   { time: '14:12', code: 'RB', name: '螺纹钢', dir: 'buy', type: '条件单', lots: 1, price: 3518, status: '已触发', note: '回调企稳入场', fee: 7 },
