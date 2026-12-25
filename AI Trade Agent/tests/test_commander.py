@@ -67,17 +67,19 @@ class TestCommander(unittest.TestCase):
         messages = agents["commander"].build_messages(root)
         import json
         user = json.loads(messages[1]["content"])
+        self.assertEqual(user["kind"], "cycle_synthesis")
         upstream = user["upstream_reports"]
-        self.assertEqual(len(upstream), 13)
+        self.assertEqual(len(upstream), 12)
         reported = [u for u in upstream if u["report"] is not None]
         self.assertEqual(len(reported), 12)
 
     def test_dependency_failure_cancels_dependents_but_root_still_runs(self):
         def responder(messages):
-            user = messages[1]["content"]
-            if '"kind": "tech_analysis"' in user:
-                raise RuntimeError("model unavailable")
+            import json
             from ai_trade_company.gateway import mock_report_for
+            payload = json.loads(messages[1]["content"])
+            if payload.get("kind") == "tech_analysis":
+                raise RuntimeError("model unavailable")
             return mock_report_for(messages)
 
         env = self._env(responders={"mock": responder})

@@ -31,7 +31,7 @@ class Commander:
         )
         child_ids = self._plan_children(root, symbols, cycle_date)
         results = self._dispatch(exclude={root.id})
-        synthesis = self.agents["commander"].run(root.id)
+        synthesis = self._run_to_completion(root.id)
         tasks = [self.tc.get(tid) for tid in child_ids]
         return {
             "root_task_id": root.id,
@@ -175,6 +175,19 @@ class Commander:
             steps += 1
         return results
 
+    def _run_to_completion(self, task_id: str, max_runs: int = 10) -> Dict[str, Any]:
+        outcome: Dict[str, Any] = {"task_id": task_id, "status": Status.PENDING}
+        for _ in range(max_runs):
+            task = self.tc.require(task_id)
+            if task.status != Status.PENDING:
+                return {"task_id": task_id, "status": task.status, "error": task.error}
+            agent = self.agents.get(task.assignee)
+            if agent is None:
+                self.tc.cancel(task_id, "未注册岗位: %s" % task.assignee)
+                return {"task_id": task_id, "status": Status.CANCELLED}
+            outcome = agent.run(task_id)
+        return outcome
+
     def _cancel_blocked(self, excluded: Set[str]) -> bool:
         cancelled_any = False
         for task in self.tc.list_tasks(status=Status.PENDING, limit=500):
@@ -197,7 +210,7 @@ class Commander:
             priority=Priority.HIGH,
             input={"event_kind": event_kind, "event": payload},
         )
-        outcome = self.agents["strategy_analyst"].run(task.id)
+        outcome = self._run_to_completion(task.id)
         return {
             "task_id": task.id,
             "outcome": outcome,
