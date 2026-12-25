@@ -84,7 +84,8 @@ const TAB_KEYS = { trade: ['plan', 'watch', 'paper', 'review'], verify: ['risk',
 function applyHash() {
   const h = (location.hash || '').replace(/^#\/?/, '');
   if (!h) return;
-  const parts = h.split('/');
+  let dec = h; try { dec = decodeURIComponent(h); } catch (_) { }
+  const parts = dec.split('/');
   if (parts[0] && PAGES[parts[0]]) state.page = parts[0];
   if (parts[1]) {
     if (byCode[parts[1]]) { state.variety = parts[1]; state.aiVariety = parts[1]; state.planVariety = parts[1]; }
