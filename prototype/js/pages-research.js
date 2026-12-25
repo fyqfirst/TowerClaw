@@ -45,14 +45,16 @@ function researchTabContent(v) {
     </div>${oiSVG(v)}<p class="card-sub" style="margin:8px 2px 0;line-height:1.6">持仓量走势示意（模拟）· 资金维度权重 20%。</p>`;
   }
   if (tab === '基本面') {
-    return `<table class="table"><thead><tr><th class="l">指标</th><th>最新值</th><th class="l">变化 / 说明</th></tr></thead><tbody>
-      <tr><td class="l">交易所库存</td><td class="num">${(6 + v.score % 30).toFixed(1)} 万吨</td><td class="l ${v.dir === 'long' ? 'up' : 'down'}">${v.dir === 'long' ? '连续去库' : '持续累库'}</td></tr>
-      <tr><td class="l">仓单</td><td class="num">${(3 + v.score % 20).toFixed(1)} 万吨</td><td class="l">${v.dir === 'long' ? '注销加快' : '注册增加'}</td></tr>
-      <tr><td class="l">开工率</td><td class="num">${(58 + v.score % 30).toFixed(0)}%</td><td class="l">${v.dir === 'long' ? '边际回升' : '边际回落'}</td></tr>
-      <tr><td class="l">加工利润</td><td class="num">${v.dir === 'long' ? '低位' : '中高位'}</td><td class="l">${v.dir === 'long' ? '成本支撑' : '利润回落压力'}</td></tr>
-      <tr><td class="l">现货基差</td><td class="num">${v.dir === 'long' ? '升水' : '贴水'}</td><td class="l ${v.dir === 'long' ? 'up' : 'down'}">${v.dir === 'long' ? '现货偏强' : '现货偏弱'}</td></tr>
-      <tr><td class="l">供需状态</td><td class="num">${v.dir === 'long' ? '偏紧' : '偏松'}</td><td class="l">${v.dir === 'long' ? '需求改善' : '供应宽松'}</td></tr>
-    </tbody></table><p class="card-sub" style="margin:10px 2px 0;line-height:1.6">数据来源：交易所公开库存 / 仓单口径（免费源，模拟）；付费产业链数据 V2 接入。基本面权重 20%。</p>`;
+    const f = FUND[v.code];
+    if (!f) return `<div class="banner banner-warn"><span class="bi">!</span><span>${v.name}（${v.code}）基本面数据未接入（V2 补齐）。该维度在 AI 研判中不参与评分，数据充分性标记为「部分不足」。</span></div>
+      <div class="banner banner-info" style="margin-top:10px"><span class="bi">i</span><span>V1 仅接入交易所公开库存 / 仓单等免费口径（模拟）；不按评分反推基本面，缺失即显示未接入。</span></div>`;
+    return `<div class="meta-row"><span>来源：交易所公开口径（模拟）</span><span>数据时间：12-24 收盘</span><span class="meta-badge">模拟</span></div>
+      <table class="table" style="margin-top:8px"><thead><tr><th class="l">指标</th><th>最新值</th><th class="l">状态 / 说明</th></tr></thead><tbody>
+      <tr><td class="l">交易所库存</td><td class="num">${f.inv} ${f.invUnit}</td><td class="l ${f.trendSign > 0 ? 'up' : f.trendSign < 0 ? 'down' : ''}">${f.invTrend}</td></tr>
+      <tr><td class="l">现货基差</td><td class="num">${f.basis}</td><td class="l">${f.basisVal}</td></tr>
+      <tr><td class="l">开工率</td><td class="num">${f.opRate}</td><td class="l">${f.opRate === '—' ? '不适用 / 未统计' : '周度口径'}</td></tr>
+      <tr><td class="l">供需状态</td><td class="num">${f.supply}</td><td class="l">按库存趋势与基差综合</td></tr>
+    </tbody></table><p class="card-sub" style="margin:10px 2px 0;line-height:1.6">基本面权重 20%；字段为独立的公开口径示例数据，不由评分推导。</p>`;
   }
   if (tab === '产业链') {
     const ch = chainFor(v);
@@ -73,8 +75,8 @@ function researchTabContent(v) {
   }
   if (tab === '资讯') { let rel = NEWS.filter((n) => n.codes.includes(v.code)); if (!rel.length) rel = NEWS.slice(0, 3); return rel.map(newsCompact).join(''); }
   const a = analysisFor(v);
-  return `<div class="conclusion" style="margin-bottom:12px"><span class="pill pill-accent">综合评分 ${v.dir === 'long' ? a.longScore : a.shortScore}</span>${dirPill(v.dir)}<span class="tag">置信度 ${a.confidence}</span><span class="tag amber">反向验证 · ${a.conclusion}</span></div>
-    ${['技术', '资金', '基本面', '资讯', '宏观', '跨市场'].map((k) => `<div class="dim-row"><div class="dim-k">${k}</div><div class="bar ${v.dir === 'long' ? 'up' : 'down'}"><i style="width:${a.dims[k]}%"></i></div><div class="dim-s">${a.dims[k]}</div></div>`).join('')}
+  return `<div class="conclusion" style="margin-bottom:12px"><span class="pill pill-accent">多头 ${a.longScore} / 空头 ${a.shortScore}</span>${dirPillAny(a.direction)}<span class="tag">置信度 ${a.confidence}</span><span class="tag amber">${a.conclusion}</span></div>
+    ${['技术', '资金', '基本面', '资讯', '宏观', '跨市场'].map((k) => { const d = a.dims[k]; return `<div class="dim-row"><div class="dim-k">${k}</div><div class="bar ${a.signed[k] >= 0 ? 'up' : 'down'}"><i style="width:${d === null ? 0 : d}%"></i></div><div class="dim-s">${d === null ? '—' : d}</div></div>`; }).join('')}
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary" data-action="goto" data-page="ai" data-code="${v.code}">查看完整研判与反向验证 →</button></div>`;
 }
 
@@ -123,7 +125,7 @@ function pageResearch() {
     <div class="card c4"><div class="card-head"><div class="card-title">${icon('verify', 14)} 风险提示</div><span class="meta-badge">模拟</span></div>
       <div class="card-body">
         <div class="kv-row"><span class="kv-k">主要风险</span><span class="kv-v">${v.dir === 'long' ? '假突破 / 数据发布' : '假跌破 / 空头回补'}</span></div>
-        <div class="kv-row"><span class="kv-k">失效条件</span><span class="kv-v">${fmtPrice(v.price * (v.dir === 'long' ? 0.982 : 1.018))}</span></div>
+        <div class="kv-row"><span class="kv-k">统一失效价</span><span class="kv-v">${fmtPrice(buildPlan(v).stop)}（与交易计划一致）</span></div>
         <div class="kv-row"><span class="kv-k">事件风险</span><span class="kv-v amber">今晚 21:30 PCE</span></div>
         <div class="kv-row"><span class="kv-k">数据充分性</span><span class="kv-v">${a.sufficiency}</span></div>
         <div class="banner banner-info" style="margin-top:10px"><span class="bi">i</span><span>止损不能保证在极端行情下按预期价格成交；信号需充分验证。</span></div>
