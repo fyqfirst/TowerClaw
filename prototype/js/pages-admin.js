@@ -40,6 +40,7 @@ function adminModels() {
   return `<div class="grid-12">
     <div class="card c5"><div class="card-head"><div class="card-title">${icon('ai', 14)} 模型接入</div><div class="card-sub">可替换抽象层 · DeepSeek 优先</div></div>
       <div class="card-body tight"><table class="table"><thead><tr><th class="l">模型</th><th class="c">类型</th><th class="l">用途</th><th class="c">Token</th></tr></thead><tbody>${mRows}</tbody></table>
+      <div class="banner banner-warn" style="margin:10px 8px"><span class="bi">!</span><span>原型未接入真实模型 API：当前 AI 研判为规则推演演示（证据驱动、无随机结论）；正式版在独立后端接入 DeepSeek，前端不保存密钥。</span></div>
       <div class="banner banner-info" style="margin:10px 8px"><span class="bi">i</span><span>方案为“精简流水线 + 4 个关键 LLM 节点”，界面保留多分析师角色化呈现，不逐个调用模型以控制成本。</span></div></div></div>
     <div class="card c7"><div class="card-head"><div class="card-title">${icon('ai', 14)} Agent 角色与执行方式</div><div class="card-sub">程序负责确定性计算，AI 负责理解与推理</div></div>
       <div class="card-body tight"><table class="table"><thead><tr><th class="l">角色</th><th class="l">执行方式</th><th class="l">说明</th></tr></thead><tbody>${aRows}</tbody></table></div></div>
@@ -85,7 +86,9 @@ function adminCost() {
         <div class="stat"><div class="stat-label">超限策略</div><div class="stat-value" style="font-size:16px">降级为程序</div><div class="stat-foot">不调 AI</div></div>
       </div>
       <table class="table"><thead><tr><th class="l">节点</th><th class="l">模型</th><th>费用</th><th class="c">次数</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-    <div class="card c5"><div class="card-head"><div class="card-title">${icon('admin', 14)} 最近日志</div><div class="card-sub">任务 / 风控 / 撮合</div></div><div class="card-body">${logRows}</div></div>
+    <div class="card c5"><div class="card-head"><div class="card-title">${icon('admin', 14)} 最近日志</div><div class="card-sub">任务 / 风控 / 撮合（模拟）</div></div><div class="card-body">${logRows}</div></div>
+    <div class="card c12"><div class="card-head"><div class="card-title">${icon('verify', 14)} 操作审计（参数 / 紧急停止 / 观察池 / 委托）</div><div class="card-sub">原型本地持久化 · 正式版写入后端审计</div></div>
+      <div class="card-body">${(state.auditLog && state.auditLog.length) ? state.auditLog.slice(0, 20).map((l) => `<div class="news-compact"><span class="tm">${l.time}</span><span class="t"><span class="tag accent">${l.action}</span> ${l.detail}</span></div>`).join('') : '<div class="card-sub">暂无操作记录。调整参数、加入观察池、生成委托、紧急停止等操作会记录在此。</div>'}</div></div>
   </div>`;
 }
 
@@ -100,7 +103,9 @@ function adminConfig() {
           ${cfgInput('stopPct', '止损距离', 0.1, '%', 0.2)}
           ${cfgInput('maxMarginPct', '最大保证金占用', 5, '%', 5)}
           ${cfgInput('sectorCapPct', '单板块集中度上限', 5, '%', 5)}
-          ${cfgInput('maxPositions', '最大持仓数量', 1, '手', 1)}
+          ${cfgInput('maxContracts', '最大持仓合约数', 1, '个', 1)}
+          ${cfgInput('maxTotalLots', '最大总持仓手数', 1, '手', 1)}
+          ${cfgInput('maxSingleLots', '单品种最大手数', 1, '手', 1)}
           ${cfgInput('brokerBuffer', '券商保证金缓冲', 0.01, '', 0)}
           ${cfgInput('feeRate', '手续费率（双边）', 0.0001, '', 0)}
           ${cfgInput('slippageRate', '滑点率（双边）', 0.0001, '', 0)}
