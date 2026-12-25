@@ -58,7 +58,7 @@ function tradePlanBody() {
         <div class="plan-row"><div class="plan-k">当前操作</div><div class="plan-v"><span class="pill ${p.pass ? 'pill-warn' : 'pill-danger'}">${p.pass ? '观察，等待条件触发' : '不参与（资金匹配不足）'}</span></div></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:14px">
-        <button class="btn btn-primary" data-action="add-watch" data-code="${v.code}" ${p.pass && !state.emergency && ai.direction !== 'neutral' ? '' : 'disabled'}>加入观察池</button>
+        <button class="btn btn-primary" data-action="add-watch" data-code="${v.code}" ${p.pass && !state.emergency && ai.direction === v.dir ? '' : 'disabled'}>加入观察池</button>
         <button class="btn" data-action="report" data-code="${v.code}">导出交易计划</button>
         <button class="btn" data-action="goto" data-page="ai" data-code="${v.code}">查看反向验证</button>
       </div></div></div>
