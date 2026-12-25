@@ -19,15 +19,16 @@ function verifyRiskBody() {
   const expoRows = ['黑色', '能化', '农产品', '有色'].map((k) => { const val = (expo.bySector[k] || 0) / cfg.equity * 100; return `<div class="expo-row"><div class="expo-k">${k}</div><div class="bar ${k === '黑色' ? 'up' : k === '能化' ? 'down' : ''}"><i style="width:${Math.min(100, val * 1.5)}%"></i></div><div class="expo-v">${val.toFixed(1)}%</div></div>`; }).join('');
   const cash = Math.max(0, 100 - expo.totalMargin / cfg.equity * 100);
   const marginPct = expo.totalMargin / cfg.equity * 100;
-  const longCount = POSITIONS.filter((p) => p.dir === 'long').length, shortCount = POSITIONS.length - longCount;
+  const longCount = positions.filter((p) => p.dir === 'long').length, shortCount = positions.length - longCount;
   const alerts = ALERTS.map((a) => `<div class="event-item"><div class="et">${a.t}</div><div class="em"><div class="en" style="font-weight:500;font-size:12px;line-height:1.5"><span class="dot ${a.lv === 'danger' ? 'dot-danger' : a.lv === 'warn' ? 'dot-warn' : 'dot-ok'}" style="margin-right:6px"></span>${a.msg}</div></div></div>`).join('');
   return `
-  ${state.emergency ? `<div class="banner banner-danger" style="margin-bottom:14px"><span class="bi">■</span><span><b>已触发人工紧急停止</b>：停止新开仓并进入风控模式，现有持仓保留但禁止加仓。</span></div>` : ''}
+  ${state.emergency ? `<div class="banner banner-danger" style="margin-bottom:14px"><span class="bi">■</span><span><b>已触发人工紧急停止</b>：停止新开仓并进入风控模式，现有持仓保留但禁止加仓。原型为前端持久化开关，正式版须由后端风控网关强制执行。</span></div>` : ''}
+  <div class="banner banner-warn" style="margin-bottom:14px"><span class="bi">!</span><span>风控数值均由当前持仓、交易记录与参数实时计算（模拟数据）；正式版由独立后端风控网关执行，AI 不可绕过。</span></div>
   <div class="stats-grid">
     <div class="stat"><div class="stat-label">保证金占用</div><div class="stat-value">${marginPct.toFixed(1)}%</div><div class="stat-foot">上限 ${cfg.maxMarginPct}% · ${marginPct <= cfg.maxMarginPct ? '正常' : '超限'}</div></div>
-    <div class="stat"><div class="stat-label">当日盈亏</div><div class="stat-value up">+¥1,240</div><div class="stat-foot">当日最大亏损限额 −¥${fmt(cfg.equity * 0.02, 0)}</div></div>
-    <div class="stat"><div class="stat-label">累计回撤</div><div class="stat-value down">−1.8%</div><div class="stat-foot">上限 −8%</div></div>
-    <div class="stat"><div class="stat-label">持仓数量</div><div class="stat-value">${expo.count} <span class="muted" style="font-size:13px;font-weight:500">/ ${cfg.maxPositions} 手</span></div><div class="stat-foot">由账户权益与规则参数实时计算</div></div>
+    <div class="stat"><div class="stat-label">当日已实现盈亏</div><div class="stat-value ${acc.todayPnl >= 0 ? 'up' : 'down'}">${signed(acc.todayPnl, 0)}</div><div class="stat-foot">当日最大亏损限额 −¥${fmt(cfg.equity * 0.02, 0)}</div></div>
+    <div class="stat"><div class="stat-label">累计最大回撤</div><div class="stat-value down">−${acc.mdd.toFixed(1)}%</div><div class="stat-foot">上限 −8% · 由资金曲线计算</div></div>
+    <div class="stat"><div class="stat-label">持仓合约 / 总手</div><div class="stat-value">${expo.contracts}<span class="muted" style="font-size:13px;font-weight:500"> / ${cfg.maxContracts} 个</span></div><div class="stat-foot">总手 ${expo.totalLots}/${cfg.maxTotalLots} · 单品种 ≤ ${cfg.maxSingleLots}</div></div>
   </div>
   <div class="grid-12">
     <div class="card c7"><div class="card-head"><div class="card-title">${icon('verify', 14)} 风控规则清单</div><div class="card-sub">确定性程序执行 · 随参数与持仓实时更新</div></div><div class="card-body">${rulesHtml}</div></div>
