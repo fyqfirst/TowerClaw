@@ -1,0 +1,232 @@
+"""AI commander: plans the daily research cycle, dispatches agents, cancels blocked work, collects results."""
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+from .agents import Agent
+from .config import DEFAULT_SYMBOLS
+from .models import Priority, SENDER_COMMANDER, SENDER_HUMAN, Status, Task
+from .task_center import TaskCenter
+
+
+class Commander:
+    def __init__(self, tc: TaskCenter, agents: Dict[str, Agent]):
+        self.tc = tc
+        self.agents = agents
+
+    def run_daily_cycle(
+        self,
+        symbols: Iterable[str] = DEFAULT_SYMBOLS,
+        date: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        symbols = list(symbols) or list(DEFAULT_SYMBOLS)
+        cycle_date = date or self.tc.clock().strftime("%Y-%m-%d")
+        root = self.tc.create_task(
+            assignee="commander",
+            kind="cycle_synthesis",
+            title="每日综合研判 %s" % cycle_date,
+            sender=SENDER_HUMAN,
+            input={"date": cycle_date, "symbols": symbols},
+        )
+        child_ids = self._plan_children(root, symbols, cycle_date)
+        results = self._dispatch(exclude={root.id})
+        synthesis = self.agents["commander"].run(root.id)
+        tasks = [self.tc.get(tid) for tid in child_ids]
+        return {
+            "root_task_id": root.id,
+            "date": cycle_date,
+            "symbols": symbols,
+            "tasks": [t for t in tasks if t is not None],
+            "results": results,
+            "synthesis": synthesis,
+        }
+
+    def _plan_children(self, root: Task, symbols: List[str], cycle_date: str) -> List[str]:
+        ids: List[str] = []
+        common = {"date": cycle_date}
+
+        news = self.tc.create_task(
+            assignee="news_scanner",
+            kind="news_scan",
+            title="全球资讯扫描 %s" % cycle_date,
+            parent_id=root.id,
+            priority=Priority.HIGH,
+            input=dict(common, scope=[
+                "宏观经济", "国内政策", "国际事件", "能源化工",
+                "农产品", "黑色产业", "有色金属", "运输物流",
+            ]),
+        )
+        ids.append(news.id)
+
+        market = self.tc.create_task(
+            assignee="market_scanner",
+            kind="market_scan",
+            title="全球行情扫描 %s" % cycle_date,
+            parent_id=root.id,
+            priority=Priority.HIGH,
+            input=dict(
+                common,
+                symbols=symbols,
+                layers=[
+                    "国内期货全品种", "海外主要商品期货", "相关现货",
+                    "股指/汇率/利率", "库存/仓单/基差/跨期价差",
+                    "成交量与持仓量变化", "产业链上下游关联品种",
+                ],
+                mode="发现异常，不直接决定交易方向",
+            ),
+        )
+        ids.append(market.id)
+
+        quality = self.tc.create_task(
+            assignee="data_quality",
+            kind="data_quality",
+            title="数据质量校验 %s" % cycle_date,
+            parent_id=root.id,
+            depends_on=[news.id, market.id],
+            input=dict(common, checks=[
+                "时间戳一致性", "来源可追溯性", "去重与冲突", "异常值",
+                "合约与换月处理", "单位与口径一致性",
+            ]),
+        )
+        ids.append(quality.id)
+
+        macro = self.tc.create_task(
+            assignee="macro_analyst",
+            kind="macro_analysis",
+            title="宏观研究 %s" % cycle_date,
+            parent_id=root.id,
+            depends_on=[quality.id],
+            input=dict(common, focus="利率、汇率、货币政策、全球经济与地缘政策"),
+        )
+        ids.append(macro.id)
+
+        for symbol in symbols:
+            tech = self.tc.create_task(
+                assignee="tech_analyst",
+                kind="tech_analysis",
+                title="%s 技术面分析" % symbol,
+                symbol=symbol,
+                parent_id=root.id,
+                depends_on=[quality.id],
+                input={"timeframe": "趋势波段，持仓数天", "independent": True},
+            )
+            ids.append(tech.id)
+
+            fundamental = self.tc.create_task(
+                assignee="fundamental_analyst",
+                kind="fundamental_analysis",
+                title="%s 基本面研究" % symbol,
+                symbol=symbol,
+                parent_id=root.id,
+                depends_on=[quality.id],
+                input={"timeframe": "趋势波段，持仓数天", "independent": True},
+            )
+            ids.append(fundamental.id)
+
+            strategy = self.tc.create_task(
+                assignee="strategy_analyst",
+                kind="strategy_research",
+                title="%s 策略研究" % symbol,
+                symbol=symbol,
+                parent_id=root.id,
+                depends_on=[tech.id, fundamental.id, macro.id],
+                input={"style": "趋势波段，持仓数天", "require_scenarios": True},
+            )
+            ids.append(strategy.id)
+
+            risk = self.tc.create_task(
+                assignee="risk_officer",
+                kind="risk_review",
+                title="%s 独立风控审查" % symbol,
+                symbol=symbol,
+                parent_id=root.id,
+                sender=SENDER_COMMANDER,
+                depends_on=[strategy.id],
+                input={
+                    "subject": "strategy_research",
+                    "require": "独立审查研究结论与交易假设，给出 verdict、证据与风险",
+                },
+            )
+            ids.append(risk.id)
+
+        return ids
+
+    def _dispatch(
+        self,
+        exclude: Optional[Set[str]] = None,
+        max_steps: int = 200,
+    ) -> Dict[str, Dict[str, Any]]:
+        excluded = set(exclude or set())
+        results: Dict[str, Dict[str, Any]] = {}
+        steps = 0
+        while steps < max_steps:
+            ready = [t for t in self.tc.ready_tasks() if t.id not in excluded]
+            if not ready:
+                if self._cancel_blocked(excluded):
+                    continue
+                break
+            task = ready[0]
+            agent = self.agents.get(task.assignee)
+            if agent is None:
+                self.tc.cancel(task.id, "未注册岗位: %s" % task.assignee)
+                continue
+            results[task.id] = agent.run(task.id)
+            steps += 1
+        return results
+
+    def _cancel_blocked(self, excluded: Set[str]) -> bool:
+        cancelled_any = False
+        for task in self.tc.list_tasks(status=Status.PENDING, limit=500):
+            if task.id in excluded:
+                continue
+            bad = self.tc.deps_bad(task)
+            if bad:
+                self.tc.cancel(task.id, "依赖任务失败或取消: %s" % ",".join(bad))
+                cancelled_any = True
+        return cancelled_any
+
+    def handle_event(self, event_kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        title = payload.get("title") or event_kind
+        task = self.tc.create_task(
+            assignee="strategy_analyst",
+            kind="event_research",
+            title="事件研究: %s" % title,
+            symbol=payload.get("symbol"),
+            sender=SENDER_COMMANDER,
+            priority=Priority.HIGH,
+            input={"event_kind": event_kind, "event": payload},
+        )
+        outcome = self.agents["strategy_analyst"].run(task.id)
+        return {
+            "task_id": task.id,
+            "outcome": outcome,
+            "report": self.tc.report_for_task(task.id),
+        }
+
+    def summary_lines(self, cycle_result: Dict[str, Any]) -> List[str]:
+        lines = []
+        root_id = cycle_result["root_task_id"]
+        lines.append("周期 %s 总指挥任务 %s" % (cycle_result.get("date", ""), root_id))
+        for task in cycle_result.get("tasks", []):
+            lines.append(
+                "  %s [%s] %-22s %-28s -> %s"
+                % (task.id, task.priority, task.kind, task.title, task.status)
+            )
+        return lines
+
+    @staticmethod
+    def report_summary(cycle_result: Dict[str, Any]) -> str:
+        synthesis = cycle_result.get("synthesis") or {}
+        report = synthesis.get("report") or {}
+        data = report.get("data") or {}
+        return json.dumps(
+            {
+                "root_task_id": cycle_result.get("root_task_id"),
+                "summary": data.get("summary"),
+                "consensus": data.get("consensus"),
+                "disagreements": data.get("disagreements"),
+                "recommendation": data.get("recommendation"),
+            },
+            ensure_ascii=False,
+        )
