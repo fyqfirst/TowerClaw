@@ -15,7 +15,7 @@ function buildShell() {
   document.getElementById('app').innerHTML = `
   <div class="app">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">${icon('research', 18)}</div><div><div class="brand-name">TowerClaw</div><div class="brand-sub">AI Futures Terminal · V1.1</div></div></div>
+      <div class="brand"><div class="brand-mark">${icon('research', 18)}</div><div><div class="brand-name">TowerClaw</div><div class="brand-sub">AI Futures Terminal · V1.5</div></div></div>
       <nav class="nav">${navHtml}</nav>
       <div class="sidebar-foot">
         <div class="sys-card">
