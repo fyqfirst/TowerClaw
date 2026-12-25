@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import os
 from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -16,6 +17,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from backend.data import calendar as trading_calendar
+from backend.data import contracts as contract_master
 from backend.data import mock
 from backend.services.state import ApiError, AppState
 
@@ -35,14 +38,14 @@ class WatchBody(BaseModel):
     code: str
 
 
-def _contract_info(contract: str) -> dict:
-    digits = "".join(ch for ch in contract if ch.isdigit())
-    if len(digits) == 4:
-        year, month = 2000 + int(digits[:2]), int(digits[2:])
-        return {"month": "%d-%02d" % (year, month),
-                "last_trade": "%d-%02d-15（示例）" % (year, month),
-                "roll": "到期前一个月逐步移仓（示例）"}
-    return {"month": "—", "last_trade": "示例", "roll": "示例"}
+def _contract_info(product: str) -> dict:
+    try:
+        c = contract_master.main_contract(product, mock.REF_DATE)
+        return {"code": c.code, "exchange": c.exchange, "delivery_month": c.delivery_month,
+                "list_date": c.list_date, "last_trade": c.last_trading_day,
+                "roll": c.roll_date, "note": c.note}
+    except KeyError:
+        return {"code": "—", "last_trade": "示例", "roll": "示例", "note": "未知品种"}
 
 
 def create_app(db_path: Optional[str] = None) -> FastAPI:
@@ -93,7 +96,7 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
             "instrument": asdict(inst),
             "fundamental": asdict(fund) if fund else None,
             "fundamental_status": "模拟" if fund else "未接入",
-            "contract_info": _contract_info(inst.contract),
+            "contract_info": _contract_info(inst.code),
             "meta": {"type": "模拟", "status": "正常（模拟）", "source": inst.exchange + " 行情（模拟）",
                      "data_time": "2026-12-25 14:32", "updated_at": "14:32:05", "confidence": "高（模拟）"},
         }
