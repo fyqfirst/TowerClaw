@@ -19,6 +19,7 @@ class Commander:
         self,
         symbols: Iterable[str] = DEFAULT_SYMBOLS,
         date: Optional[str] = None,
+        intel_snapshot: Any = None,
     ) -> Dict[str, Any]:
         symbols = list(symbols) or list(DEFAULT_SYMBOLS)
         cycle_date = date or self.tc.clock().strftime("%Y-%m-%d")
@@ -29,7 +30,7 @@ class Commander:
             sender=SENDER_HUMAN,
             input={"date": cycle_date, "symbols": symbols},
         )
-        child_ids = self._plan_children(root, symbols, cycle_date)
+        child_ids = self._plan_children(root, symbols, cycle_date, intel_snapshot)
         results = self._dispatch(exclude={root.id})
         synthesis = self._run_to_completion(root.id)
         report = self.tc.report_for_task(root.id)
