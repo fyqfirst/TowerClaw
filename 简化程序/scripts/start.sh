@@ -2,7 +2,7 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$DIR"
-PORT="${PORT:-8000}"
+PORT="${PORT:-8020}"
 PIDFILE="$DIR/.aitc.pid"
 LOGFILE="$DIR/.aitc.log"
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
