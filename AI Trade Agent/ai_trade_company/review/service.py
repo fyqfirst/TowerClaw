@@ -64,7 +64,15 @@ class ReviewService:
         )
         return row is not None
 
+    def _has_daily_bars(self) -> bool:
+        row = self.db.query_one(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'daily_bars'"
+        )
+        return row is not None
+
     def _latest_close(self, symbol: str) -> Optional[float]:
+        if not self._has_daily_bars():
+            return None
         row = self.db.query_one(
             """
             SELECT close FROM daily_bars
@@ -152,6 +160,8 @@ class ReviewService:
         return recorded
 
     def evaluate_due(self, as_of_date: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not self._has_daily_bars():
+            return []
         rows = self.db.query_all(
             "SELECT * FROM predictions WHERE status = 'pending' ORDER BY prediction_date, id"
         )
