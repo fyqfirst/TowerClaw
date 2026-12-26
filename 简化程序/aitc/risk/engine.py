@@ -70,12 +70,14 @@ def check_order_intent(conn: sqlite3.Connection, intent: Dict[str, Any]) -> Dict
     state = account_equity(conn)
     equity = max(state["equity"], 1.0)
     mult = float(contract["multiplier"]) if contract is not None else 1.0
+    slip = float(runtime["paper"].get("slippage_bps", 1.0)) / 10000.0
+    eff_price = price * (1.0 + slip) if intent.get("side") == "buy" else price * (1.0 - slip)
     stop = intent.get("stop_loss")
     if stop is None:
         add("stop_required", False, "新开仓必须提供止损")
         risk_amount = 0.0
     else:
-        risk_amount = abs(price - float(stop)) * mult * qty
+        risk_amount = abs(eff_price - float(stop)) * mult * qty
         single_pct = risk_amount / equity * 100.0
         add("single_trade_risk", single_pct <= risk_cfg["max_single_trade_pct"],
             f"{single_pct:.3f}% <= {risk_cfg['max_single_trade_pct']}%")

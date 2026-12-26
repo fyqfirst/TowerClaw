@@ -88,9 +88,12 @@ def build_context(candidate: Dict[str, Any], validation: Dict[str, Any], evidenc
     }
 
 
-def _size_position(equity: float, entry: float, stop: float, multiplier: float, max_single_pct: float) -> int:
+def _size_position(equity: float, entry: float, stop: float, multiplier: float, max_single_pct: float,
+                   slippage_bps: float = 1.0) -> int:
     risk_budget = equity * max_single_pct / 100.0
-    risk_per_lot = abs(entry - stop) * multiplier
+    slip = slippage_bps / 10000.0
+    eff_entry = entry * (1.0 + slip) if stop < entry else entry * (1.0 - slip)
+    risk_per_lot = abs(eff_entry - stop) * multiplier
     if risk_per_lot <= 0:
         return 0
     return int(risk_budget // risk_per_lot)
@@ -176,7 +179,8 @@ def run_daily_cycle(conn: sqlite3.Connection, trade_date: Optional[str] = None, 
             qty = 0
             if decision in ("long", "short"):
                 qty = _size_position(equity, levels["entry"], levels["stop"], multiplier,
-                                     runtime["risk"]["max_single_trade_pct"])
+                                     runtime["risk"]["max_single_trade_pct"],
+                                     float(runtime["paper"].get("slippage_bps", 1.0)))
                 if qty < 1:
                     decision = "wait"
                     ceo_report["no_trade_reason"] = (

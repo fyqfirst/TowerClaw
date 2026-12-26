@@ -343,8 +343,14 @@ def build_dashboard(conn: sqlite3.Connection, runtime: Dict[str, Any] | None = N
         alerts.append({"tag": "blue", "text": "当前无高危告警；模拟环境运行正常", "sub": "系统监控"})
 
     breadth_sectors = _breadth_and_sectors(conn)
+    last_cycle = conn.execute(
+        "SELECT result_json FROM tasks WHERE kind='daily_cycle' AND status='succeeded' ORDER BY ended_at DESC LIMIT 1"
+    ).fetchone()
+    cycle_mode = None
+    if last_cycle:
+        cycle_mode = (parse_json(last_cycle["result_json"], {}) or {}).get("mode")
     return {
-        "meta": {"date": today, "mode": model_mode(runtime), "version": runtime["version"]},
+        "meta": {"date": today, "mode": cycle_mode or model_mode(runtime), "version": runtime["version"]},
         "account": {
             "initial": initial, "equity": equity, "available": float(state.get("available") or 0.0),
             "margin": float(state.get("margin_used") or 0.0), "todayPnl": round(today_pnl, 2),
