@@ -63,7 +63,7 @@ UNIVERSAL_MOCK_KEYS: Dict[str, Any] = {
     "evidence": [{"claim": "mock 证据", "source": "mock", "as_of": "mock"}],
     "bull_case": ["mock 多头理由"],
     "bear_case": ["mock 空头理由"],
-    "scenarios": [{"name": "基准", "probability": 0.5, "condition": "mock"}],
+    "scenarios": [{"name": "基准", "probability": 1.0, "condition": "mock"}],
     "invalidates_if": ["mock 失效条件"],
     "data_gaps": ["mock 数据缺失（无真实数据源接入）"],
     "next_checks": ["mock 后续验证"],

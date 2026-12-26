@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { api } from '../api';
 import { Card, DirPillAny, ErrorBox, Icon, Loading, MockTag, Stat } from '../components';
 import type { GoFn } from '../App';
+import { toast } from '../toast';
 import { fmtPrice, useAsync } from '../utils';
 import type { Analysis, Meta } from '../types';
 
@@ -10,6 +12,17 @@ const CONCL = ['方向初步成立', '降低置信度', '中性观察', '无法�
 export default function AI({ code, setCode, go }: { code: string; setCode: (c: string) => void; go: GoFn }) {
   const { data, loading, error, reload } = useAsync<Analysis>(() => api.analysis(code), [code]);
   const meta = useAsync<Meta>(() => api.meta(), []);
+  const [report, setReport] = useState<{ source: string; model: string; cost: number; tokens: number; error: string; content: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const genReport = async () => {
+    setBusy(true);
+    try {
+      const r = await api.generateReport(code);
+      setReport(r);
+      toast('研究报告已生成（' + (r.source === 'deepseek' ? 'DeepSeek' : '规则兜底') + '）', 'ok');
+    } catch (e) { toast((e as Error).message, 'danger'); }
+    finally { setBusy(false); }
+  };
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox msg={error} onRetry={reload} />;
   const a = data!;
@@ -139,7 +152,7 @@ export default function AI({ code, setCode, go }: { code: string; setCode: (c: s
             ))}
           </div>
           <div className="flex gap8 mt14">
-            <button className="btn btn-primary" onClick={() => window.alert('原型演示：研究报告生成接口待接入（将由后端生成并保存）。')}>生成研究报告</button>
+            <button className="btn btn-primary" disabled={busy} onClick={genReport}>{busy ? '生成中…' : '生成研究报告'}</button>
             <button className="btn" onClick={() => go('trade', { code, tab: 'plan' })}>进入交易计划 →</button>
           </div>
         </Card>
