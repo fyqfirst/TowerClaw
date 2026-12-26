@@ -1,0 +1,668 @@
+{
+  "script": "screen_universe.py",
+  "ok": true,
+  "generated_at": "2026-12-26T13:07:55+08:00",
+  "as_of": "2026-12-24",
+  "data_latest_date": "2026-12-25",
+  "rules_snapshot": {
+    "min_daily_volume": 50000,
+    "min_open_interest": 50000,
+    "delivery_filter_days": 15,
+    "min_bars": 60,
+    "min_abs_score": 25,
+    "top_n": 8,
+    "atr_stop_multiple": 1.5,
+    "atr_target_multiple": 2.5
+  },
+  "funnel": {
+    "total_products": 79,
+    "data_insufficient": 3,
+    "filtered_liquidity": 23,
+    "filtered_delivery": 0,
+    "passed_filters": 53,
+    "candidates_scored": 53,
+    "output_count": 8,
+    "filter_reasons": [
+      {
+        "symbol": "AD0",
+        "stage": "liquidity",
+        "reason": "成交量 8061 < 50000"
+      },
+      {
+        "symbol": "BC0",
+        "stage": "liquidity",
+        "reason": "成交量 5294 < 50000"
+      },
+      {
+        "symbol": "BZ0",
+        "stage": "liquidity",
+        "reason": "持仓量 24627 < 50000"
+      },
+      {
+        "symbol": "CM0",
+        "stage": "data",
+        "reason": "日线数据不足"
+      },
+      {
+        "symbol": "CY0",
+        "stage": "liquidity",
+        "reason": "成交量 7575 < 50000"
+      },
+      {
+        "symbol": "EC0",
+        "stage": "liquidity",
+        "reason": "成交量 11979 < 50000"
+      },
+      {
+        "symbol": "FB0",
+        "stage": "liquidity",
+        "reason": "成交量 1025 < 50000"
+      },
+      {
+        "symbol": "J0",
+        "stage": "liquidity",
+        "reason": "成交量 40487 < 50000"
+      },
+      {
+        "symbol": "JR0",
+        "stage": "liquidity",
+        "reason": "成交量 1 < 50000"
+      },
+      {
+        "symbol": "LG0",
+        "stage": "liquidity",
+        "reason": "成交量 1741 < 50000"
+      },
+      {
+        "symbol": "LI0",
+        "stage": "data",
+        "reason": "日线数据不足"
+      },
+      {
+        "symbol": "LR0",
+        "stage": "liquidity",
+        "reason": "成交量 2 < 50000"
+      },
+      {
+        "symbol": "LU0",
+        "stage": "liquidity",
+        "reason": "持仓量 48735 < 50000"
+      },
+      {
+        "symbol": "OP0",
+        "stage": "liquidity",
+        "reason": "成交量 3054 < 50000"
+      },
+      {
+        "symbol": "PB0",
+        "stage": "liquidity",
+        "reason": "成交量 42087 < 50000"
+      },
+      {
+        "symbol": "PD0",
+        "stage": "liquidity",
+        "reason": "成交量 10410 < 50000"
+      },
+      {
+        "symbol": "PL0",
+        "stage": "liquidity",
+        "reason": "持仓量 27048 < 50000"
+      },
+      {
+        "symbol": "PR0",
+        "stage": "liquidity",
+        "reason": "成交量 38428 < 50000"
+      },
+      {
+        "symbol": "PT0",
+        "stage": "liquidity",
+        "reason": "成交量 17497 < 50000"
+      },
+      {
+        "symbol": "RI0",
+        "stage": "liquidity",
+        "reason": "成交量 1 < 50000"
+      },
+      {
+        "symbol": "RR0",
+        "stage": "liquidity",
+        "reason": "成交量 3568 < 50000"
+      },
+      {
+        "symbol": "RS0",
+        "stage": "liquidity",
+        "reason": "成交量 2076 < 50000"
+      },
+      {
+        "symbol": "SC0",
+        "stage": "liquidity",
+        "reason": "持仓量 30304 < 50000"
+      },
+      {
+        "symbol": "SN0",
+        "stage": "liquidity",
+        "reason": "持仓量 44356 < 50000"
+      },
+      {
+        "symbol": "SO0",
+        "stage": "data",
+        "reason": "日线数据不足"
+      },
+      {
+        "symbol": "WH0",
+        "stage": "liquidity",
+        "reason": "成交量 1 < 50000"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "root": "AL",
+      "symbol": "AL0",
+      "name": "铝",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": "AL2702",
+      "days_to_delivery": 53,
+      "as_of": "2026-12-24",
+      "close": 18545.0,
+      "direction": "SHORT",
+      "direction_cn": "偏空",
+      "confidence": "高",
+      "score": -70.38,
+      "score_components": [
+        "空头排列：收盘<MA20<MA60 (-30)",
+        "跌破前20日低点 (-25)",
+        "5日动量 -3.59% (-5.4)",
+        "放量确认 量比 1.26 (-10)"
+      ],
+      "trend": "空头排列",
+      "volume": 346721.0,
+      "open_interest": 301104.0,
+      "multiplier": 5,
+      "tick_size": 5,
+      "margin_rate": 0.12,
+      "indicators": {
+        "ma5": 18945.0,
+        "ma10": 18996.5,
+        "ma20": 19843.5,
+        "ma60": 21831.75,
+        "atr14": 462.5,
+        "atr_pct": 2.494,
+        "boll_upper": 21801.632,
+        "boll_mid": 19843.5,
+        "boll_lower": 17885.368,
+        "boll_pctb": 0.1684,
+        "prior_20d_high": 21625.0,
+        "prior_20d_low": 18605.0,
+        "breakout_up": false,
+        "breakout_down": true,
+        "volume_ratio_20d": 1.259,
+        "oi_change_5d_pct": 5.462,
+        "momentum_5d_pct": -3.587
+      },
+      "levels": {
+        "entry_ref": 18545.0,
+        "stop_ref": 19238.75,
+        "target_ref": 17388.75,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 1
+    },
+    {
+      "root": "PK",
+      "symbol": "PK0",
+      "name": "花生",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "PK2703",
+      "days_to_delivery": 81,
+      "as_of": "2026-12-24",
+      "close": 7352.0,
+      "direction": "SHORT",
+      "direction_cn": "偏空",
+      "confidence": "高",
+      "score": -69.78,
+      "score_components": [
+        "空头排列：收盘<MA20<MA60 (-30)",
+        "跌破前20日低点 (-25)",
+        "5日动量 -3.19% (-4.8)",
+        "放量确认 量比 2.96 (-10)"
+      ],
+      "trend": "空头排列",
+      "volume": 332984.0,
+      "open_interest": 333585.0,
+      "multiplier": 5,
+      "tick_size": 2,
+      "margin_rate": 0.11,
+      "indicators": {
+        "ma5": 7499.2,
+        "ma10": 7544.6,
+        "ma20": 7564.4,
+        "ma60": 7715.2333,
+        "atr14": 65.0,
+        "atr_pct": 0.884,
+        "boll_upper": 7677.5837,
+        "boll_mid": 7564.4,
+        "boll_lower": 7451.2163,
+        "boll_pctb": -0.4383,
+        "prior_20d_high": 7648.0,
+        "prior_20d_low": 7434.0,
+        "breakout_up": false,
+        "breakout_down": true,
+        "volume_ratio_20d": 2.956,
+        "oi_change_5d_pct": 35.322,
+        "momentum_5d_pct": -3.187
+      },
+      "levels": {
+        "entry_ref": 7352.0,
+        "stop_ref": 7449.5,
+        "target_ref": 7189.5,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 2
+    },
+    {
+      "root": "CS",
+      "symbol": "CS0",
+      "name": "淀粉",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "CS2703",
+      "days_to_delivery": 81,
+      "as_of": "2026-12-24",
+      "close": 2356.0,
+      "direction": "SHORT",
+      "direction_cn": "偏空",
+      "confidence": "高",
+      "score": -67.81,
+      "score_components": [
+        "空头排列：收盘<MA20<MA60 (-30)",
+        "跌破前20日低点 (-25)",
+        "5日动量 -1.87% (-2.8)",
+        "放量确认 量比 1.33 (-10)"
+      ],
+      "trend": "空头排列",
+      "volume": 217245.0,
+      "open_interest": 437541.0,
+      "multiplier": 10,
+      "tick_size": 1,
+      "margin_rate": 0.1,
+      "indicators": {
+        "ma5": 2378.6,
+        "ma10": 2388.2,
+        "ma20": 2403.7,
+        "ma60": 2440.4667,
+        "atr14": 21.7857,
+        "atr_pct": 0.925,
+        "boll_upper": 2449.4956,
+        "boll_mid": 2403.7,
+        "boll_lower": 2357.9044,
+        "boll_pctb": -0.0208,
+        "prior_20d_high": 2452.0,
+        "prior_20d_low": 2373.0,
+        "breakout_up": false,
+        "breakout_down": true,
+        "volume_ratio_20d": 1.328,
+        "oi_change_5d_pct": 25.082,
+        "momentum_5d_pct": -1.874
+      },
+      "levels": {
+        "entry_ref": 2356.0,
+        "stop_ref": 2388.6786,
+        "target_ref": 2301.5357,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 3
+    },
+    {
+      "root": "UR",
+      "symbol": "UR0",
+      "name": "尿素",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "UR2703",
+      "days_to_delivery": 81,
+      "as_of": "2026-12-24",
+      "close": 1864.0,
+      "direction": "LONG",
+      "direction_cn": "偏多",
+      "confidence": "中",
+      "score": 56.03,
+      "score_components": [
+        "多头排列：收盘>MA20>MA60 (+30)",
+        "5日动量 4.02% (+6.0)",
+        "放量确认 量比 1.36 (+10)",
+        "持仓量5日 +24.70% 同向增仓 (+10)"
+      ],
+      "trend": "多头排列",
+      "volume": 210479.0,
+      "open_interest": 260230.0,
+      "multiplier": 20,
+      "tick_size": 1,
+      "margin_rate": 0.11,
+      "indicators": {
+        "ma5": 1852.0,
+        "ma10": 1817.3,
+        "ma20": 1772.3,
+        "ma60": 1736.8167,
+        "atr14": 26.2143,
+        "atr_pct": 1.406,
+        "boll_upper": 1880.8598,
+        "boll_mid": 1772.3,
+        "boll_lower": 1663.7402,
+        "boll_pctb": 0.9223,
+        "prior_20d_high": 1877.0,
+        "prior_20d_low": 1696.0,
+        "breakout_up": false,
+        "breakout_down": false,
+        "volume_ratio_20d": 1.362,
+        "oi_change_5d_pct": 24.696,
+        "momentum_5d_pct": 4.018
+      },
+      "levels": {
+        "entry_ref": 1864.0,
+        "stop_ref": 1824.6786,
+        "target_ref": 1929.5357,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 4
+    },
+    {
+      "root": "RU",
+      "symbol": "RU0",
+      "name": "天然橡胶",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": "RU2705",
+      "days_to_delivery": 142,
+      "as_of": "2026-12-24",
+      "close": 20340.0,
+      "direction": "LONG",
+      "direction_cn": "偏多",
+      "confidence": "中",
+      "score": 50.85,
+      "score_components": [
+        "多头排列：收盘>MA20>MA60 (+30)",
+        "放量确认 量比 1.28 (+10)",
+        "持仓量5日 +5.60% 同向增仓 (+10)"
+      ],
+      "trend": "多头排列",
+      "volume": 404181.0,
+      "open_interest": 194177.0,
+      "multiplier": 10,
+      "tick_size": 5,
+      "margin_rate": 0.12,
+      "indicators": {
+        "ma5": 20082.0,
+        "ma10": 20102.0,
+        "ma20": 19821.0,
+        "ma60": 19515.25,
+        "atr14": 431.0714,
+        "atr_pct": 2.119,
+        "boll_upper": 20679.2342,
+        "boll_mid": 19821.0,
+        "boll_lower": 18962.7658,
+        "boll_pctb": 0.8024,
+        "prior_20d_high": 20520.0,
+        "prior_20d_low": 18120.0,
+        "breakout_up": false,
+        "breakout_down": false,
+        "volume_ratio_20d": 1.279,
+        "oi_change_5d_pct": 5.595,
+        "momentum_5d_pct": 0.569
+      },
+      "levels": {
+        "entry_ref": 20340.0,
+        "stop_ref": 19693.3929,
+        "target_ref": 21417.6786,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 5
+    },
+    {
+      "root": "SA",
+      "symbol": "SA0",
+      "name": "纯碱",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "SA2705",
+      "days_to_delivery": 142,
+      "as_of": "2026-12-24",
+      "close": 1027.0,
+      "direction": "LONG",
+      "direction_cn": "偏多",
+      "confidence": "中",
+      "score": 45.29,
+      "score_components": [
+        "多头排列：收盘>MA20>MA60 (+30)",
+        "5日动量 3.53% (+5.3)",
+        "持仓量5日 +20.71% 同向增仓 (+10)"
+      ],
+      "trend": "多头排列",
+      "volume": 785480.0,
+      "open_interest": 1025820.0,
+      "multiplier": 20,
+      "tick_size": 1,
+      "margin_rate": 0.12,
+      "indicators": {
+        "ma5": 1026.2,
+        "ma10": 1000.6,
+        "ma20": 991.2,
+        "ma60": 977.0167,
+        "atr14": 16.4286,
+        "atr_pct": 1.6,
+        "boll_upper": 1042.5638,
+        "boll_mid": 991.2,
+        "boll_lower": 939.8362,
+        "boll_pctb": 0.8485,
+        "prior_20d_high": 1043.0,
+        "prior_20d_low": 947.0,
+        "breakout_up": false,
+        "breakout_down": false,
+        "volume_ratio_20d": 0.87,
+        "oi_change_5d_pct": 20.712,
+        "momentum_5d_pct": 3.528
+      },
+      "levels": {
+        "entry_ref": 1027.0,
+        "stop_ref": 1002.3571,
+        "target_ref": 1068.0714,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 6
+    },
+    {
+      "root": "NI",
+      "symbol": "NI0",
+      "name": "镍",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": "NI2702",
+      "days_to_delivery": 53,
+      "as_of": "2026-12-24",
+      "close": 113140.0,
+      "direction": "SHORT",
+      "direction_cn": "偏空",
+      "confidence": "中",
+      "score": -44.79,
+      "score_components": [
+        "空头排列：收盘<MA20<MA60 (-30)",
+        "5日动量 -3.19% (-4.8)",
+        "放量确认 量比 1.30 (-10)"
+      ],
+      "trend": "空头排列",
+      "volume": 209135.0,
+      "open_interest": 183490.0,
+      "multiplier": 1,
+      "tick_size": 10,
+      "margin_rate": 0.14,
+      "indicators": {
+        "ma5": 113748.0,
+        "ma10": 114723.0,
+        "ma20": 116528.0,
+        "ma60": 118505.6667,
+        "atr14": 1997.8571,
+        "atr_pct": 1.766,
+        "boll_upper": 121250.9423,
+        "boll_mid": 116528.0,
+        "boll_lower": 111805.0577,
+        "boll_pctb": 0.1413,
+        "prior_20d_high": 123130.0,
+        "prior_20d_low": 112680.0,
+        "breakout_up": false,
+        "breakout_down": false,
+        "volume_ratio_20d": 1.303,
+        "oi_change_5d_pct": 27.06,
+        "momentum_5d_pct": -3.192
+      },
+      "levels": {
+        "entry_ref": 113140.0,
+        "stop_ref": 116136.7857,
+        "target_ref": 108145.3571,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 7
+    },
+    {
+      "root": "A",
+      "symbol": "A0",
+      "name": "豆一",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "A2703",
+      "days_to_delivery": 81,
+      "as_of": "2026-12-24",
+      "close": 4989.0,
+      "direction": "SHORT",
+      "direction_cn": "偏空",
+      "confidence": "中",
+      "score": -44.77,
+      "score_components": [
+        "空头排列：收盘<MA20<MA60 (-30)",
+        "5日动量 -3.18% (-4.8)",
+        "放量确认 量比 1.29 (-10)"
+      ],
+      "trend": "空头排列",
+      "volume": 227086.0,
+      "open_interest": 243460.0,
+      "multiplier": 10,
+      "tick_size": 1,
+      "margin_rate": 0.11,
+      "indicators": {
+        "ma5": 5109.6,
+        "ma10": 5123.9,
+        "ma20": 5131.2,
+        "ma60": 5204.25,
+        "atr14": 78.6429,
+        "atr_pct": 1.576,
+        "boll_upper": 5240.2607,
+        "boll_mid": 5131.2,
+        "boll_lower": 5022.1393,
+        "boll_pctb": -0.1519,
+        "prior_20d_high": 5228.0,
+        "prior_20d_low": 4887.0,
+        "breakout_up": false,
+        "breakout_down": false,
+        "volume_ratio_20d": 1.293,
+        "oi_change_5d_pct": 35.505,
+        "momentum_5d_pct": -3.183
+      },
+      "levels": {
+        "entry_ref": 4989.0,
+        "stop_ref": 5106.9643,
+        "target_ref": 4792.3929,
+        "stop_atr_multiple": 1.5,
+        "target_atr_multiple": 2.5,
+        "rr_ratio": 1.6667
+      },
+      "filters": {
+        "volume_ok": true,
+        "open_interest_ok": true,
+        "delivery_ok": true,
+        "min_daily_volume": 50000.0,
+        "min_open_interest": 50000.0,
+        "delivery_filter_days": 15
+      },
+      "warnings": [],
+      "rank": 8
+    }
+  ]
+}

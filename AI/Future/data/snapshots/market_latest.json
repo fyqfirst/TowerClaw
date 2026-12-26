@@ -1,8 +1,8 @@
 {
   "script": "fetch_market.py",
   "ok": true,
-  "generated_at": "2026-12-26T13:07:17+08:00",
-  "elapsed_sec": 9.42,
+  "generated_at": "2026-12-26T13:07:52+08:00",
+  "elapsed_sec": 10.48,
   "source": "akshare/sina",
   "db": "/Users/yongqiang/TowerClaw/AI/Future/data/trading.db",
   "trading_date": "2026-12-25",
@@ -24,7 +24,7 @@
     "60m": 75295,
     "15m": 76855
   },
-  "contracts_with_main_contract": 61,
+  "contracts_with_main_contract": 79,
   "failures": [],
   "symbols": [
     {
@@ -48,16 +48,14 @@
       "name": "铸造铝合金",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "AD2702",
       "rows": {
         "daily": 379,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '铸造铝合金'"
-      ]
+      "errors": []
     },
     {
       "root": "AG",
@@ -80,16 +78,14 @@
       "name": "铝",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "AL2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '铝'"
-      ]
+      "errors": []
     },
     {
       "root": "AO",
@@ -112,16 +108,14 @@
       "name": "苹果",
       "exchange": "CZCE",
       "sector": "农产品",
-      "main_contract": null,
+      "main_contract": "AP2705",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '苹果'"
-      ]
+      "errors": []
     },
     {
       "root": "AU",
@@ -279,16 +273,14 @@
       "name": "淀粉",
       "exchange": "DCE",
       "sector": "农产品",
-      "main_contract": null,
+      "main_contract": "CS2703",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '淀粉'"
-      ]
+      "errors": []
     },
     {
       "root": "CU",
@@ -296,16 +288,14 @@
       "name": "铜",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "CU2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '铜'"
-      ]
+      "errors": []
     },
     {
       "root": "CY",
@@ -343,16 +333,14 @@
       "name": "集运指数(欧线)",
       "exchange": "INE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "EC2703",
       "rows": {
         "daily": 813,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '集运指数(欧线)'"
-      ]
+      "errors": []
     },
     {
       "root": "EG",
@@ -405,16 +393,14 @@
       "name": "燃料油",
       "exchange": "SHFE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "FU2703",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '燃料油'"
-      ]
+      "errors": []
     },
     {
       "root": "HC",
@@ -632,16 +618,14 @@
       "name": "甲醇",
       "exchange": "CZCE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "MA2703",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '甲醇'"
-      ]
+      "errors": []
     },
     {
       "root": "NI",
@@ -649,16 +633,14 @@
       "name": "镍",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "NI2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '镍'"
-      ]
+      "errors": []
     },
     {
       "root": "NR",
@@ -696,16 +678,14 @@
       "name": "胶版印刷纸",
       "exchange": "SHFE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "OP2702",
       "rows": {
         "daily": 313,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '胶版印刷纸'"
-      ]
+      "errors": []
     },
     {
       "root": "P",
@@ -713,16 +693,14 @@
       "name": "棕榈油",
       "exchange": "DCE",
       "sector": "农产品",
-      "main_contract": null,
+      "main_contract": "P2705",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '棕榈油'"
-      ]
+      "errors": []
     },
     {
       "root": "PB",
@@ -730,16 +708,14 @@
       "name": "铅",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "PB2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '铅'"
-      ]
+      "errors": []
     },
     {
       "root": "PD",
@@ -822,16 +798,14 @@
       "name": "聚丙烯",
       "exchange": "DCE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "PP2705",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '聚丙烯'"
-      ]
+      "errors": []
     },
     {
       "root": "PR",
@@ -839,16 +813,14 @@
       "name": "瓶片",
       "exchange": "CZCE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "PR2702",
       "rows": {
         "daily": 562,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '瓶片'"
-      ]
+      "errors": []
     },
     {
       "root": "PS",
@@ -886,16 +858,14 @@
       "name": "对二甲苯",
       "exchange": "CZCE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "PX2703",
       "rows": {
         "daily": 793,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '对二甲苯'"
-      ]
+      "errors": []
     },
     {
       "root": "RB",
@@ -978,16 +948,14 @@
       "name": "天然橡胶",
       "exchange": "SHFE",
       "sector": "能化",
-      "main_contract": null,
+      "main_contract": "RU2705",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '天然橡胶'"
-      ]
+      "errors": []
     },
     {
       "root": "SA",
@@ -1085,16 +1053,14 @@
       "name": "锡",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "SN2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '锡'"
-      ]
+      "errors": []
     },
     {
       "root": "SO",
@@ -1237,16 +1203,14 @@
       "name": "锌",
       "exchange": "SHFE",
       "sector": "有色",
-      "main_contract": null,
+      "main_contract": "ZN2702",
       "rows": {
         "daily": 1500,
         "60m": 1000,
         "15m": 1000
       },
       "ok": true,
-      "errors": [
-        "main_contract: KeyError: '锌'"
-      ]
+      "errors": []
     }
   ]
 }
