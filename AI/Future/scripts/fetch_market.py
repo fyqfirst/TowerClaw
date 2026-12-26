@@ -19,6 +19,28 @@ import common as C  # noqa: E402
 PERIOD_LABELS = {"daily": "daily", "60m": "60m", "15m": "15m"}
 CONTRACT_RE = re.compile(r"^[A-Z]{1,2}\d{3,4}$")
 
+# Sina realtime product-name aliases (names in futures_symbol_mark, not display_main name)
+SINA_MARK_ALIASES = {
+    "AD": "铸造铝合金期货",
+    "AL": "沪铝",
+    "AP": "鲜苹果",
+    "CS": "玉米淀粉",
+    "CU": "沪铜",
+    "EC": "集运指数(欧线)期货",
+    "FU": "燃油",
+    "MA": "郑醇",
+    "NI": "沪镍",
+    "OP": "胶版印刷纸期货",
+    "P": "棕榈",
+    "PB": "沪铅",
+    "PP": "PP",
+    "PR": "瓶级聚酯切片",
+    "PX": "二甲苯",
+    "RU": "橡胶",
+    "SN": "沪锡",
+    "ZN": "沪锌",
+}
+
 
 def _load_akshare():
     import akshare as ak  # imported lazily so --help works without deps
