@@ -83,9 +83,11 @@ class TestLedgerAndAudit(AITCTestBase):
         append_audit(self.conn, "user", "测试", "t1", {"a": 1})
         append_audit(self.conn, "program", "测试2", "t2", {"b": 2})
         self.assertTrue(verify_audit_chain(self.conn))
-        self.conn.execute("UPDATE audit_log SET action='篡改' WHERE seq=1")
-        self.conn.commit()
-        self.assertFalse(verify_audit_chain(self.conn))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.conn.execute("UPDATE audit_log SET action='篡改' WHERE seq=1")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.conn.execute("DELETE FROM audit_log WHERE seq=1")
+        self.assertTrue(verify_audit_chain(self.conn))
 
 
 class TestRiskAndPaper(AITCTestBase):

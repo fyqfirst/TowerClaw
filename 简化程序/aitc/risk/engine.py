@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import uuid
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
@@ -116,10 +117,10 @@ def check_order_intent(conn: sqlite3.Connection, intent: Dict[str, Any]) -> Dict
         add("strategy_active", True, "未绑定策略版本")
 
     passed = all(r["passed"] for r in rules)
-    check_id = f"RC-{now_iso()}-{intent.get('contract_id','')}"
+    check_id = f"RC-{now_iso()}-{intent.get('contract_id','')}-{uuid.uuid4().hex[:6]}"
     conn.execute(
         "INSERT INTO risk_checks (id, decision_id, checked_at, passed, rule_results_json, engine_version) VALUES (?,?,?,?,?,?)",
-        (check_id, intent.get("decision_id") or "", now_iso(), 1 if passed else 0,
+        (check_id, intent.get("decision_id") or None, now_iso(), 1 if passed else 0,
          canonical_json(rules), runtime["version"]),
     )
     conn.commit()

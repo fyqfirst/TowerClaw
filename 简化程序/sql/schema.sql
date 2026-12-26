@@ -217,7 +217,7 @@ CREATE TABLE IF NOT EXISTS decisions (
 
 CREATE TABLE IF NOT EXISTS risk_checks (
     id TEXT PRIMARY KEY,
-    decision_id TEXT NOT NULL REFERENCES decisions(id),
+    decision_id TEXT REFERENCES decisions(id),
     checked_at TEXT NOT NULL,
     passed INTEGER NOT NULL,
     rule_results_json TEXT NOT NULL,
