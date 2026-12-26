@@ -9,6 +9,7 @@
 |---|---|
 | 让 CEO 分析今天市场 / 运行今天的每日流程 | `python3 -m aitc cycle --mode live`（无 Key 用 `--mode stub`） |
 | 只扫描全品种 / 找今天的机会 | `python3 -m aitc scan` |
+| 同步真实行情（免费新浪源） | `python3 -m aitc sync`（可加 `--instrument J`） |
 | 生成周复盘 / 月复盘 | `python3 -m aitc review --kind weekly` 或 `--kind monthly` |
 | 验证策略 / 看四组对比 | `python3 -m aitc validate --instrument CU` |
 | 查看当前模拟持仓/预算/风控/审计 | `python3 -m aitc status` |
