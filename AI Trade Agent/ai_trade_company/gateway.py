@@ -59,6 +59,7 @@ UNIVERSAL_MOCK_KEYS: Dict[str, Any] = {
     "quality_issues": [],
     "usable": True,
     "market_state": "mock 市场状态",
+    "stance": "中性",
     "evidence": [{"claim": "mock 证据", "source": "mock", "as_of": "mock"}],
     "bull_case": ["mock 多头理由"],
     "bear_case": ["mock 空头理由"],

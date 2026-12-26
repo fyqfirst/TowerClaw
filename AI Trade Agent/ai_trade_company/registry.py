@@ -209,6 +209,7 @@ REGISTRY: Dict[str, AgentSpec] = {
             "审查交易计划与研究结论：风险收益比、仓位与集中度、相关性、持仓周期、"
             "数据可靠性与逻辑漏洞、失效条件是否明确。verdict 只能填 approve / reject / "
             "needs_more_evidence 之一；拒绝或要求补充时必须列出具体理由与需要补充的证据。"
+            "必须核对研究证据是否可追溯（source/as_of）以及失效条件是否明确。"
             "重要风控规则由确定性程序执行，你不得自行放宽风险限制。"
         ),
         independent=True,

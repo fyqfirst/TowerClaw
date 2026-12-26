@@ -268,6 +268,20 @@ class TaskCenter:
         self.add_event(task_id, "cancelled", actor, {"reason": reason})
         return self.require(task_id)
 
+    def update_input(self, task_id: str, extra: Dict[str, Any]) -> Task:
+        task = self.require(task_id)
+        if task.status not in {Status.PENDING, Status.AWAITING_APPROVAL}:
+            raise TaskStateError("任务 %s 状态为 %s，无法更新输入" % (task_id, task.status))
+        merged = dict(task.input)
+        merged.update(extra)
+        self.db.execute(
+            "UPDATE tasks SET input = ?, updated_at = ? WHERE id = ?",
+            (_dumps(merged), self.now_iso(), task_id),
+        )
+        self.add_event(task_id, "input_updated", SENDER_COMMANDER,
+                       {"keys": sorted(extra.keys())})
+        return self.require(task_id)
+
     def add_event(self, task_id: str, event_type: str, actor: Optional[str], payload: Dict[str, Any]) -> None:
         self.db.execute(
             "INSERT INTO task_events (task_id, ts, type, actor, payload) VALUES (?, ?, ?, ?, ?)",

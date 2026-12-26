@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 from .gateway import BudgetExceeded, Gateway, GatewayError
 from .models import GatewayResponse, Status, Task
 from .registry import REGISTRY, AgentSpec
+from .research.validator import validate_report
 from .task_center import TaskCenter
 
 OUTPUT_RULES = (
@@ -96,6 +97,18 @@ class Agent:
             return {"task_id": task.id, "agent": self.spec.id, "status": status, "error": str(exc)}
 
         data = parse_json_report(response.content)
+        validation = validate_report(task.kind, data)
+        if not validation["ok"]:
+            critical = [
+                issue["message"] for issue in validation["issues"]
+                if issue["level"] == "critical"
+            ]
+            error = "研究报告未通过交付标准校验: " + "; ".join(critical[:5])
+            status = self.tc.fail(task.id, error, retry=True)
+            return {
+                "task_id": task.id, "agent": self.spec.id, "status": status,
+                "error": error, "validation": validation,
+            }
         missing = [key for key in self.spec.outputs if key not in data]
         completeness = round(
             (len(self.spec.outputs) - len(missing)) / len(self.spec.outputs), 4
@@ -110,6 +123,7 @@ class Agent:
             "model": response.model,
             "completeness": completeness,
             "missing_keys": missing,
+            "validation": validation,
             "data": data,
         }
         try:
@@ -117,7 +131,8 @@ class Agent:
             self.tc.complete(
                 task.id,
                 {"report_id": report_id, "data": data, "completeness": completeness,
-                 "model": response.model},
+                 "model": response.model,
+                 "validation": {"ok": validation["ok"], "score": validation["score"]}},
                 cost_cny=response.cost_cny,
                 tokens_in=response.prompt_tokens,
                 tokens_out=response.completion_tokens,
