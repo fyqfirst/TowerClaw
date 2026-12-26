@@ -17,9 +17,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from backend.ai.service import AiService
 from backend.data import calendar as trading_calendar
 from backend.data import contracts as contract_master
-from backend.data import mock
+from backend.data import mock, providers
 from backend.services.state import ApiError, AppState
 
 DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "towerclaw.db")
@@ -61,6 +62,8 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
 
     state = AppState(db_path or os.environ.get("TOWERCLAW_DB", DEFAULT_DB))
     app.state.tower = state
+    ai_service = AiService(state)
+    app.state.ai = ai_service
 
     @app.exception_handler(ApiError)
     async def _api_error(_request, exc: ApiError):
@@ -309,6 +312,23 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
     @app.get("/api/audit")
     def audit():
         return {"items": state.audit_log}
+
+    # ---------- AI report (DeepSeek optional + budget guard + fallback) ----------
+    @app.get("/api/ai/status")
+    def ai_status():
+        return ai_service.status()
+
+    @app.post("/api/report/{code}")
+    def generate_report(code: str):
+        return ai_service.generate_report(code)
+
+    @app.get("/api/reports/{code}")
+    def list_reports(code: str):
+        return {"data_status": "模拟", "items": ai_service.latest_reports(code)}
+
+    @app.get("/api/providers")
+    def data_providers():
+        return {"data_status": "模拟", "providers": providers.provider_status()}
 
     # ---------- WebSocket skeleton ----------
     @app.websocket("/ws")
