@@ -52,7 +52,7 @@ python3 -m aitc init
 python3 -m aitc cycle --date 2026-12-26 --mode stub   # 或 --mode live
 python3 -m aitc review --kind weekly
 python3 -m aitc safety
-bash scripts/start.sh                                  # http://127.0.0.1:8000
+bash scripts/start.sh                                  # http://127.0.0.1:8020
 ```
 
 ## 已实现模块
