@@ -7,6 +7,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from .agents import Agent
 from .config import DEFAULT_SYMBOLS
 from .models import Priority, SENDER_COMMANDER, SENDER_HUMAN, Status, Task
+from .review.service import ReviewService
 from .task_center import TaskCenter
 
 
@@ -15,6 +16,7 @@ class Commander:
         self.tc = tc
         self.agents = agents
         self.paper = paper
+        self.review = ReviewService(tc.db, clock=tc.clock)
 
     def run_daily_cycle(
         self,
@@ -39,6 +41,9 @@ class Commander:
             paper_trading = self._paper_trading_stage(
                 root, symbols, cross_validation, intel_snapshot
             )
+        review_stage = self._review_stage(
+            root, cycle_date, symbols, cross_validation, intel_snapshot, paper_trading
+        )
         synthesis = self._run_to_completion(root.id)
         report = self.tc.report_for_task(root.id)
         if report is not None:
@@ -52,6 +57,7 @@ class Commander:
             "results": results,
             "cross_validation": cross_validation,
             "paper_trading": paper_trading,
+            "review": review_stage,
             "synthesis": synthesis,
         }
 
@@ -388,6 +394,74 @@ class Commander:
             "account": self.paper.account_snapshot(prices),
         }
         self.tc.update_input(root.id, {"paper_trading": stage})
+        return stage
+
+    def _review_stage(
+        self,
+        root: Task,
+        cycle_date: str,
+        symbols: List[str],
+        cross_validation: List[Dict[str, Any]],
+        intel_snapshot: Any = None,
+        paper_trading: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        prices: Dict[str, float] = {}
+        if intel_snapshot is not None and hasattr(intel_snapshot, "quotes"):
+            for quote in intel_snapshot.quotes:
+                if quote.market == "domestic" and quote.last and quote.last > 0:
+                    prices[quote.symbol] = quote.last
+
+        strategy_info: Dict[str, Dict[str, Any]] = {}
+        for task in self.tc.list_tasks(parent_id=root.id, limit=500):
+            if task.kind == "strategy_research" and task.symbol:
+                report = self.tc.report_for_task(task.id) or {}
+                data = (report.get("payload") or {}).get("data") or {}
+                strategy_info[task.symbol] = {
+                    "task_id": task.id,
+                    "summary": data.get("summary") or "",
+                    "invalidates_if": data.get("invalidates_if") or [],
+                }
+
+        recorded = self.review.record_cycle_predictions(
+            cycle_date, symbols, cross_validation, strategy_info, prices
+        )
+        evaluations = self.review.evaluate_due(cycle_date)
+        review_task_id: Optional[str] = None
+        knowledge_ids: List[str] = []
+        if evaluations:
+            paper_brief = None
+            if paper_trading is not None:
+                paper_brief = {
+                    "decisions": paper_trading.get("decisions", []),
+                    "exits": paper_trading.get("exits", []),
+                }
+            review_task = self.tc.create_task(
+                assignee="reviewer",
+                kind="review",
+                title="每日复盘与预测验证 %s" % cycle_date,
+                sender=SENDER_COMMANDER,
+                priority=Priority.HIGH,
+                input={
+                    "date": cycle_date,
+                    "evaluations": evaluations,
+                    "paper_trading": paper_brief,
+                },
+            )
+            self._run_to_completion(review_task.id)
+            review_task = self.tc.require(review_task.id)
+            review_task_id = review_task.id
+            if review_task.status == Status.DONE:
+                report = self.tc.report_for_task(review_task.id) or {}
+                data = (report.get("payload") or {}).get("data") or {}
+                knowledge_ids = self.review.save_review_knowledge(review_task.id, data)
+
+        stage = {
+            "predictions_recorded": recorded,
+            "evaluations": evaluations,
+            "review_task_id": review_task_id,
+            "knowledge_ids": knowledge_ids,
+        }
+        self.tc.update_input(root.id, {"review": stage})
         return stage
 
     def handle_event(self, event_kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:

@@ -7,15 +7,19 @@ import sys
 from typing import Any, Dict, List, Optional
 
 from .agents import build_agents
+from .backtest.service import BacktestService
 from .commander import Commander
 from .config import CONFIRMED_DECISIONS, DEFAULT_SYMBOLS, Settings, load_settings
 from .db import Database
 from .gateway import Gateway
 from .intel.pipeline import IntelPipeline
 from .intel.report import SEVERITY_LABELS
+from .intel.sources import SinaIntelSource
+from .intel.store import IntelStore
 from .models import APPROVAL_KIND_LABELS
 from .paper.broker import PaperBroker
 from .paper.risk_engine import RiskLimits
+from .review.service import ReviewService
 from .scheduler import parse_times, run_forever
 from .task_center import TaskCenter
 
@@ -161,6 +165,14 @@ def cmd_cycle(args) -> int:
             account.get("equity", 0.0), account.get("realized_pnl", 0.0),
             account.get("unrealized_pnl", 0.0), account.get("margin_used", 0.0),
         ))
+    review_stage = result.get("review") or {}
+    if review_stage:
+        print("复盘: 新增预测 %d 条 | 到期评估 %d 条 | 复盘任务 %s | 知识库 +%d" % (
+            review_stage.get("predictions_recorded", 0),
+            len(review_stage.get("evaluations", [])),
+            review_stage.get("review_task_id") or "-",
+            len(review_stage.get("knowledge_ids", [])),
+        ))
     print("综合研判: %s" % commander.report_summary(result))
     budget = gateway.budget_status()
     print("预算: %s" % _dump(budget))
@@ -216,6 +228,110 @@ def cmd_paper_close(args) -> int:
         "pnl": round(result["pnl"], 4),
         "reason": args.reason,
     }))
+    db.close()
+    return 0
+
+
+def cmd_backtest(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    service = BacktestService(db, clock=tc.clock)
+    params = json.loads(args.params) if args.params else None
+    if args.fetch:
+        row = db.query_one(
+            "SELECT COUNT(*) AS n FROM daily_bars WHERE market = 'domestic' AND symbol = ?",
+            (args.symbol,),
+        )
+        if not row or row["n"] < 60:
+            try:
+                bars = SinaIntelSource().fetch_daily("domestic", args.symbol, limit=300)
+                if bars:
+                    IntelStore(db).upsert_bars(bars)
+                    print("已获取 %s 日线 %d 条" % (args.symbol, len(bars)))
+            except Exception as exc:
+                print("获取日线失败: %s" % exc, file=sys.stderr)
+    costs = {
+        "fee_rate": settings.paper_fee_rate,
+        "slippage_rate": settings.paper_slippage_rate,
+    }
+    try:
+        record = service.run_backtest(
+            symbol=args.symbol, strategy_id=args.strategy, params=params,
+            oos_ratio=args.oos_ratio, costs=costs,
+        )
+    except Exception as exc:
+        print("回测失败: %s" % exc, file=sys.stderr)
+        db.close()
+        return 1
+    print(_dump({
+        "run_id": record["run_id"],
+        "strategy": "%s v%s" % (record["strategy_name"], record["version"]),
+        "strategy_id": record["strategy_id"],
+        "symbol": record["symbol"],
+        "bars_count": record["bars_count"],
+        "data": "%s ~ %s" % (record["data_start"], record["data_end"]),
+        "is_metrics": record["is_metrics"],
+        "oos_metrics": record["oos_metrics"],
+        "sensitivity": record["sensitivity"],
+        "regime": record["regime"],
+        "flags": record["flags"],
+        "checksum": record["checksum"],
+        "result_hash": record["result_hash"],
+    }))
+    print("可复现校验: %s" % ("通过" if service.rerun_matches(record["run_id"]) else "失败"))
+    if args.ai:
+        task = tc.create_task(
+            assignee="backtester",
+            kind="backtest",
+            title="回测解读: %s %s" % (record["symbol"], record["run_id"]),
+            sender="human",
+            input={"run": record},
+        )
+        commander._run_to_completion(task.id)
+        task = tc.require(task.id)
+        report = tc.report_for_task(task.id) or {}
+        data = (report.get("payload") or {}).get("data") or {}
+        print("AI 回测解读(%s): %s" % (task.status, data.get("summary")))
+    db.close()
+    return 0
+
+
+def cmd_strategies(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    service = BacktestService(db, clock=tc.clock)
+    strategies = service.list_strategies()
+    payload = []
+    for strategy in strategies:
+        payload.append({
+            "strategy": strategy,
+            "versions": service.list_versions(strategy["id"]),
+            "recent_runs": [
+                {
+                    "run_id": run["run_id"], "symbol": run["symbol"],
+                    "version": run["version"], "trades": run["metrics"]["trades"],
+                    "net_pnl": run["metrics"]["total_net_pnl"],
+                    "oos_net_pnl": (run["oos_metrics"] or {}).get("total_net_pnl"),
+                    "flags": run["flags"], "result_hash": run["result_hash"],
+                }
+                for run in service.list_runs(strategy["id"], limit=5)
+            ],
+        })
+    print(_dump(payload))
+    db.close()
+    return 0
+
+
+def cmd_predictions(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    review = ReviewService(db, clock=tc.clock)
+    print(_dump(review.list_predictions(limit=args.limit)))
+    db.close()
+    return 0
+
+
+def cmd_knowledge(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    review = ReviewService(db, clock=tc.clock)
+    print(_dump(review.list_knowledge(limit=args.limit, kind=args.kind)))
     db.close()
     return 0
 
