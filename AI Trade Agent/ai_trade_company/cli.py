@@ -234,6 +234,7 @@ def cmd_paper_close(args) -> int:
 
 def cmd_backtest(args) -> int:
     settings, db, tc, gateway, commander = _wire()
+    store = IntelStore(db)
     service = BacktestService(db, clock=tc.clock)
     params = json.loads(args.params) if args.params else None
     if args.fetch:
@@ -245,7 +246,7 @@ def cmd_backtest(args) -> int:
             try:
                 bars = SinaIntelSource().fetch_daily("domestic", args.symbol, limit=300)
                 if bars:
-                    IntelStore(db).upsert_bars(bars)
+                    store.upsert_bars(bars)
                     print("已获取 %s 日线 %d 条" % (args.symbol, len(bars)))
             except Exception as exc:
                 print("获取日线失败: %s" % exc, file=sys.stderr)
