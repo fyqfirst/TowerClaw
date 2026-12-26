@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AITC V3.2 — 自主运行型 AI 期货研究与模拟交易组织</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <strong>AITC</strong>
+          <span>V3.2 · 模拟环境</span>
+        </div>
+      </div>
+
+      <div class="nav-label">工作台</div>
+      <nav class="nav" id="nav"></nav>
+
+      <div class="sidebar-foot">
+        <div class="env-pill"><i></i> PAPER 模拟交易 · 实盘禁用</div>
+        <div class="budget-mini">
+          <div class="budget-mini-head">
+            <span>本月预算</span>
+            <span id="budget-mini-val">342 / 1000</span>
+          </div>
+          <div class="bar"><div class="bar-fill blue" style="width:34%"></div></div>
+        </div>
+        <div class="foot-note">Codex CEO · 5 专业 Agent · 确定性引擎</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-heading">
+          <h1 id="page-title">总览驾驶舱</h1>
+          <p id="page-sub">全球情报 · 全品种扫描 · 模拟交易状态</p>
+        </div>
+        <div class="topbar-right">
+          <div class="clock">
+            <span class="clock-date">2026-12-26</span>
+            <span class="clock-session">日盘已收盘</span>
+          </div>
+          <div class="chip chip-ok"><i></i> 数据正常</div>
+          <div class="alert-btn" title="告警">
+            <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm0 18a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 21Z"/></svg>
+            <span class="dot"></span>
+          </div>
+          <div class="avatar">Y</div>
+        </div>
+      </header>
+
+      <div class="content" id="view"></div>
+    </main>
+
+    <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
