@@ -1,0 +1,78 @@
+# ============================================================
+# Hermes Cron 定时任务配置（staged / 待确认）
+# 当前 enabled: false —— 请账户持有人确认后再启用。
+# 本环境未检测到 hermes CLI，因此仅创建配置并展示，不会自动注册/启用。
+# ============================================================
+version: 1
+timezone: Asia/Shanghai
+enabled: false
+workdir: /Users/yongqiang/TowerClaw/AI/Future
+python: .venv/bin/python
+note: "工作日三班次：08:30 早盘前 / 15:15 收盘后 / 20:30 夜盘前；全部只读行情+研究，不下单。"
+
+jobs:
+  - id: premarket_0830
+    name: "早盘前：情报扫描 + 全市场行情 + 初筛"
+    description: "fetch_intel + fetch_market + screen_universe；之后由总指挥按 daily-market-briefing 技能生成盘前汇报。"
+    schedule: "30 8 * * 1-5"
+    enabled: false
+    command:
+      - ".venv/bin/python"
+      - "scripts/run_cron_job.py"
+      - "premarket"
+    steps:
+      - ".venv/bin/python scripts/fetch_intel.py"
+      - ".venv/bin/python scripts/fetch_market.py"
+      - ".venv/bin/python scripts/screen_universe.py"
+    output:
+      - "data/snapshots/intel_latest.json"
+      - "data/snapshots/market_latest.json"
+      - "data/snapshots/screen_latest.json"
+      - "data/logs/cron_premarket_*.log"
+    notify: "可选：推送/展示「每日行情总指挥汇报」（需用户另行确认通知渠道）"
+
+  - id: postclose_1515
+    name: "收盘后：每日复盘 + 模拟盘更新"
+    description: "daily_review 对比当日建议与实际走势，更新模拟盈亏并生成 Markdown 复盘。"
+    schedule: "15 15 * * 1-5"
+    enabled: false
+    command:
+      - ".venv/bin/python"
+      - "scripts/run_cron_job.py"
+      - "postclose"
+    steps:
+      - ".venv/bin/python scripts/daily_review.py"
+    output:
+      - "data/reviews/review_YYYY-MM-DD.md"
+      - "data/snapshots/review_YYYY-MM-DD.json"
+      - "data/logs/cron_postclose_*.log"
+    notify: "可选：推送复盘摘要"
+
+  - id: night_2030
+    name: "夜盘前：情报扫描 + 全市场行情 + 初筛"
+    description: "fetch_intel + fetch_market + screen_universe；之后由总指挥生成夜盘前汇报。"
+    schedule: "30 20 * * 1-5"
+    enabled: false
+    command:
+      - ".venv/bin/python"
+      - "scripts/run_cron_job.py"
+      - "night"
+    steps:
+      - ".venv/bin/python scripts/fetch_intel.py"
+      - ".venv/bin/python scripts/fetch_market.py"
+      - ".venv/bin/python scripts/screen_universe.py"
+    output:
+      - "data/snapshots/intel_latest.json"
+      - "data/snapshots/market_latest.json"
+      - "data/snapshots/screen_latest.json"
+      - "data/logs/cron_night_*.log"
+    notify: "可选：推送夜盘前汇报"
+
+# 启用前检查清单（人工确认）：
+# 1) 将顶层 enabled 与对应 job 的 enabled 改为 true。
+# 2) 在 Hermes 中注册以下三条 cron（或由 Hermes 读取本文件）：
+#    - 30 8 * * 1-5  ->  .venv/bin/python scripts/run_cron_job.py premarket
+#    - 15 15 * * 1-5 ->  .venv/bin/python scripts/run_cron_job.py postclose
+#    - 30 20 * * 1-5 ->  .venv/bin/python scripts/run_cron_job.py night
+# 3) 确认 data/ 目录可写、网络可访问新浪/akshare 行情接口。
+# 4) 再次确认：系统不包含任何实盘下单代码，所有委托由人工在华联期货软件完成。
