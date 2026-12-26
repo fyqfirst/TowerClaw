@@ -81,6 +81,28 @@ export default function Admin({ tab, setTab }: { tab: string; setTab: (t: string
               </tbody>
             </table>
           </Card>
+          <Card className="c12" title={<><Icon name="verify" size={14} /> 接入状态（后端）</>} sub="AI 与数据 Provider（密钥只存在后端环境变量 / .env）">
+            <div className="grid-12">
+              <div className="c6">
+                <div className="card-title" style={{ fontSize: 12, marginBottom: 6 }}>DeepSeek 模型层</div>
+                {aiSt.data ? (
+                  <>
+                    <div className="kv-row"><span className="kv-k">模型</span><span className="kv-v">{aiSt.data.model}</span></div>
+                    <div className="kv-row"><span className="kv-k">API Key</span><span className="kv-v">{aiSt.data.available ? <span className="pill pill-ok">已配置</span> : <span className="pill pill-warn">未配置（规则兜底）</span>}</span></div>
+                    <div className="kv-row"><span className="kv-k">预算（今日 / 月）</span><span className="kv-v">¥{fmt(aiSt.data.budget.today, 2)} / ¥{fmt(aiSt.data.budget.day_limit, 2)} · ¥{fmt(aiSt.data.budget.month, 2)} / ¥{fmt(aiSt.data.budget.month_limit, 2)}</span></div>
+                    <div className="card-sub mt8">{aiSt.data.note}</div>
+                  </>
+                ) : <div className="card-sub">{aiSt.loading ? '加载中…' : aiSt.error}</div>}
+              </div>
+              <div className="c6">
+                <div className="card-title" style={{ fontSize: 12, marginBottom: 6 }}>数据 Provider</div>
+                {(prov.data?.providers || []).map((p) => (
+                  <div className="kv-row" key={p.name}><span className="kv-k">{p.name === 'mock' ? 'Mock（模拟）' : 'CTP（仿真 / 实盘占位）'}</span><span className="kv-v"><span className={'pill ' + (p.status === '模拟' ? 'pill-warn' : 'pill-neutral')}>{p.status}</span></span></div>
+                ))}
+                <div className="card-sub mt8">{(prov.data?.providers || [])[0]?.note}</div>
+              </div>
+            </div>
+          </Card>
         </div>
       )}
 

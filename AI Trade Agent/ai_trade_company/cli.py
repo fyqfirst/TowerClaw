@@ -188,6 +188,38 @@ def cmd_intel(args) -> int:
     return 0
 
 
+def cmd_paper(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    paper = commander.paper
+    summary = paper.account_snapshot()
+    summary["positions"] = paper.open_positions()
+    summary["recent_trades"] = paper.trades(limit=args.limit)
+    summary["recent_decisions"] = paper.decisions(limit=args.limit)
+    print(_dump(summary))
+    db.close()
+    return 0
+
+
+def cmd_paper_close(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    try:
+        result = commander.paper.close_position(
+            args.position_id, args.price, reason=args.reason
+        )
+    except Exception as exc:
+        print("平仓失败: %s" % exc, file=sys.stderr)
+        db.close()
+        return 1
+    print(_dump({
+        "position_id": args.position_id,
+        "exit_price": result["trade"]["price"],
+        "pnl": round(result["pnl"], 4),
+        "reason": args.reason,
+    }))
+    db.close()
+    return 0
+
+
 def cmd_event(args) -> int:
     settings, db, tc, gateway, commander = _wire()
     payload = {"title": args.title, "symbol": args.symbol, "kind": args.kind}
@@ -283,6 +315,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-history", action="store_true", help="不重新拉取日线，使用本地已有数据")
     p.add_argument("--news-limit", type=int, default=50)
     p.set_defaults(func=cmd_intel)
+
+    p = sub.add_parser("paper", help="查看模拟账户、持仓、成交与决策记录")
+    p.add_argument("--limit", type=int, default=10)
+    p.set_defaults(func=cmd_paper)
+
+    p = sub.add_parser("paper-close", help="手动平掉一笔模拟持仓")
+    p.add_argument("position_id")
+    p.add_argument("--price", type=float, required=True)
+    p.add_argument("--reason", default="manual")
+    p.set_defaults(func=cmd_paper_close)
 
     p = sub.add_parser("event", help="触发一次事件驱动研究")
     p.add_argument("--kind", default="event")
