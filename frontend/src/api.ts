@@ -64,6 +64,8 @@ export const api = {
   marketStatus: () => req<{ provider: string; data_status: string; meta: { provider: string; status: string; last_refresh: string | null; updated: number; missing: string[]; error?: string; note: string }; providers: { name: string; status: string; connected: boolean; note: string }[] }>('/api/market/status'),
   refreshMarket: () => req<{ ok: boolean; provider: string; status: string; updated: number; missing: string[]; last_refresh: string; count: number }>('/api/market/refresh', { method: 'POST' }),
   contracts: (product: string) => req<{ ref_date: string; main: Record<string, unknown>; chain: Record<string, unknown>[]; note: string }>('/api/contracts/' + product),
+  aitcDashboard: () => req<any>('/api/aitc/dashboard'),
+  aitcCommand: (body: Record<string, unknown>) => req<any>('/api/aitc/command', { method: 'POST', body: JSON.stringify(body) }),
   calendarStatus: (product: string, time?: string) => {
     const p = new URLSearchParams({ product });
     if (time) p.set('time', time);

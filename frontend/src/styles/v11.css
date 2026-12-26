@@ -80,3 +80,20 @@
   .ds-list li{padding-left:0}
   .ds-list li b{position:static;margin-right:6px}
 }
+
+
+/* ===== AITC 智能体团队 ===== */
+.team-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.team-ceo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.team-avatar{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0a0e15;background:linear-gradient(135deg,#7ea9ff,#4d8dff);flex:none}
+.team-ceo-stats{display:flex;gap:22px;flex-wrap:wrap}
+.team-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.team-agent .card-body{padding:12px 13px}
+.team-agent-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.team-agent-task{min-height:38px;font-size:11.5px;color:var(--text2);line-height:1.5;margin-bottom:10px}
+.team-agent-foot{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;font-family:var(--mono)}
+.team-opps{display:flex;flex-direction:column;gap:9px}
+.team-opp{padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:var(--panel2)}
+.team-opp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.team-opp-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--text2);margin-top:6px}
+@media (max-width:1280px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

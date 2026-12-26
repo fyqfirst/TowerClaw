@@ -11,8 +11,9 @@ import AI from './pages/AI';
 import Trade from './pages/Trade';
 import Verify from './pages/Verify';
 import Admin from './pages/Admin';
+import Team from './pages/Team';
 
-export type PageKey = 'cockpit' | 'scan' | 'research' | 'news' | 'ai' | 'trade' | 'verify' | 'admin';
+export type PageKey = 'cockpit' | 'scan' | 'research' | 'news' | 'ai' | 'trade' | 'verify' | 'admin' | 'team';
 export type GoFn = (page: PageKey, opts?: { code?: string; tab?: string }) => void;
 
 const PAGES: Record<PageKey, { title: string; crumb: string }> = {
@@ -24,6 +25,7 @@ const PAGES: Record<PageKey, { title: string; crumb: string }> = {
   trade: { title: '交易计划与模拟交易', crumb: '统一交易计划 · 仓位引擎 · 观察池 · 模拟' },
   verify: { title: '风控与策略验证', crumb: '风控规则 · 回测 · 预测评估 · 数据质量' },
   admin: { title: '系统管理中心', crumb: '数据源 · 模型 · 任务 · 成本 · 参数' },
+  team: { title: 'AI 智能体团队', crumb: 'AITC 组织 · CEO + 5 专业 Agent · 模拟交易与风控' },
 };
 
 const NAV: { section: string; items: { page: PageKey; label: string; icon: string }[] }[] = [
@@ -36,6 +38,7 @@ const NAV: { section: string; items: { page: PageKey; label: string; icon: strin
       { page: 'ai', label: 'AI 综合研判中心', icon: 'ai' },
     ],
   },
+  { section: 'AI 组织', items: [{ page: 'team', label: 'AI 智能体团队', icon: 'team' }] },
   { section: '信息', items: [{ page: 'news', label: '全球资讯与事件', icon: 'news' }] },
   { section: '交易与验证', items: [{ page: 'trade', label: '交易计划与模拟交易', icon: 'trade' }, { page: 'verify', label: '风控与策略验证', icon: 'verify' }] },
   { section: '系统', items: [{ page: 'admin', label: '系统管理中心', icon: 'admin' }] },
@@ -101,6 +104,7 @@ export default function App() {
       case 'trade': return <Trade code={code.plan} setCode={(c) => go('trade', { code: c })} go={go} tab={tabs.trade} setTab={(t) => setTabs((s) => ({ ...s, trade: t }))} />;
       case 'verify': return <Verify tab={tabs.verify} setTab={(t) => setTabs((s) => ({ ...s, verify: t }))} go={go} />;
       case 'admin': return <Admin tab={tabs.admin} setTab={(t) => setTabs((s) => ({ ...s, admin: t }))} />;
+      case 'team': return <Team />;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, code, tabs]);

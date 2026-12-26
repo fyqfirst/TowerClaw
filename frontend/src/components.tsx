@@ -9,6 +9,7 @@ const ICONS: Record<string, string> = {
   trade: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',
   verify: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
   admin: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
+  team: '<circle cx="12" cy="7" r="3"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/><path d="M3 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM21 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>',
 };
 
 export function Icon({ name, size = 16 }: { name: string; size?: number }) {
