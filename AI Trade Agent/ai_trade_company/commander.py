@@ -11,9 +11,10 @@ from .task_center import TaskCenter
 
 
 class Commander:
-    def __init__(self, tc: TaskCenter, agents: Dict[str, Agent]):
+    def __init__(self, tc: TaskCenter, agents: Dict[str, Agent], paper: Any = None):
         self.tc = tc
         self.agents = agents
+        self.paper = paper
 
     def run_daily_cycle(
         self,

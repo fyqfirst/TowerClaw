@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from backend.ai.service import AiService
 from backend.data import calendar as trading_calendar
 from backend.data import contracts as contract_master
-from backend.data import mock, providers
+from backend.data import mock, providers, quality
 from backend.env import load_dotenv
 from backend.services.state import ApiError, AppState
 
@@ -268,7 +268,8 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
 
     @app.get("/api/data-quality")
     def data_quality():
-        return {"data_status": "模拟", "sources": mock.DATA_SOURCES}
+        return {"data_status": "模拟", "sources": mock.DATA_SOURCES,
+                "status_vocab": quality.STATUS_VOCAB}
 
     @app.get("/api/admin")
     def admin():
