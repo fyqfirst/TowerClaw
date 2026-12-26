@@ -209,6 +209,16 @@ class Gateway:
         )
         return float(row["spent"]) if row else 0.0
 
+    def day_key(self, when: Optional[datetime] = None) -> str:
+        return (when or self.clock()).strftime("%Y-%m-%d")
+
+    def day_spend(self, day: str) -> float:
+        row = self.db.query_one(
+            "SELECT COALESCE(SUM(cost_cny), 0) AS spent FROM llm_calls WHERE ts LIKE ?",
+            (day + "%",),
+        )
+        return float(row["spent"]) if row else 0.0
+
     def budget_status(self) -> Dict[str, Any]:
         month = self.month_key()
         budget = float(self.settings.monthly_budget_cny)
@@ -217,6 +227,8 @@ class Gateway:
             "SELECT COUNT(*) AS n FROM llm_calls WHERE month = ?", (month,)
         )
         ratio = (spent / budget) if budget > 0 else 1.0
+        day = self.day_key()
+        daily_budget = float(getattr(self.settings, "daily_budget_cny", 0.0) or 0.0)
         return {
             "month": month,
             "budget_cny": budget,
@@ -225,6 +237,9 @@ class Gateway:
             "calls": int(calls_row["n"]) if calls_row else 0,
             "ratio": round(ratio, 4),
             "warn": ratio >= self.settings.warn_ratio,
+            "day": day,
+            "day_budget_cny": daily_budget,
+            "day_spent_cny": round(self.day_spend(day), 4),
         }
 
     def complete(
@@ -251,6 +266,14 @@ class Gateway:
                 "月预算不足: 已用 %.2f / 上限 %.2f 元（本次预计 %.4f 元）"
                 % (spent, budget, est_cost)
             )
+        daily_budget = float(getattr(self.settings, "daily_budget_cny", 0.0) or 0.0)
+        if daily_budget > 0:
+            day_spent = self.day_spend(self.day_key())
+            if day_spent + est_cost > daily_budget:
+                raise BudgetExceeded(
+                    "日预算不足: 今日已用 %.2f / 上限 %.2f 元（本次预计 %.4f 元）"
+                    % (day_spent, daily_budget, est_cost)
+                )
         if max_cost_cny is not None and est_cost > max_cost_cny:
             raise BudgetExceeded(
                 "任务预算不足: 预计 %.4f 元 > 任务剩余上限 %.4f 元" % (est_cost, max_cost_cny)

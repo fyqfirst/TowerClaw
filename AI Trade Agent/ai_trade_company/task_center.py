@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from .db import Database
@@ -281,6 +281,55 @@ class TaskCenter:
         self.add_event(task_id, "input_updated", SENDER_COMMANDER,
                        {"keys": sorted(extra.keys())})
         return self.require(task_id)
+
+    def recover_stale(
+        self,
+        timeout_minutes: int = 30,
+        now: Optional[datetime] = None,
+    ) -> List[Dict[str, Any]]:
+        now = now or self.clock()
+        cutoff = now - timedelta(minutes=timeout_minutes)
+        rows = self.db.query_all(
+            "SELECT * FROM tasks WHERE status = ?", (Status.IN_PROGRESS,)
+        )
+        recovered: List[Dict[str, Any]] = []
+        now_iso = self.now_iso()
+        for row in rows:
+            task = Task.from_row(row)
+            started_raw = task.started_at or task.updated_at
+            try:
+                started_dt = datetime.fromisoformat(started_raw)
+            except (TypeError, ValueError):
+                continue
+            if started_dt > cutoff:
+                continue
+            if task.attempts < task.max_attempts:
+                new_status = Status.PENDING
+                error = "任务超时，已重新排队（原开始时间 %s）" % started_raw
+                self.db.execute(
+                    """
+                    UPDATE tasks SET status = ?, error = ?, updated_at = ?,
+                      started_at = NULL WHERE id = ?
+                    """,
+                    (new_status, error, now_iso, task.id),
+                )
+            else:
+                new_status = Status.FAILED
+                error = "任务超时且达到最大重试次数"
+                self.db.execute(
+                    """
+                    UPDATE tasks SET status = ?, error = ?, updated_at = ?, finished_at = ?
+                    WHERE id = ?
+                    """,
+                    (new_status, error, now_iso, now_iso, task.id),
+                )
+            self.add_event(task.id, "recovered", SENDER_COMMANDER, {
+                "new_status": new_status, "started_at": started_raw,
+            })
+            recovered.append({
+                "task_id": task.id, "new_status": new_status, "started_at": started_raw,
+            })
+        return recovered
 
     def add_event(self, task_id: str, event_type: str, actor: Optional[str], payload: Dict[str, Any]) -> None:
         self.db.execute(

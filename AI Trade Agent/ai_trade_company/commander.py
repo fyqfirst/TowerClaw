@@ -466,11 +466,30 @@ class Commander:
 
     def handle_event(self, event_kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         title = payload.get("title") or event_kind
+        symbol = payload.get("symbol")
+        today = self.tc.clock().strftime("%Y-%m-%d")
+        for existing in self.tc.list_tasks(limit=500):
+            if existing.kind != "event_research":
+                continue
+            if existing.created_at[:10] != today:
+                continue
+            event = (existing.input or {}).get("event") or {}
+            if (
+                (existing.input or {}).get("event_kind") == event_kind
+                and event.get("title") == title
+                and event.get("symbol") == symbol
+            ):
+                return {
+                    "task_id": existing.id,
+                    "deduplicated": True,
+                    "outcome": {"task_id": existing.id, "status": existing.status},
+                    "report": self.tc.report_for_task(existing.id),
+                }
         task = self.tc.create_task(
             assignee="strategy_analyst",
             kind="event_research",
             title="事件研究: %s" % title,
-            symbol=payload.get("symbol"),
+            symbol=symbol,
             sender=SENDER_COMMANDER,
             priority=Priority.HIGH,
             input={"event_kind": event_kind, "event": payload},
@@ -478,6 +497,7 @@ class Commander:
         outcome = self._run_to_completion(task.id)
         return {
             "task_id": task.id,
+            "deduplicated": False,
             "outcome": outcome,
             "report": self.tc.report_for_task(task.id),
         }
