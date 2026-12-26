@@ -58,6 +58,14 @@ class AppState:
         self.equity_curve = mock.equity_curve()
         self.predictions = mock.predictions()
 
+        # market data provider + refresh metadata
+        self.market_provider = data_providers.EastmoneyProvider()
+        self.market_meta = {
+            "provider": "mock", "status": "模拟", "last_refresh": None,
+            "updated": 0, "missing": [],
+            "note": "尚未刷新真实行情，当前为模拟数据",
+        }
+
         # mutable state (persisted)
         self.config = Config()
         self.emergency = False
@@ -111,6 +119,12 @@ class AppState:
                     self.config = Config()
             em_raw = self._get_setting("emergency")
             self.emergency = bool(json.loads(em_raw)) if em_raw else False
+            mm_raw = self._get_setting("market_meta")
+            if mm_raw:
+                try:
+                    self.market_meta = json.loads(mm_raw)
+                except Exception:
+                    pass
 
             seeded = self._get_setting("seeded")
             if not seeded:
@@ -209,6 +223,63 @@ class AppState:
             self._audit("修改参数", "%s: %s → %s" % (key, prev, value))
             self.conn.commit()
         return self.get_config()
+
+    # ---------- real market refresh (public quote provider) ----------
+    def market_status(self) -> dict:
+        return {
+            "provider": getattr(self.market_provider, "name", "unknown"),
+            "providers": data_providers.provider_status(),
+            "meta": self.market_meta,
+            "data_status": "真实行情（公开接口）" if self.market_meta.get("provider") == "eastmoney" and self.market_meta.get("status") in ("正常", "部分缺失") else "模拟",
+            "note": "真实行情刷新后，价格 / 涨跌幅 / 期限价格使用真实主连行情；量化评分、基本面、资讯、全球市场仍为模拟 / 示例。",
+        }
+
+    def refresh_market(self) -> dict:
+        with self.lock:
+            started = now_hms()
+            try:
+                quotes = self.market_provider.fetch_quotes()
+            except Exception as e:
+                msg = str(e)[:120]
+                self.market_meta = {
+                    "provider": getattr(self.market_provider, "name", "unknown"),
+                    "status": "异常", "last_refresh": started, "updated": 0,
+                    "missing": [], "error": msg,
+                    "note": "真实行情刷新失败；保留原有价格不变",
+                }
+                self._set_setting("market_meta", json.dumps(self.market_meta))
+                self._audit("刷新行情", "失败: %s" % msg)
+                self.conn.commit()
+                return dict(self.market_meta, ok=False, count=0)
+
+            updated = 0
+            missing = []
+            for code, inst in self.instruments.items():
+                q = quotes.get(code)
+                if not q:
+                    missing.append(code)
+                    continue
+                inst.price = float(q["price"])
+                inst.chg_pct = float(q["chg_pct"])
+                updated += 1
+            # update current price on positions
+            for p in self.positions:
+                inst = self.instruments.get(p.code)
+                if inst:
+                    p.price = inst.price
+            self._write_positions()
+            self.market_meta = {
+                "provider": getattr(self.market_provider, "name", "unknown"),
+                "status": "正常" if not missing else "部分缺失",
+                "last_refresh": started, "updated": updated,
+                "missing": missing, "error": "",
+                "note": "真实公开行情接口（主连）；评分 / 基本面 / 资讯 / 全球仍为模拟或示例",
+            }
+            self._set_setting("market_meta", json.dumps(self.market_meta))
+            self._audit("刷新行情", "%s 更新 %d/%d 品种（%s）" % (
+                self.market_meta["provider"], updated, len(self.instruments), started))
+            self.conn.commit()
+            return dict(self.market_meta, ok=True, count=updated)
 
     # ---------- market data helpers ----------
     def instrument(self, code: str) -> Instrument:
