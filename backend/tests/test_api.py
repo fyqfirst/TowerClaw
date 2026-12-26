@@ -193,6 +193,27 @@ class TestApi(unittest.TestCase):
         self.assertEqual(r.json()["market"], "night")
         self.assertEqual(r.json()["trading_day"], "2026-12-28")
 
+    def test_ai_report_and_providers_endpoints(self):
+        st = self.client.get("/api/ai/status").json()
+        self.assertEqual(st["provider"], "deepseek")
+        self.assertIn("budget", st)
+
+        r = self.client.post("/api/report/CU")
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertIn(body["source"], ("deepseek", "rule-fallback"))
+        self.assertIn("研究简报", body["content"])
+        self.assertEqual(body["data_status"], "模拟")
+
+        reps = self.client.get("/api/reports/CU").json()
+        self.assertGreaterEqual(len(reps["items"]), 1)
+        self.assertEqual(reps["items"][0]["code"], "CU")
+
+        prov = self.client.get("/api/providers").json()
+        names = [p["name"] for p in prov["providers"]]
+        self.assertEqual(names, ["mock", "ctp"])
+        self.assertTrue(any(p["status"] == "未接入" for p in prov["providers"]))
+
     def test_websocket_skeleton(self):
         with self.client.websocket_connect("/ws") as ws:
             msg = ws.receive_json()
