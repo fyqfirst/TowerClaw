@@ -117,7 +117,8 @@ class TestProviders(unittest.TestCase):
 
     def test_provider_status_list(self):
         rows = provider_status()
-        self.assertEqual([r["name"] for r in rows], ["mock", "ctp"])
+        self.assertEqual([r["name"] for r in rows], ["mock", "eastmoney", "ctp"])
+        self.assertEqual(rows[1]["status"], "已连接（公开接口）")
 
 
 if __name__ == "__main__":

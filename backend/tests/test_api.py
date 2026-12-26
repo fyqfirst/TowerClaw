@@ -217,7 +217,7 @@ class TestApi(unittest.TestCase):
 
         prov = self.client.get("/api/providers").json()
         names = [p["name"] for p in prov["providers"]]
-        self.assertEqual(names, ["mock", "ctp"])
+        self.assertEqual(names, ["mock", "eastmoney", "ctp"])
         self.assertTrue(any(p["status"] == "未接入" for p in prov["providers"]))
 
     def test_websocket_skeleton(self):

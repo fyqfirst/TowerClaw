@@ -17,6 +17,10 @@ from .intel.report import SEVERITY_LABELS
 from .intel.sources import SinaIntelSource
 from .intel.store import IntelStore
 from .models import APPROVAL_KIND_LABELS
+from .ops.metrics import PerformanceService
+from .ops.reports import ReportService, week_key
+from .ops.runtime import AutonomousRuntime
+from .ops.versions import VersionRegistry
 from .paper.broker import PaperBroker
 from .paper.risk_engine import RiskLimits
 from .review.service import ReviewService
@@ -377,24 +381,100 @@ def cmd_resolve(args) -> int:
 
 
 def cmd_schedule(args) -> int:
-    settings, db, tc, gateway, commander = _wire()
+    settings = load_settings()
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
     times = parse_times(args.times)
-    db.close()
 
     def run_once() -> None:
-        _, local_db, local_tc, local_gateway, local_commander = _wire(settings)
-        result = local_commander.run_daily_cycle(symbols=symbols or DEFAULT_SYMBOLS)
-        for line in local_commander.summary_lines(result):
+        db = Database(settings.db_path)
+        runtime = AutonomousRuntime(db, settings)
+        result = runtime.run_once(
+            symbols=symbols or None,
+            intel=not args.no_intel,
+            events=not args.no_events,
+            generate_reports=True,
+        )
+        for line in runtime.commander.summary_lines(result["cycle"]):
             print(line, flush=True)
-        print("综合研判: %s" % local_commander.report_summary(result), flush=True)
-        local_db.close()
+        for event in result.get("events", []):
+            print("事件研究 %s: %s (task %s)" % (
+                "已去重" if event["deduplicated"] else "新增",
+                event["title"], event["task_id"],
+            ), flush=True)
+        print("综合研判: %s" % runtime.commander.report_summary(result["cycle"]), flush=True)
+        if result.get("report_path"):
+            print("每日经营报告: %s" % result["report_path"], flush=True)
+        if result.get("weekly_report"):
+            print("每周经营报告: %s" % result["weekly_report"], flush=True)
+        if result.get("monthly_report"):
+            print("月度经营报告: %s" % result["monthly_report"], flush=True)
+        db.close()
 
-    print("定时研究已启动，运行时间: %s (Ctrl-C 退出)" % args.times, flush=True)
+    if args.once:
+        run_once()
+        return 0
+    print("自治运行已启动，运行时间: %s (Ctrl-C 退出)" % args.times, flush=True)
     try:
         run_forever(run_once, times)
     except KeyboardInterrupt:
         return 0
+    return 0
+
+
+def cmd_performance(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    service = PerformanceService(db)
+    print(_dump(service.overall(args.since, args.until)))
+    db.close()
+    return 0
+
+
+def cmd_versions(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    registry = VersionRegistry(db, clock=tc.clock)
+    if args.list_only:
+        print(_dump(registry.list(limit=args.limit)))
+    else:
+        current = registry.record(settings)
+        print(_dump({"current": current, "snapshots": registry.list(limit=args.limit)}))
+    db.close()
+    return 0
+
+
+def cmd_report(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    service = ReportService(db, settings, clock=tc.clock)
+    if args.type == "daily":
+        key = args.key or tc.clock().strftime("%Y-%m-%d")
+        path = service.daily_report(key)
+    elif args.type == "weekly":
+        key = args.key or week_key(tc.clock())
+        path = service.weekly_report(key)
+    else:
+        key = args.key or tc.clock().strftime("%Y-%m")
+        path = service.monthly_report(key)
+    record = service.get_report(args.type, key) or {}
+    summary = record.get("summary") or {}
+    print("报告已生成: %s" % path)
+    print(_dump({
+        "period_type": args.type, "period_key": key,
+        "tasks": summary.get("tasks"),
+        "predictions": summary.get("predictions"),
+        "paper": summary.get("paper"),
+        "knowledge": summary.get("knowledge"),
+        "backtests": summary.get("backtests"),
+        "approvals_pending": summary.get("approvals_pending"),
+    }))
+    db.close()
+    return 0
+
+
+def cmd_recover(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    timeout = args.timeout if args.timeout is not None else settings.task_timeout_minutes
+    recovered = tc.recover_stale(timeout_minutes=timeout)
+    print(_dump(recovered))
+    db.close()
     return 0
 
 
@@ -481,10 +561,32 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--note", default="")
     p.set_defaults(func=cmd_resolve, yes=False)
 
-    p = sub.add_parser("schedule", help="按时间表持续运行每日研究")
+    p = sub.add_parser("schedule", help="自治运行时：定时研究 + 事件触发 + 报告")
     p.add_argument("--times", default="08:30,20:30")
     p.add_argument("--symbols", default=",".join(DEFAULT_SYMBOLS))
+    p.add_argument("--once", action="store_true", help="只运行一次后退出（可配合 cron/launchd）")
+    p.add_argument("--no-intel", action="store_true", help="跳过情报采集")
+    p.add_argument("--no-events", action="store_true", help="关闭重大事件自动研究")
     p.set_defaults(func=cmd_schedule)
+
+    p = sub.add_parser("performance", help="查看智能体绩效、预测准确率与模型用量")
+    p.add_argument("--since", default=None)
+    p.add_argument("--until", default=None)
+    p.set_defaults(func=cmd_performance)
+
+    p = sub.add_parser("versions", help="记录并查看版本快照")
+    p.add_argument("--list-only", action="store_true")
+    p.add_argument("--limit", type=int, default=10)
+    p.set_defaults(func=cmd_versions)
+
+    p = sub.add_parser("report", help="生成每日/每周/月度经营报告")
+    p.add_argument("--type", choices=["daily", "weekly", "monthly"], default="daily")
+    p.add_argument("--key", default=None, help="日期/周键(YYYY-Www)/月份(YYYY-MM)")
+    p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("recover", help="恢复超时的执行中任务")
+    p.add_argument("--timeout", type=int, default=None)
+    p.set_defaults(func=cmd_recover)
 
     return parser
 

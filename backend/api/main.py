@@ -334,6 +334,18 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
     def data_providers():
         return {"data_status": "模拟", "providers": providers.provider_status()}
 
+    # ---------- real market data refresh (public quote endpoint; research only) ----------
+    @app.get("/api/market/status")
+    def market_status():
+        return state.market_status()
+
+    @app.post("/api/market/refresh")
+    def market_refresh():
+        res = state.refresh_market()
+        if not res.get("ok"):
+            raise HTTPException(status_code=502, detail="真实行情刷新失败: %s" % res.get("error", "unknown"))
+        return res
+
     # ---------- WebSocket skeleton ----------
     @app.websocket("/ws")
     async def ws_endpoint(websocket: WebSocket):
