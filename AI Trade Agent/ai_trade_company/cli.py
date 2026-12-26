@@ -119,6 +119,19 @@ def cmd_cycle(args) -> int:
     )
     for line in commander.summary_lines(result):
         print(line)
+    cross_validation = result.get("cross_validation") or []
+    if cross_validation:
+        conflicts = [
+            (item["symbol"], conflict["type"])
+            for item in cross_validation
+            for conflict in item.get("conflicts", [])
+        ]
+        statuses = ", ".join(
+            "%s=%s" % (item["symbol"], item.get("status")) for item in cross_validation
+        )
+        print("交叉验证: %s（冲突 %d 项）" % (statuses, len(conflicts)))
+        for symbol, conflict_type in conflicts[:10]:
+            print("  冲突 %s: %s" % (symbol, conflict_type))
     print("综合研判: %s" % commander.report_summary(result))
     budget = gateway.budget_status()
     print("预算: %s" % _dump(budget))

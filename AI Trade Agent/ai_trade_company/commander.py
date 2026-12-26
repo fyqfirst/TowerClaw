@@ -32,6 +32,7 @@ class Commander:
         )
         child_ids = self._plan_children(root, symbols, cycle_date, intel_snapshot)
         results = self._dispatch(exclude={root.id})
+        cross_validation = self._cross_validate(root, symbols)
         synthesis = self._run_to_completion(root.id)
         report = self.tc.report_for_task(root.id)
         if report is not None:
@@ -43,6 +44,7 @@ class Commander:
             "symbols": symbols,
             "tasks": [t for t in tasks if t is not None],
             "results": results,
+            "cross_validation": cross_validation,
             "synthesis": synthesis,
         }
 
@@ -122,17 +124,27 @@ class Commander:
         )
         ids.append(quality.id)
 
+        macro_input = dict(common, focus="利率、汇率、货币政策、全球经济与地缘政策")
+        if intel_snapshot is not None and hasattr(intel_snapshot, "macro_context"):
+            macro_input["intel_context"] = intel_snapshot.macro_context()
         macro = self.tc.create_task(
             assignee="macro_analyst",
             kind="macro_analysis",
             title="宏观研究 %s" % cycle_date,
             parent_id=root.id,
             depends_on=[quality.id],
-            input=dict(common, focus="利率、汇率、货币政策、全球经济与地缘政策"),
+            input=macro_input,
         )
         ids.append(macro.id)
 
         for symbol in symbols:
+            symbol_context = None
+            if intel_snapshot is not None and hasattr(intel_snapshot, "symbol_context"):
+                symbol_context = intel_snapshot.symbol_context(symbol)
+
+            tech_input = {"timeframe": "趋势波段，持仓数天", "independent": True}
+            if symbol_context is not None:
+                tech_input["intel_context"] = symbol_context
             tech = self.tc.create_task(
                 assignee="tech_analyst",
                 kind="tech_analysis",
@@ -140,10 +152,13 @@ class Commander:
                 symbol=symbol,
                 parent_id=root.id,
                 depends_on=[quality.id],
-                input={"timeframe": "趋势波段，持仓数天", "independent": True},
+                input=tech_input,
             )
             ids.append(tech.id)
 
+            fundamental_input = {"timeframe": "趋势波段，持仓数天", "independent": True}
+            if symbol_context is not None:
+                fundamental_input["intel_context"] = symbol_context
             fundamental = self.tc.create_task(
                 assignee="fundamental_analyst",
                 kind="fundamental_analysis",
@@ -151,10 +166,13 @@ class Commander:
                 symbol=symbol,
                 parent_id=root.id,
                 depends_on=[quality.id],
-                input={"timeframe": "趋势波段，持仓数天", "independent": True},
+                input=fundamental_input,
             )
             ids.append(fundamental.id)
 
+            strategy_input = {"style": "趋势波段，持仓数天", "require_scenarios": True}
+            if symbol_context is not None:
+                strategy_input["intel_context"] = symbol_context
             strategy = self.tc.create_task(
                 assignee="strategy_analyst",
                 kind="strategy_research",
@@ -162,7 +180,7 @@ class Commander:
                 symbol=symbol,
                 parent_id=root.id,
                 depends_on=[tech.id, fundamental.id, macro.id],
-                input={"style": "趋势波段，持仓数天", "require_scenarios": True},
+                input=strategy_input,
             )
             ids.append(strategy.id)
 
@@ -229,6 +247,30 @@ class Commander:
                 self.tc.cancel(task.id, "依赖任务失败或取消: %s" % ",".join(bad))
                 cancelled_any = True
         return cancelled_any
+
+    def _cross_validate(self, root: Task, symbols: List[str]) -> List[Dict[str, Any]]:
+        from .research.cross_check import cross_check_symbol
+
+        relevant_kinds = {
+            "tech_analysis", "fundamental_analysis", "macro_analysis",
+            "strategy_research", "risk_review",
+        }
+        by_symbol: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for task in self.tc.list_tasks(parent_id=root.id, limit=500):
+            if task.kind not in relevant_kinds or not task.symbol:
+                continue
+            report = self.tc.report_for_task(task.id)
+            if report is None:
+                continue
+            payload = (report.get("payload") or {}).get("data") or {}
+            by_symbol.setdefault(task.symbol, {})[task.kind] = payload
+        results = [
+            cross_check_symbol(symbol, by_symbol.get(symbol, {})) for symbol in symbols
+        ]
+        if results:
+            self.tc.save_report(root.id, "cross_check", {"symbols": results})
+            self.tc.update_input(root.id, {"cross_validation": results})
+        return results
 
     def handle_event(self, event_kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         title = payload.get("title") or event_kind
