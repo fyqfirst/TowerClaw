@@ -53,6 +53,9 @@ class Settings:
     paper_initial_capital: float = 30000.0
     paper_fee_rate: float = 0.0001
     paper_slippage_rate: float = 0.0002
+    daily_budget_cny: float = 50.0
+    task_timeout_minutes: int = 30
+    event_max_per_run: int = 3
 
 
 def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
@@ -86,4 +89,7 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
         paper_initial_capital=_float("ATC_PAPER_INITIAL_CAPITAL", 30000.0),
         paper_fee_rate=_float("ATC_PAPER_FEE_RATE", 0.0001),
         paper_slippage_rate=_float("ATC_PAPER_SLIPPAGE_RATE", 0.0002),
+        daily_budget_cny=_float("ATC_DAILY_BUDGET_CNY", 50.0),
+        task_timeout_minutes=int(_float("ATC_TASK_TIMEOUT_MINUTES", 30)),
+        event_max_per_run=int(_float("ATC_EVENT_MAX_PER_RUN", 3)),
     )
