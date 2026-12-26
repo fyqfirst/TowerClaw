@@ -32,6 +32,8 @@ export default function Admin({ tab, setTab }: { tab: string; setTab: (t: string
   const active = (TABS.find((t) => t[0] === tab)?.[0] || 'models') as ATab;
   const admin = useAsync<AdminData>(() => api.admin(), []);
   const meta = useAsync<Meta>(() => api.meta(), []);
+  const aiSt = useAsync(() => api.aiStatus(), []);
+  const prov = useAsync(() => api.providers(), []);
   if (admin.loading && !admin.data) return <Loading />;
   if (admin.error) return <ErrorBox msg={admin.error} onRetry={admin.reload} />;
   const d = admin.data!;

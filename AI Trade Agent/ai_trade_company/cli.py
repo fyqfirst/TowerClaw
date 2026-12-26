@@ -14,6 +14,8 @@ from .gateway import Gateway
 from .intel.pipeline import IntelPipeline
 from .intel.report import SEVERITY_LABELS
 from .models import APPROVAL_KIND_LABELS
+from .paper.broker import PaperBroker
+from .paper.risk_engine import RiskLimits
 from .scheduler import parse_times, run_forever
 from .task_center import TaskCenter
 
@@ -40,13 +42,21 @@ def _print_intel_summary(snapshot) -> None:
         print("情报报告: %s" % snapshot.report_path)
 
 
+def _build_paper(db: Database, settings: Settings) -> PaperBroker:
+    limits = RiskLimits.from_settings(settings)
+    return PaperBroker(
+        db, limits, initial_capital=settings.paper_initial_capital
+    )
+
+
 def _wire(settings: Optional[Settings] = None):
     settings = settings or load_settings()
     db = Database(settings.db_path)
     tc = TaskCenter(db, default_task_cost=settings.task_max_cost_cny)
     gateway = Gateway(db, settings)
     agents = build_agents(tc, gateway)
-    commander = Commander(tc, agents)
+    paper = _build_paper(db, settings)
+    commander = Commander(tc, agents, paper=paper)
     return settings, db, tc, gateway, commander
 
 
@@ -132,6 +142,25 @@ def cmd_cycle(args) -> int:
         print("交叉验证: %s（冲突 %d 项）" % (statuses, len(conflicts)))
         for symbol, conflict_type in conflicts[:10]:
             print("  冲突 %s: %s" % (symbol, conflict_type))
+    paper_trading = result.get("paper_trading")
+    if paper_trading:
+        for decision in paper_trading.get("decisions", []):
+            detail = decision.get("reason") or "%s %s 手" % (
+                decision.get("action"), decision.get("lots", 0)
+            )
+            print("模拟交易 %s: %s (%s)" % (
+                decision.get("symbol"), decision.get("status"), detail,
+            ))
+        for exit_item in paper_trading.get("exits", []):
+            print("模拟平仓 %s: %s @ %.2f 盈亏 %.2f" % (
+                exit_item["symbol"], exit_item["reason"],
+                exit_item["exit_price"], exit_item["pnl"],
+            ))
+        account = paper_trading.get("account") or {}
+        print("模拟账户: 权益 %.2f | 已实现 %.2f | 未实现 %.2f | 保证金占用 %.2f" % (
+            account.get("equity", 0.0), account.get("realized_pnl", 0.0),
+            account.get("unrealized_pnl", 0.0), account.get("margin_used", 0.0),
+        ))
     print("综合研判: %s" % commander.report_summary(result))
     budget = gateway.budget_status()
     print("预算: %s" % _dump(budget))

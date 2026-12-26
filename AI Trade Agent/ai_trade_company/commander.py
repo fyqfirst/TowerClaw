@@ -34,6 +34,11 @@ class Commander:
         child_ids = self._plan_children(root, symbols, cycle_date, intel_snapshot)
         results = self._dispatch(exclude={root.id})
         cross_validation = self._cross_validate(root, symbols)
+        paper_trading = None
+        if self.paper is not None:
+            paper_trading = self._paper_trading_stage(
+                root, symbols, cross_validation, intel_snapshot
+            )
         synthesis = self._run_to_completion(root.id)
         report = self.tc.report_for_task(root.id)
         if report is not None:
@@ -46,6 +51,7 @@ class Commander:
             "tasks": [t for t in tasks if t is not None],
             "results": results,
             "cross_validation": cross_validation,
+            "paper_trading": paper_trading,
             "synthesis": synthesis,
         }
 
@@ -272,6 +278,117 @@ class Commander:
             self.tc.save_report(root.id, "cross_check", {"symbols": results})
             self.tc.update_input(root.id, {"cross_validation": results})
         return results
+
+    def _paper_trading_stage(
+        self,
+        root: Task,
+        symbols: List[str],
+        cross_validation: List[Dict[str, Any]],
+        intel_snapshot: Any = None,
+    ) -> Dict[str, Any]:
+        prices: Dict[str, float] = {}
+        if intel_snapshot is not None and hasattr(intel_snapshot, "quotes"):
+            for quote in intel_snapshot.quotes:
+                if quote.market == "domestic" and quote.last and quote.last > 0:
+                    prices[quote.symbol] = quote.last
+        exits = self.paper.check_exits(prices) if prices else []
+
+        cv_by_symbol = {item.get("symbol"): item for item in cross_validation}
+        children = self.tc.list_tasks(parent_id=root.id, limit=500)
+        by_symbol: Dict[str, Dict[str, Task]] = {}
+        for task in children:
+            if task.symbol:
+                by_symbol.setdefault(task.symbol, {})[task.kind] = task
+
+        decisions: List[Dict[str, Any]] = []
+        for symbol in symbols:
+            tasks = by_symbol.get(symbol, {})
+            strategy_task = tasks.get("strategy_research")
+            risk_task = tasks.get("risk_review")
+            if strategy_task is None or risk_task is None:
+                continue
+            risk_report = self.tc.report_for_task(risk_task.id) or {}
+            risk_payload = (risk_report.get("payload") or {}).get("data") or {}
+            verdict = risk_payload.get("verdict")
+            cv = cv_by_symbol.get(symbol, {})
+            strategy_stance = cv.get("strategy_stance")
+
+            blocked_reason = None
+            if verdict != "approve" or cv.get("status") == "risk_rejected":
+                blocked_reason = "独立风控结论: %s" % verdict
+            elif strategy_stance not in ("看多", "看空"):
+                blocked_reason = "策略立场为 %s，不满足自动模拟交易条件" % strategy_stance
+            if blocked_reason:
+                decision = {
+                    "allowed": False, "action": "no_trade",
+                    "status": "blocked_by_risk_officer"
+                    if verdict != "approve" else "no_trade",
+                    "symbol": symbol, "reason": blocked_reason, "lots": 0,
+                    "violations": [], "checks": [], "metrics": {},
+                    "plan_task_id": None, "strategy_task_id": strategy_task.id,
+                    "risk_task_id": risk_task.id,
+                }
+                self.paper.record_decision(None, symbol, decision)
+                decisions.append(decision)
+                continue
+
+            plan_input = {
+                "style": "趋势波段，持仓数天",
+                "max_hold_days": 10,
+                "require": (
+                    "基于已通过独立风控审核的策略结论制定模拟交易计划；"
+                    "若执行条件不满足，plan.direction 填 wait"
+                ),
+            }
+            if intel_snapshot is not None and hasattr(intel_snapshot, "symbol_context"):
+                plan_input["intel_context"] = intel_snapshot.symbol_context(symbol)
+            plan_task = self.tc.create_task(
+                assignee="paper_trader",
+                kind="trade_plan",
+                title="%s 模拟交易计划" % symbol,
+                symbol=symbol,
+                parent_id=root.id,
+                depends_on=[strategy_task.id, risk_task.id],
+                input=plan_input,
+            )
+            self._run_to_completion(plan_task.id)
+            plan_task = self.tc.require(plan_task.id)
+            if plan_task.status != Status.DONE:
+                decisions.append({
+                    "allowed": False, "action": "no_trade", "status": "plan_failed",
+                    "symbol": symbol, "plan_task_id": plan_task.id,
+                    "strategy_task_id": strategy_task.id,
+                    "risk_task_id": risk_task.id,
+                    "reason": plan_task.error or "交易计划任务失败",
+                    "lots": 0, "violations": [], "checks": [], "metrics": {},
+                })
+                continue
+            plan_report = self.tc.report_for_task(plan_task.id) or {}
+            plan_payload = (plan_report.get("payload") or {}).get("data") or {}
+            decision = self.paper.execute_plan(
+                task_id=plan_task.id,
+                symbol=symbol,
+                plan=plan_payload.get("plan") or {},
+                risk_verdict=verdict,
+                strategy_task_id=strategy_task.id,
+                risk_task_id=risk_task.id,
+                prices=prices,
+            )
+            decision.update({
+                "symbol": symbol,
+                "plan_task_id": plan_task.id,
+                "strategy_task_id": strategy_task.id,
+                "risk_task_id": risk_task.id,
+            })
+            decisions.append(decision)
+
+        stage = {
+            "decisions": decisions,
+            "exits": exits,
+            "account": self.paper.account_snapshot(prices),
+        }
+        self.tc.update_input(root.id, {"paper_trading": stage})
+        return stage
 
     def handle_event(self, event_kind: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         title = payload.get("title") or event_kind
