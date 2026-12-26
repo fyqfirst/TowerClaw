@@ -10,7 +10,7 @@
     "max_strategy_drawdown_pct": 10.0
   },
   "paper": {
-    "initial_capital": 1000000,
+    "initial_capital": 10000000,
     "slippage_bps": 1.0
   },
   "budget": {

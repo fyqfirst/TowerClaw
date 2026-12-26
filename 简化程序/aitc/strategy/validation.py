@@ -101,3 +101,10 @@ def forward_evidence_summary(conn: sqlite3.Connection) -> Dict[str, Any]:
     total = sum(counts.values())
     return {"total_evaluated": total, "counts": counts,
             "note": "样本不足时标记为证据不足，不因一两次亏损判定策略失效"}
+
+
+def ensure_versions(conn: sqlite3.Connection) -> Dict[str, str]:
+    ids = {}
+    for sid, spec in STRATEGY_SPECS.items():
+        ids[sid] = _ensure_strategy_version(conn, sid, spec)
+    return ids
