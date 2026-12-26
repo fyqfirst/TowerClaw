@@ -94,6 +94,8 @@ def detect_anomalies(
         bars = _sorted_bars(bars_by_key.get((quote.market, quote.symbol)))
         if len(bars) < MIN_BARS_FOR_BREAKOUT:
             continue
+        if detect_roll(bars):
+            continue
         last = bars[-1]
         prev = bars[-2]
 
@@ -218,6 +220,11 @@ def check_quality(
             if len(bars) < MIN_BARS_FOR_BREAKOUT:
                 add("info", tag, "历史日线不足21日",
                     "bars=%d，突破类规则不可用" % len(bars))
+            gap = roll_gap_pct(bars)
+            if detect_roll(bars):
+                add("info", tag, "疑似换月（连续合约切换）",
+                    "前收 %.2f -> 开盘 %.2f（%.2f%%），已跳过日线历史规则"
+                    % (bars[-2].close, bars[-1].open, gap))
 
         try:
             quote_day = datetime.strptime(quote.trade_date[:10], "%Y-%m-%d")

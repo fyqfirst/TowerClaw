@@ -94,6 +94,32 @@ class TestAnomalyDetection(unittest.TestCase):
         self.assertNotIn("volume_surge", kinds)
         self.assertNotIn("oi_build_up", kinds)
 
+    def test_contract_roll_skips_daily_rules_and_is_flagged(self):
+        bars = make_bars("domestic", "EC", last_close=85.0, last_volume=350.0)
+        bars[-1].open = 80.0
+        quote = make_quote(symbol="EC", last=87.0, prev=85.0, open_=85.0,
+                           high=88.0, low=84.0)
+        anomalies = detect_anomalies([quote], {("domestic", "EC"): bars}, "now")
+        kinds = {a.kind for a in anomalies}
+        self.assertIn("intraday_move", kinds)
+        self.assertNotIn("daily_move", kinds)
+        self.assertNotIn("breakout_up_20d", kinds)
+        self.assertNotIn("volume_surge", kinds)
+        self.assertNotIn("oi_build_up", kinds)
+
+        issues = check_quality([quote], {("domestic", "EC"): bars},
+                               datetime(2026, 11, 30, 9, 0))
+        self.assertIn("疑似换月（连续合约切换）", [i["issue"] for i in issues])
+
+    def test_normal_gap_is_not_roll(self):
+        bars = make_bars("domestic", "RB")
+        bars[-1].open = 100.0
+        quote = make_quote(last=100.0, prev=100.0, open_=100.0, high=101.0, low=99.0,
+                           volume=100.0, oi=1000.0)
+        issues = check_quality([quote], {("domestic", "RB"): bars},
+                               datetime(2026, 11, 30, 9, 0))
+        self.assertNotIn("疑似换月（连续合约切换）", [i["issue"] for i in issues])
+
     def test_insufficient_history_only_realtime_rules(self):
         bars = make_bars("domestic", "RB", days=10, last_close=108.0, last_volume=350.0)
         quote = make_quote(last=111.0, prev=108.0, open_=108.0)

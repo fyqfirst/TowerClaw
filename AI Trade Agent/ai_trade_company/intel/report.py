@@ -194,5 +194,6 @@ def render_daily_report(snapshot: IntelSnapshot) -> str:
     lines.append("- 资讯的关联品种、影响方向、周期与重大事件为关键词规则初判，"
                  "仅供 AI 进一步研究，不构成交易依据。")
     lines.append("- 市场异常由确定性规则检测（阈值固定），不直接决定交易方向。")
+    lines.append("- 主连/连续合约在换月时可能跳空，系统会标记“疑似换月”并跳过日线历史规则。")
     lines.append("")
     return "\n".join(lines)
