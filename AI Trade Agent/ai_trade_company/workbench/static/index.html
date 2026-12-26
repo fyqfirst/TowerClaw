@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 交易智能体公司 · 交易工作台</title>
+<style>
+  :root {
+    --bg: #0d1014; --panel: #151a21; --panel2: #1b222c; --border: #263040;
+    --text: #dbe4ef; --muted: #8a99ad; --accent: #4da3ff; --green: #3ecf8e;
+    --red: #ff6b6b; --yellow: #f5c451; --purple: #b18cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(13,16,20,.95);
+    border-bottom: 1px solid var(--border); padding: 12px 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: .5px; }
+  .tag { font-size: 12px; color: var(--muted); }
+  .chip { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px;
+    font-size: 12px; color: var(--muted); background: var(--panel); }
+  .chip b { color: var(--text); font-weight: 600; }
+  nav { display: flex; gap: 14px; padding: 8px 20px; border-bottom: 1px solid var(--border);
+    background: #10151c; position: sticky; top: 54px; z-index: 9; overflow-x: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 13px; white-space: nowrap; }
+  nav a:hover { color: var(--accent); }
+  main { padding: 16px 20px 60px; display: grid; gap: 16px; max-width: 1500px; margin: 0 auto; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  section h2 { font-size: 14px; margin: 0 0 10px; color: var(--accent); font-weight: 600;
+    display: flex; align-items: center; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e2733; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px;
+    border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .badge.done { color: var(--green); border-color: rgba(62,207,142,.4); }
+  .badge.failed { color: var(--red); border-color: rgba(255,107,107,.4); }
+  .badge.cancelled, .badge.pending, .badge.no_trade { color: var(--muted); }
+  .badge.in_progress, .badge.awaiting_approval { color: var(--yellow); border-color: rgba(245,196,81,.4); }
+  .badge.high { color: var(--red); border-color: rgba(255,107,107,.4); }
+  .badge.medium { color: var(--yellow); border-color: rgba(245,196,81,.4); }
+  .badge.executed, .badge.approved, .badge.consistent { color: var(--green); border-color: rgba(62,207,142,.4); }
+  .badge.rejected, .badge.reject, .badge.conflict, .badge.risk_rejected { color: var(--red); border-color: rgba(255,107,107,.4); }
+  .kv { display: flex; flex-wrap: wrap; gap: 18px; margin: 8px 0; }
+  .kv div { font-size: 12px; color: var(--muted); }
+  .kv b { display: block; font-size: 16px; color: var(--text); font-weight: 600; margin-top: 2px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.ok { border-color: rgba(62,207,142,.5); color: var(--green); }
+  button.no { border-color: rgba(255,107,107,.5); color: var(--red); }
+  button.link { background: none; border: none; color: var(--accent); padding: 0; cursor: pointer; }
+  .scroll { max-height: 360px; overflow: auto; }
+  pre.markdown { white-space: pre-wrap; word-break: break-word; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 12.5px;
+    max-height: 460px; overflow: auto; margin: 0; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .report-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  ul.list { margin: 0; padding-left: 18px; }
+  ul.list li { margin: 4px 0; }
+  #refresh-state { margin-left: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI 交易智能体公司 · 交易工作台</h1>
+  <span class="tag">模拟交易 / 非实盘</span>
+  <span class="chip" id="chip-budget">预算 —</span>
+  <span class="chip" id="chip-tasks">任务 —</span>
+  <span class="chip" id="chip-approvals">待审批 —</span>
+  <button onclick="refresh(true)">刷新</button>
+  <span class="tag" id="refresh-state">加载中…</span>
+</header>
+<nav>
+  <a href="#sec-commander">总指挥</a>
+  <a href="#sec-agents">智能体绩效</a>
+  <a href="#sec-paper">模拟账户</a>
+  <a href="#sec-intel">情报扫描</a>
+  <a href="#sec-predictions">预测与复盘</a>
+  <a href="#sec-reports">经营报告</a>
+  <a href="#sec-approvals">审批中心</a>
+  <a href="#sec-strategies">策略与回测</a>
+  <a href="#sec-system">事件与系统</a>
+</nav>
+<main>
+  <section id="sec-commander">
+    <h2>总指挥 · 当前周期 <span class="small muted" id="commander-meta"></span></h2>
+    <div id="commander-summary"></div>
+    <div id="commander-cv"></div>
+    <div id="commander-tasks"></div>
+  </section>
+
+  <div class="grid2">
+    <section id="sec-agents">
+      <h2>智能体绩效</h2>
+      <div id="agents-table"></div>
+    </section>
+    <section id="sec-paper">
+      <h2>模拟账户</h2>
+      <div id="paper-summary"></div>
+      <div id="paper-body"></div>
+    </section>
+  </div>
+
+  <section id="sec-intel">
+    <h2>情报扫描 <span class="small muted" id="intel-meta"></span></h2>
+    <div id="intel-summary"></div>
+    <div id="intel-anomalies"></div>
+    <div id="intel-news"></div>
+    <details style="margin-top:8px">
+      <summary class="muted small" style="cursor:pointer">查看每日情报报告原文</summary>
+      <pre class="markdown" id="intel-markdown" style="margin-top:8px">—</pre>
+    </details>
+  </section>
+
+  <div class="grid2">
+    <section id="sec-predictions">
+      <h2>预测与复盘</h2>
+      <div id="predictions-summary"></div>
+      <div id="predictions-table"></div>
+      <div id="knowledge-list" style="margin-top:10px"></div>
+    </section>
+    <section id="sec-reports">
+      <h2>经营报告（每日 / 每周 / 月度）</h2>
+      <div class="report-buttons" id="report-buttons"></div>
+      <pre class="markdown" id="report-viewer">点击上方报告查看内容</pre>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section id="sec-approvals">
+      <h2>审批中心 <span class="small muted">（重要操作必须人工审批，AI 无权审批）</span></h2>
+      <div id="approvals-table"></div>
+    </section>
+    <section id="sec-strategies">
+      <h2>策略与回测</h2>
+      <div id="strategies-body"></div>
+    </section>
+  </div>
+
+  <section id="sec-system">
+    <h2>事件研究与系统信息</h2>
+    <div id="events-body"></div>
+    <div id="system-body" style="margin-top:10px"></div>
+  </section>
+</main>
+
+<script>
+const esc = (v) => String(v === null || v === undefined ? '—' : v)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const badge = (text, cls) => `<span class="badge ${esc(cls || text)}">${esc(text)}</span>`;
+const num = (v, digits = 2) => (v === null || v === undefined || isNaN(Number(v)))
+  ? '—' : Number(v).toFixed(digits);
+const pct = (v) => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(1) + '%';
+
+async function fetchJSON(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error((await res.text()).slice(0, 200) || res.statusText);
+  return await res.json();
+}
+
+function statusBadge(status) { return badge(status || '—', status || 'pending'); }
+
+let lastOverview = null;
+
+async function refresh(showState) {
+  const state = document.getElementById('refresh-state');
+  if (showState) state.textContent = '刷新中…';
+  try {
+    const data = await fetchJSON('/api/overview');
+    lastOverview = data;
+    renderOverview(data);
+    state.textContent = '更新于 ' + (data.generated_at || '').replace('T', ' ');
+  } catch (err) {
+    state.textContent = '刷新失败: ' + err.message;
+  }
+}
+
+function renderOverview(d) {
+  const budget = d.budget || {};
+  document.getElementById('chip-budget').innerHTML =
+    `预算 月 <b>${num(budget.month_spent_cny, 2)}</b>/${num(budget.monthly_budget_cny, 0)} · 日 <b>${num(budget.day_spent_cny, 2)}</b>/${num(budget.day_budget_cny, 0)} 元 · 模型 ${esc(budget.provider)}`;
+  const counts = d.counts || {};
+  document.getElementById('chip-tasks').innerHTML =
+    `任务 <b>${counts.total || 0}</b> · 完成 ${(counts.by_status || {}).done || 0} / 失败 ${(counts.by_status || {}).failed || 0}`;
+  document.getElementById('chip-approvals').innerHTML =
+    `待审批 <b>${d.pending_approvals || 0}</b>`;
+
+  renderCommander(d.commander || {});
+  renderAgents(d.agents || []);
+  renderPaper(d.paper || {});
+  renderIntel(d.intel || {});
+  renderPredictions(d.predictions || {});
+  renderReports(d.reports || []);
+  renderApprovals(d.approvals || []);
+  renderEvents(d.events || []);
+  renderSystem(d);
+  loadStrategies();
+  loadKnowledge();
+}
+
+function renderCommander(cmd) {
+  const root = cmd.root;
+  const meta = document.getElementById('commander-meta');
+  const summary = document.getElementById('commander-summary');
+  const cvBox = document.getElementById('commander-cv');
+  const taskBox = document.getElementById('commander-tasks');
+  if (!root) {
+    meta.textContent = '';
+    summary.innerHTML = '<div class="empty">还没有运行过研究周期。执行：python3 -m ai_trade_company cycle --symbols RB,SC --intel 或 schedule --once</div>';
+    cvBox.innerHTML = ''; taskBox.innerHTML = '';
+    return;
+  }
+  meta.textContent = `${root.id} · ${root.title} · ${root.created_at || ''}`;
+  const reportData = cmd.report && cmd.report.payload ? (cmd.report.payload.data || cmd.report.payload) : {};
+  const validation = cmd.report && cmd.report.payload ? cmd.report.payload.validation : null;
+  summary.innerHTML = `
+    <div class="kv">
+      <div>总指挥任务 <b>${statusBadge(root.status)}</b></div>
+      <div>综合研判状态 <b>${esc(reportData.summary || '—')}</b></div>
+      <div>建议 <b class="small">${esc(reportData.recommendation || '—')}</b></div>
+      <div>报告校验分 <b>${validation ? num(validation.score, 2) : '—'}</b></div>
+    </div>
+    <div class="small muted">共识：${(reportData.consensus || []).map(esc).join('；') || '—'}</div>
+    <div class="small muted">分歧：${(reportData.disagreements || []).map(esc).join('；') || '—'}</div>`;
+
+  const cv = cmd.cross_validation && cmd.cross_validation.symbols ? cmd.cross_validation.symbols : [];
+  if (cv.length) {
+    cvBox.innerHTML = '<div class="pills">' + cv.map(item => {
+      const stances = Object.entries(item.upstream_stances || {})
+        .map(([k, v]) => `${k.replace('_analysis', '')}=${v}`).join(' ');
+      const conflicts = (item.conflicts || []).map(c => c.type).join(', ');
+      return `<span class="badge ${esc(item.status)}">${esc(item.symbol)} ${esc(item.status)} · 策略=${esc(item.strategy_stance || '—')} · ${esc(stances)}${conflicts ? ' · ' + esc(conflicts) : ''}</span>`;
+    }).join('') + '</div>';
+  } else cvBox.innerHTML = '';
+
+  const children = cmd.children || [];
+  if (!children.length) { taskBox.innerHTML = '<div class="empty">本轮没有子任务。</div>'; return; }
+  taskBox.innerHTML = `<div class="scroll"><table>
+    <thead><tr><th>任务</th><th>岗位</th><th>类型</th><th>品种</th><th>状态</th><th class="num">尝试</th><th>时间</th></tr></thead>
+    <tbody>${children.map(t => `<tr>
+      <td>${esc(t.title)} <span class="muted small">${esc(t.id)}</span></td>
+      <td>${esc(t.assignee)}</td><td>${esc(t.kind)}</td>
+      <td>${esc(t.symbol || '—')}</td><td>${statusBadge(t.status)}</td>
+      <td class="num">${esc(t.attempts)}</td><td class="small muted">${esc(t.created_at)}</td>
+    </tr>${t.error ? `<tr><td colspan="7" class="small" style="color:var(--red)">错误：${esc(t.error)}</td></tr>` : ''}`).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderAgents(agents) {
+  const box = document.getElementById('agents-table');
+  if (!agents.length) { box.innerHTML = '<div class="empty">暂无智能体绩效数据。</div>'; return; }
+  box.innerHTML = `<div class="scroll"><table>
+    <thead><tr><th>岗位</th><th class="num">任务</th><th class="num">成功率</th><th class="num">稳定性</th><th class="num">校验分</th><th class="num">成本(元)</th></tr></thead>
+    <tbody>${agents.map(a => `<tr>
+      <td>${esc(a.agent)}</td><td class="num">${esc(a.tasks_total)}</td>
+      <td class="num">${pct(a.success_rate)}</td><td class="num">${pct(a.stability)}</td>
+      <td class="num">${a.avg_validation_score === null ? '—' : num(a.avg_validation_score)}</td>
+      <td class="num">${num(a.total_cost_cny, 4)}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderPaper(paper) {
+  const summary = document.getElementById('paper-summary');
+  const body = document.getElementById('paper-body');
+  const acct = paper.account;
+  if (!acct) { summary.innerHTML = '<div class="empty">模拟账户尚未初始化。</div>'; body.innerHTML = ''; return; }
+  summary.innerHTML = `<div class="kv">
+    <div>账户权益<b>${num(acct.equity, 2)}</b></div>
+    <div>可用资金<b>${num(acct.cash, 2)}</b></div>
+    <div>保证金占用<b>${num(acct.margin_used, 2)}</b></div>
+    <div>已实现盈亏<b>${num(acct.realized_pnl, 2)}</b></div>
+    <div>未实现盈亏<b>${num(acct.unrealized_pnl, 2)}</b></div>
+  </div>`;
+  const positions = paper.positions || [];
+  const trades = paper.trades || [];
+  const decisions = paper.decisions || [];
+  body.innerHTML = `
+    <div class="small muted" style="margin-top:6px">当前持仓</div>
+    ${positions.length ? `<table><thead><tr><th>持仓</th><th>品种</th><th>方向</th><th class="num">手数</th><th class="num">开仓价</th><th class="num">止损</th><th class="num">目标</th></tr></thead>
+      <tbody>${positions.map(p => `<tr><td>${esc(p.id)}</td><td>${esc(p.symbol)} ${esc(p.name || '')}</td>
+        <td>${p.direction === 'long' ? '多' : '空'}</td><td class="num">${esc(p.lots)}</td>
+        <td class="num">${num(p.entry_price)}</td><td class="num">${num(p.stop_price)}</td>
+        <td class="num">${num(p.target_price)}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">无持仓</div>'}
+    <div class="small muted" style="margin-top:10px">最近成交</div>
+    ${trades.length ? `<div class="scroll"><table><thead><tr><th>成交</th><th>品种</th><th>动作</th><th class="num">手数</th><th class="num">价格</th><th class="num">盈亏</th><th>原因</th></tr></thead>
+      <tbody>${trades.slice(0, 8).map(t => `<tr><td>${esc(t.trade_id)}</td><td>${esc(t.symbol)}</td>
+        <td>${t.action === 'open' ? '开仓' : '平仓'}</td><td class="num">${esc(t.lots)}</td>
+        <td class="num">${num(t.price)}</td><td class="num">${num(t.pnl)}</td><td>${esc(t.reason)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">无成交</div>'}
+    <div class="small muted" style="margin-top:10px">最近交易决策</div>
+    ${decisions.length ? `<div class="scroll"><table><thead><tr><th>品种</th><th>状态</th><th>动作</th><th>说明</th></tr></thead>
+      <tbody>${decisions.slice(0, 8).map(x => `<tr><td>${esc(x.symbol)}</td><td>${badge(x.status, x.status)}</td>
+        <td>${esc(x.action)}</td><td class="small">${esc(x.reason || '')}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">无决策记录</div>'}`;
+}
+
+function renderIntel(intel) {
+  const meta = document.getElementById('intel-meta');
+  const summary = document.getElementById('intel-summary');
+  const anomalies = document.getElementById('intel-anomalies');
+  const news = document.getElementById('intel-news');
+  const md = document.getElementById('intel-markdown');
+  if (!intel.available) {
+    meta.textContent = '';
+    summary.innerHTML = '<div class="empty">还没有情报报告。执行：python3 -m ai_trade_company intel</div>';
+    anomalies.innerHTML = ''; news.innerHTML = ''; md.textContent = '—';
+    return;
+  }
+  const s = intel.summary || {};
+  meta.textContent = `${intel.run_date} · 生成于 ${intel.created_at || ''}`;
+  summary.innerHTML = `<div class="kv">
+    <div>行情<b>${esc(s.quotes || 0)}</b></div>
+    <div>异常<b>${esc(s.anomalies || 0)}</b></div>
+    <div>资讯<b>${esc(s.news || 0)}</b></div>
+    <div>重大预警<b>${esc(s.major_news || 0)}</b></div>
+    <div>质量问题<b>${esc(s.quality_issues || 0)}</b></div>
+  </div>`;
+  const list = intel.anomalies || [];
+  anomalies.innerHTML = list.length ? `<div class="scroll"><table>
+    <thead><tr><th>严重度</th><th>品种</th><th>类型</th><th>说明</th></tr></thead>
+    <tbody>${list.slice(0, 30).map(a => `<tr><td>${badge(a.severity, a.severity)}</td>
+      <td>${esc(a.symbol)} ${esc(a.name || '')}</td><td>${esc(a.kind)}</td>
+      <td class="small">${esc(a.summary)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty">无达到阈值的异常</div>';
+  const major = intel.major_news || [];
+  news.innerHTML = `<div class="small muted" style="margin-top:10px">重大资讯预警</div>` + (major.length
+    ? `<ul class="list">${major.map(n => `<li><span class="small muted">[${esc(n.published_at)}]</span>
+        <b>${esc(n.title)}</b>
+        <span class="small muted">关联 ${esc((n.symbols || []).join('/') || '待识别')} · ${esc(n.direction_hint)} · 可信度 ${esc(n.credibility_label)} · ${esc(n.source)}</span></li>`).join('')}</ul>`
+    : '<div class="empty">无重大预警</div>');
+  md.textContent = intel.markdown || '—';
+}
+
+function renderPredictions(pred) {
+  const summary = document.getElementById('predictions-summary');
+  const table = document.getElementById('predictions-table');
+  summary.innerHTML = `<div class="kv">
+    <div>预测总数<b>${esc(pred.predictions || 0)}</b></div>
+    <div>已评估<b>${esc(pred.evaluated || 0)}</b></div>
+    <div>正确<b>${esc(pred.correct || 0)}</b></div>
+    <div>准确率<b>${pred.accuracy === null || pred.accuracy === undefined ? '—' : pct(pred.accuracy)}</b></div>
+    <div>待评估<b>${esc(pred.pending || 0)}</b></div>
+  </div>`;
+  table.innerHTML = '';
+}
+
+async function loadPredictions() {
+  try {
+    const rows = await fetchJSON('/api/predictions?limit=12');
+    const box = document.getElementById('predictions-table');
+    box.innerHTML = rows.length ? `<div class="scroll"><table>
+      <thead><tr><th>日期</th><th>品种</th><th>立场</th><th class="num">参考价</th><th class="num">收益%</th><th>结果</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="small">${esc(r.prediction_date)}</td>
+        <td>${esc(r.symbol)}</td><td>${esc(r.stance)}</td>
+        <td class="num">${num(r.reference_price)}</td>
+        <td class="num">${r.actual_return_pct === null ? '—' : num(r.actual_return_pct)}</td>
+        <td>${r.status === 'evaluated' ? (r.correct ? badge('正确', 'done') : badge('错误', 'failed')) : badge(r.status, r.status)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">暂无预测记录</div>';
+  } catch (e) { /* ignore */ }
+}
+
+async function loadKnowledge() {
+  try {
+    const rows = await fetchJSON('/api/knowledge?limit=8');
+    const box = document.getElementById('knowledge-list');
+    box.innerHTML = `<div class="small muted">长期知识库（优化建议需验证后才可落地）</div>` + (rows.length
+      ? `<ul class="list small">${rows.map(k => `<li>${badge(k.kind, 'pending')} ${esc(k.title)}
+          <span class="muted">${k.verified ? '已验证' : '待验证'}</span></li>`).join('')}</ul>`
+      : '<div class="empty">暂无知识条目</div>');
+  } catch (e) { /* ignore */ }
+}
+
+function renderReports(reports) {
+  const box = document.getElementById('report-buttons');
+  if (!reports.length) { box.innerHTML = '<span class="empty">暂无经营报告，运行 schedule --once 或 schedule --times 生成</span>'; return; }
+  box.innerHTML = reports.slice(0, 12).map(r => `<button onclick="showReport('${esc(r.period_type)}','${esc(r.period_key)}')">
+    ${r.period_type === 'daily' ? '日报' : r.period_type === 'weekly' ? '周报' : '月报'} ${esc(r.period_key)}</button>`).join('');
+}
+
+async function showReport(type, key) {
+  const viewer = document.getElementById('report-viewer');
+  viewer.textContent = '加载中…';
+  try {
+    const data = await fetchJSON(`/api/reports/${encodeURIComponent(type)}/${encodeURIComponent(key)}`);
+    viewer.textContent = data.markdown || '（报告文件不存在）';
+  } catch (err) {
+    viewer.textContent = '加载失败: ' + err.message;
+  }
+}
+
+function renderApprovals(approvals) {
+  const box = document.getElementById('approvals-table');
+  if (!approvals.length) { box.innerHTML = '<div class="empty">没有审批事项</div>'; return; }
+  box.innerHTML = `<div class="scroll"><table>
+    <thead><tr><th>编号</th><th>类型</th><th>状态</th><th>发起人</th><th>内容</th><th>操作</th></tr></thead>
+    <tbody>${approvals.map(a => `<tr>
+      <td>${esc(a.id)}</td><td>${esc(a.label || a.kind)}</td>
+      <td>${badge(a.status, a.status === 'pending' ? 'pending' : a.status)}</td>
+      <td>${esc(a.requested_by)}</td>
+      <td class="small">${esc(JSON.stringify(a.payload || {}))}</td>
+      <td>${a.status === 'pending'
+        ? `<button class="ok" onclick="resolveApproval('${esc(a.id)}', true)">批准</button>
+           <button class="no" onclick="resolveApproval('${esc(a.id)}', false)">拒绝</button>`
+        : `<span class="small muted">${esc(a.note || a.resolved_by || '已处理')}</span>`}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+async function resolveApproval(id, approved) {
+  try {
+    await fetchJSON(`/api/approvals/${encodeURIComponent(id)}/resolve`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ approved: approved, note: approved ? '工作台批准' : '工作台拒绝' }),
+    });
+    refresh(true);
+  } catch (err) {
+    alert('审批失败: ' + err.message);
+  }
+}
+
+function renderEvents(events) {
+  const box = document.getElementById('events-body');
+  if (!events.length) { box.innerHTML = '<div class="empty">暂无事件驱动研究任务</div>'; return; }
+  box.innerHTML = `<table><thead><tr><th>任务</th><th>品种</th><th>状态</th><th>创建时间</th></tr></thead>
+    <tbody>${events.map(t => `<tr><td>${esc(t.title)} <span class="muted small">${esc(t.id)}</span></td>
+      <td>${esc(t.symbol || '—')}</td><td>${statusBadge(t.status)}</td>
+      <td class="small muted">${esc(t.created_at)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderSystem(d) {
+  const box = document.getElementById('system-body');
+  const llm = d.llm || {};
+  box.innerHTML = `<div class="kv">
+    <div>程序版本<b>${esc(d.version)}</b></div>
+    <div>模型调用(月)<b>${esc(llm.calls || 0)} 次</b></div>
+    <div>失败调用<b>${esc(llm.failed_calls || 0)}</b></div>
+    <div>Tokens<b>${esc(llm.prompt_tokens || 0)} / ${esc(llm.completion_tokens || 0)}</b></div>
+    <div>月成本<b>${num(llm.cost_cny, 4)} 元</b></div>
+  </div>`;
+}
+
+async function loadStrategies() {
+  try {
+    const data = await fetchJSON('/api/strategies');
+    const box = document.getElementById('strategies-body');
+    const items = data.strategies || [];
+    if (!items.length) { box.innerHTML = '<div class="empty">暂无策略与回测记录。执行：python3 -m ai_trade_company backtest --symbol RB --fetch</div>'; return; }
+    box.innerHTML = items.map(item => {
+      const s = item.strategy;
+      const runs = item.runs || [];
+      return `<div class="small"><b>${esc(s.name)}</b> <span class="muted">${esc(s.id)} v${esc(s.current_version)} · 版本数 ${(item.versions || []).length}</span></div>
+        ${runs.length ? `<div class="scroll"><table><thead><tr><th>回测</th><th>品种</th><th>版本</th><th class="num">交易数</th><th class="num">样本内净收益</th><th class="num">样本外</th><th>标记</th></tr></thead>
+        <tbody>${runs.map(r => `<tr><td>${esc(r.run_id)}</td><td>${esc(r.symbol)}</td><td>v${esc(r.version)}</td>
+          <td class="num">${esc((r.metrics || {}).trades)}</td>
+          <td class="num">${num((r.metrics || {}).total_net_pnl)}</td>
+          <td class="num">${r.oos_metrics ? num(r.oos_metrics.total_net_pnl) : '—'}</td>
+          <td class="small muted">${Object.entries(r.flags || {}).filter(([k, v]) => v === true).map(([k]) => k).join(', ') || '—'}</td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="empty">暂无回测运行</div>'}`;
+    }).join('<hr style="border-color:#1e2733">');
+  } catch (e) { /* ignore */ }
+}
+
+refresh(true);
+loadPredictions();
+setInterval(() => { refresh(false); loadPredictions(); }, 10000);
+</script>
+</body>
+</html>
