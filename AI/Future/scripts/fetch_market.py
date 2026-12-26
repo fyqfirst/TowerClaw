@@ -110,7 +110,7 @@ def fetch_product(root: str, meta: Dict[str, str], periods: List[str], daily_lim
 
     if get_main:
         try:
-            name = _strip_continuous(meta.get("name", ""))
+            name = SINA_MARK_ALIASES.get(root) or _strip_continuous(meta.get("name", ""))
             if name:
                 rt = ak.futures_zh_realtime(symbol=name)
                 best_code, best_pos = None, -1.0
