@@ -50,13 +50,13 @@ def _table_exists(db: Database, name: str) -> bool:
     return row is not None
 
 
-def _rows(db: Database, table: str, where: str = "", params: tuple = (),
+def _rows(db: Database, table: str, clause: str = "", params: tuple = (),
           limit: Optional[int] = None) -> List[Any]:
     if not _table_exists(db, table):
         return []
     sql = "SELECT * FROM %s" % table
-    if where:
-        sql += " WHERE " + where
+    if clause:
+        sql += " " + clause
     if limit is not None:
         sql += " LIMIT %d" % int(limit)
     return db.query_all(sql, params)
@@ -90,7 +90,7 @@ def _paper_overview(db: Database) -> Dict[str, Any]:
         return {"account": None, "positions": [], "trades": [], "decisions": []}
     account = dict(account_row)
     positions = [dict(r) for r in _rows(
-        db, "paper_positions", "status = 'open' ORDER BY opened_at, id"
+        db, "paper_positions", "WHERE status = 'open' ORDER BY opened_at, id"
     )]
     for position in positions:
         position["research"] = _loads(position.pop("research_json", None))
@@ -150,7 +150,7 @@ def _intel_overview(db: Database) -> Dict[str, Any]:
     if path and Path(path).exists():
         markdown = Path(path).read_text(encoding="utf-8")
     anomalies = []
-    for anomaly in _rows(db, "anomalies", "run_date = ? ORDER BY id", (run_date,)):
+    for anomaly in _rows(db, "anomalies", "WHERE run_date = ? ORDER BY id", (run_date,)):
         entry = dict(anomaly)
         entry["metrics"] = _loads(entry.get("metrics")) or {}
         anomalies.append(entry)
@@ -256,7 +256,7 @@ def create_app(
             root = _task_dict(latest_root)
             children = [
                 _task_dict(row) for row in _rows(
-                    db, "tasks", "parent_id = ? ORDER BY created_at, id", (root["id"],)
+                    db, "tasks", "WHERE parent_id = ? ORDER BY created_at, id", (root["id"],)
                 )
             ]
             report = db.query_one(
@@ -281,7 +281,8 @@ def create_app(
             }
         recent_events = [
             _task_dict(row) for row in _rows(
-                db, "tasks", "kind = 'event_research' ORDER BY created_at DESC, id DESC",
+                db, "tasks",
+                "WHERE kind = 'event_research' ORDER BY created_at DESC, id DESC",
                 limit=10,
             )
         ]
@@ -323,7 +324,7 @@ def create_app(
     def list_tasks(status: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
         limit = max(1, min(500, int(limit)))
         if status:
-            rows = _rows(db, "tasks", "status = ? ORDER BY created_at DESC, id DESC",
+            rows = _rows(db, "tasks", "WHERE status = ? ORDER BY created_at DESC, id DESC",
                          (status,), limit)
         else:
             rows = _rows(db, "tasks", "ORDER BY created_at DESC, id DESC", limit=limit)
@@ -338,13 +339,13 @@ def create_app(
             raise HTTPException(404, "任务不存在")
         events = []
         if _table_exists(db, "task_events"):
-            for event in _rows(db, "task_events", "task_id = ? ORDER BY id", (task_id,)):
+            for event in _rows(db, "task_events", "WHERE task_id = ? ORDER BY id", (task_id,)):
                 entry = dict(event)
                 entry["payload"] = _loads(entry.get("payload")) or {}
                 events.append(entry)
         reports = []
         if _table_exists(db, "reports"):
-            for report in _rows(db, "reports", "task_id = ? ORDER BY created_at, id", (task_id,)):
+            for report in _rows(db, "reports", "WHERE task_id = ? ORDER BY created_at, id", (task_id,)):
                 reports.append(_report_entry(report))
         return {"task": _task_dict(row), "events": events, "reports": reports}
 
