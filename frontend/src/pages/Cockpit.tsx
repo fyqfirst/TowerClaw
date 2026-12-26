@@ -48,6 +48,24 @@ export default function Cockpit({ go }: { go: GoFn }) {
 
   return (
     <>
+      <div className="card mb14">
+        <div className="card-body" style={{ padding: '10px 14px' }}>
+          <div className="toolbar">
+            <span className="card-sub">行情数据源：</span>
+            <span className={'pill ' + (real ? 'pill-ok' : 'pill-warn')}>
+              {mkt.data ? (mkt.data.meta.provider === 'eastmoney' ? '东方财富公开行情（主连）' : '模拟数据') : '加载中…'}
+            </span>
+            {mkt.data && (
+              <span className="card-sub">
+                状态：{mkt.data.meta.status} · 最后刷新：{mkt.data.meta.last_refresh || '—'} · 更新 {mkt.data.meta.updated} 品种
+              </span>
+            )}
+            <div className="grow" />
+            <button className="btn btn-primary" disabled={refreshing} onClick={doRefresh}>{refreshing ? '刷新中…' : '刷新真实行情'}</button>
+          </div>
+          {mkt.data && <div className="card-sub" style={{ marginTop: 6 }}>{mkt.data.meta.note}</div>}
+        </div>
+      </div>
       {data.emergency && (
         <div className="banner banner-danger mb14"><span className="bi">■</span><span><b>已触发人工紧急停止</b>：停止新开仓并进入风控模式。</span></div>
       )}

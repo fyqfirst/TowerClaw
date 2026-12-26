@@ -240,7 +240,7 @@ class TestRuntimeAndReports(unittest.TestCase):
 
     def test_weekly_and_monthly_reports_generated(self):
         clock = FixedClock(datetime(2026, 12, 28, 9, 0))  # Monday
-        runtime, settings, db, env = self._runtime(clock, source=None)
+        runtime, settings, db = self._runtime(clock, source=None)
         runtime.run_once(symbols=("RB",), intel=False, events=False)
         self.assertIsNotNone(runtime.reports.get_report("weekly", "2026-W52"))
         weekly_path = settings.reports_dir / "company_weekly_2026-W52.md"
@@ -249,7 +249,7 @@ class TestRuntimeAndReports(unittest.TestCase):
 
     def test_monthly_report_generated_on_first_day(self):
         clock = FixedClock(datetime(2027, 1, 1, 9, 0))
-        runtime, settings, db, env = self._runtime(clock, source=None)
+        runtime, settings, db = self._runtime(clock, source=None)
         runtime.run_once(symbols=("RB",), intel=False, events=False)
         report = runtime.reports.get_report("monthly", "2026-12")
         self.assertIsNotNone(report)
@@ -259,18 +259,20 @@ class TestRuntimeAndReports(unittest.TestCase):
 
     def test_runtime_recovers_stale_tasks(self):
         clock = FixedClock(datetime(2026, 12, 26, 9, 0))
-        runtime, settings, db, env = self._runtime(clock, source=None)
+        runtime, settings, db = self._runtime(clock, source=None)
         stale = runtime.tc.create_task(assignee="news_scanner", kind="news_scan", title="stale")
         runtime.tc.claim(stale.id, "news_scanner")
         clock.advance(minutes=45)
         result = runtime.run_once(symbols=("RB",), intel=False, events=False)
         self.assertEqual(len(result["recovered"]), 1)
         self.assertEqual(result["recovered"][0]["task_id"], stale.id)
-        self.assertEqual(runtime.tc.require(stale.id).status, Status.PENDING)
+        events = runtime.tc.events(stale.id)
+        self.assertIn("recovered", [e["type"] for e in events])
+        self.assertEqual(runtime.tc.require(stale.id).status, Status.DONE)
 
     def test_report_service_daily_manual(self):
         clock = FixedClock(datetime(2026, 12, 26, 9, 0))
-        runtime, settings, db, env = self._runtime(clock, source=None)
+        runtime, settings, db = self._runtime(clock, source=None)
         runtime.commander.run_daily_cycle(symbols=("RB",))
         service = ReportService(db, settings, clock=clock)
         path = service.daily_report("2026-12-26")
