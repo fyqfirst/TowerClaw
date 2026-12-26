@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+import httpx
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -36,6 +37,14 @@ class ConfigUpdate(BaseModel):
 
 class EmergencyBody(BaseModel):
     stop: bool
+
+
+class AitcCommandBody(BaseModel):
+    action: str
+    date: Optional[str] = None
+    mode: Optional[str] = None
+    instrument: Optional[str] = None
+    kind: Optional[str] = None
 
 
 class WatchBody(BaseModel):
@@ -364,6 +373,41 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
                 })
         except WebSocketDisconnect:
             return
+
+    # ---------- AITC 智能体团队代理（读取 简化程序 内运行的 AITC 服务） ----------
+    AITC_URL = os.environ.get("AITC_URL", "http://127.0.0.1:8020").rstrip("/")
+
+    @app.get("/api/aitc/dashboard")
+    def aitc_dashboard():
+        try:
+            r = httpx.get(AITC_URL + "/api/dashboard", timeout=3.0)
+            r.raise_for_status()
+            data = r.json()
+            data["available"] = True
+            data["aitc_url"] = AITC_URL
+            return data
+        except Exception as exc:  # noqa: BLE001
+            return {"available": False, "aitc_url": AITC_URL, "error": str(exc)}
+
+    @app.post("/api/aitc/command")
+    def aitc_command(body: AitcCommandBody):
+        try:
+            payload = {k: v for k, v in body.dict().items() if v is not None}
+            r = httpx.post(AITC_URL + "/api/command", json=payload, timeout=240.0)
+            if r.status_code >= 400:
+                detail = "AITC 指令失败"
+                try:
+                    detail = str(r.json().get("detail") or detail)
+                except Exception:  # noqa: BLE001
+                    pass
+                raise ApiError(detail, r.status_code)
+            data = r.json()
+            data["available"] = True
+            return data
+        except ApiError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise ApiError("AITC 服务不可用（请先在 简化程序 目录执行 bash scripts/start.sh）：" + str(exc), 502)
 
     dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
