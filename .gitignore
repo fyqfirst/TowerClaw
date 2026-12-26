@@ -12,3 +12,5 @@ node_modules/
 frontend/dist/
 .towerclaw.pid
 .towerclaw.log
+.env
+.env.local

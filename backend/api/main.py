@@ -21,7 +21,10 @@ from backend.ai.service import AiService
 from backend.data import calendar as trading_calendar
 from backend.data import contracts as contract_master
 from backend.data import mock, providers
+from backend.env import load_dotenv
 from backend.services.state import ApiError, AppState
+
+load_dotenv()
 
 DEFAULT_DB = str(Path(__file__).resolve().parent.parent / "towerclaw.db")
 

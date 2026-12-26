@@ -12,6 +12,8 @@ from backend.core.models import Position
 
 class TestApi(unittest.TestCase):
     def setUp(self):
+        self._old_key = os.environ.get("DEEPSEEK_API_KEY")
+        os.environ["DEEPSEEK_API_KEY"] = ""  # keep tests hermetic (no real network / key)
         self.tmpdir = tempfile.mkdtemp(prefix="towerclaw-test-")
         self.db = os.path.join(self.tmpdir, "test.db")
         self.app = create_app(self.db)
@@ -19,6 +21,10 @@ class TestApi(unittest.TestCase):
         self.state = self.app.state.tower
 
     def tearDown(self):
+        if self._old_key is None:
+            os.environ.pop("DEEPSEEK_API_KEY", None)
+        else:
+            os.environ["DEEPSEEK_API_KEY"] = self._old_key
         self.state.conn.close()
         for f in os.listdir(self.tmpdir):
             try:

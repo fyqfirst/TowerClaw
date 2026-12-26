@@ -50,6 +50,9 @@ class Settings:
     task_max_cost_cny: float = 2.0
     warn_ratio: float = 0.8
     max_tokens_default: int = 1200
+    paper_initial_capital: float = 30000.0
+    paper_fee_rate: float = 0.0001
+    paper_slippage_rate: float = 0.0002
 
 
 def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
@@ -80,4 +83,7 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
         local_model=env.get("ATC_LOCAL_MODEL", "qwen2.5:7b"),
         monthly_budget_cny=_float("ATC_MONTHLY_BUDGET_CNY", 1000.0),
         task_max_cost_cny=_float("ATC_TASK_MAX_COST_CNY", 2.0),
+        paper_initial_capital=_float("ATC_PAPER_INITIAL_CAPITAL", 30000.0),
+        paper_fee_rate=_float("ATC_PAPER_FEE_RATE", 0.0001),
+        paper_slippage_rate=_float("ATC_PAPER_SLIPPAGE_RATE", 0.0002),
     )

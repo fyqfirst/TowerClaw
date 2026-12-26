@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
+# 读取本地 .env（若存在；已被 gitignore；密钥仅留在后端环境）
+if [ -f "$ROOT/.env" ]; then set -a; . "$ROOT/.env"; set +a; fi
+
 PORT="${PORT:-8000}"
 DB="${TOWERCLAW_DB:-$ROOT/backend/towerclaw.db}"
 PID_FILE="$ROOT/.towerclaw.pid"
