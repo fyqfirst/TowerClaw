@@ -37,7 +37,7 @@ JOBS: Dict[str, List[List[str]]] = {
 def _summary_of(script: str, parsed: Dict[str, Any]) -> Dict[str, Any]:
     keys = [
         "ok", "elapsed_sec", "trading_date", "symbols_ok", "symbols_failed",
-        "as_of", "funnel", "summary", "date", "review_path", "stats",
+        "as_of", "funnel", "summary", "date", "review_path", "stats", "account",
     ]
     out = {k: parsed.get(k) for k in keys if k in parsed}
     out["script"] = script
