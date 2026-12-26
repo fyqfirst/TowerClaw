@@ -174,7 +174,7 @@ def evaluate_plan(
         check("max_single_lots", limits.max_single_lots >= 1,
               "单品种手数上限 %d" % limits.max_single_lots)
         check("max_total_lots", remaining_total >= 1,
-              "剩余可开总手数 %d（上限 %d）" % (remaining_total, limits.max_total_lots))
+              "总持仓手数剩余 %d（上限 %d）" % (remaining_total, limits.max_total_lots))
 
     check("max_positions", remaining_positions >= 1,
           "当前持仓 %d 个（上限 %d）" % (len(open_positions), limits.max_positions))
