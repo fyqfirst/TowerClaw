@@ -19,6 +19,7 @@ class RiskLimits:
     min_reward_risk: float = 1.5
     min_stop_pct: float = 0.3
     max_stop_pct: float = 10.0
+    max_entry_deviation_pct: float = 3.0
     fee_rate: float = 0.0001
     slippage_rate: float = 0.0002
 
@@ -107,6 +108,16 @@ def evaluate_plan(
     reward_risk = reward_per_unit / risk_per_unit if risk_per_unit > 0 else 0.0
     check("reward_risk", reward_risk >= limits.min_reward_risk,
           "盈亏比 %.2f（要求 >= %.2f）" % (reward_risk, limits.min_reward_risk))
+
+    last_price = (account.get("last_prices") or {}).get(symbol)
+    if last_price:
+        deviation = (entry - float(last_price)) / float(last_price) * 100.0
+        check(
+            "entry_deviation",
+            abs(deviation) <= limits.max_entry_deviation_pct,
+            "入场价 %.2f 偏离当前价 %.2f 为 %.2f%%（允许 ±%.1f%%）"
+            % (entry, float(last_price), deviation, limits.max_entry_deviation_pct),
+        )
 
     equity = float(account.get("equity") or 0.0)
     margin_used = float(account.get("margin_used") or 0.0)

@@ -206,6 +206,7 @@ class PaperBroker:
             "cash": round(initial + realized - margin_used, 4),
             "equity": round(equity, 4),
             "open_positions": positions,
+            "last_prices": dict(prices),
         }
 
     def record_decision(self, plan_task_id: Optional[str], symbol: str,

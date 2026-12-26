@@ -54,7 +54,7 @@ class TestLinkage(unittest.TestCase):
         self.assertEqual(r["best_lag"], 1)
         self.assertIn("外盘领先", r["lead"])
         self.assertGreater(r["best_corr"], 0.95)
-        self.assertGreater(r["correlation"], 0.9)
+        self.assertLess(abs(r["correlation"]), r["best_corr"])  # lag-0 correlation is weaker than lag-1
 
     def test_synchronous_series(self):
         fr = [0.006, -0.004, 0.008, 0.002, -0.005, 0.007, -0.001, 0.003]
