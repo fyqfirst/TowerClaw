@@ -333,6 +333,12 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
     def root():
         return {"name": "TowerClaw V1.5 API", "docs": "/docs", "health": "/api/health", "data": "mock"}
 
+    # Serve built React frontend if present (npm run build -> frontend/dist)
+    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if dist.is_dir():
+        from fastapi.staticfiles import StaticFiles
+        app.mount("/", StaticFiles(directory=str(dist), html=True), name="frontend")
+
     return app
 
 

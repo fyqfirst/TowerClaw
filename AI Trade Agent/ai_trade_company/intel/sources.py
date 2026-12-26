@@ -165,9 +165,11 @@ class SinaIntelSource:
     def fetch_daily(self, market: str, symbol: str, limit: int = 60) -> List[DailyBar]:
         if market == "domestic":
             service = "InnerFuturesNewService.getDailyKLine"
+            query_symbol = symbol + "0"
         else:
             service = "GlobalFuturesService.getGlobalFuturesDailyKLine"
-        url = DAILY_URL_PREFIX + symbol + "=/" + service + "?symbol=" + symbol
+            query_symbol = symbol
+        url = DAILY_URL_PREFIX + query_symbol + "=/" + service + "?symbol=" + query_symbol
         text = self._get_text(url)
         rows = _find_json_array(text)
         bars: List[DailyBar] = []
