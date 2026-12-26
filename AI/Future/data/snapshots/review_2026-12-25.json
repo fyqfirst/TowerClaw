@@ -1,0 +1,255 @@
+{
+  "script": "daily_review.py",
+  "date": "2026-12-25",
+  "stats": {
+    "total_suggestions": 8,
+    "approved": 5,
+    "watch": 0,
+    "rejected": 3,
+    "filled": 5,
+    "target": 0,
+    "stopped": 1,
+    "closed_eod": 4,
+    "not_triggered": 0,
+    "no_data": 0,
+    "wins": 1,
+    "losses": 4,
+    "win_rate_pct": 20.0,
+    "avg_win": 6900.0,
+    "avg_loss": 6731.34,
+    "payoff_ratio": 1.0251,
+    "profit_factor": 0.2563,
+    "avg_r_multiple": -0.2703,
+    "total_pnl": -20025.37,
+    "sector_breakdown": [
+      {
+        "sector": "农产品",
+        "count": 3,
+        "pnl": -23705.370000000083
+      },
+      {
+        "sector": "能化",
+        "count": 3,
+        "pnl": -3220.0
+      },
+      {
+        "sector": "有色",
+        "count": 2,
+        "pnl": 6900.0
+      }
+    ],
+    "direction_breakdown": [
+      {
+        "direction": "SHORT",
+        "count": 5,
+        "pnl": -16805.370000000083
+      },
+      {
+        "direction": "LONG",
+        "count": 3,
+        "pnl": -3220.0
+      }
+    ]
+  },
+  "account": {
+    "initial_equity": 1000000.0,
+    "day_start_equity": 1000000.0,
+    "equity": 979974.63,
+    "day_pnl": -20025.37,
+    "day_drawdown_pct": 2.003
+  },
+  "results": [
+    {
+      "symbol": "AL0",
+      "name": "铝",
+      "sector": "有色",
+      "direction": "SHORT",
+      "verdict": "APPROVED",
+      "entry": 18545.0,
+      "hard_stop": 19238.75,
+      "target": 17388.75,
+      "lots": 4,
+      "confidence": "高",
+      "score": -70.38,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 18500.0,
+        "high": 18560.0,
+        "low": 18125.0,
+        "close": 18200.0
+      },
+      "outcome": "CLOSED_EOD",
+      "exit_price": 18200.0,
+      "pnl": 6900.0,
+      "r_multiple": 0.4972972972972973
+    },
+    {
+      "symbol": "PK0",
+      "name": "花生",
+      "sector": "农产品",
+      "direction": "SHORT",
+      "verdict": "APPROVED",
+      "entry": 7352.0,
+      "hard_stop": 7449.5,
+      "target": 7189.5,
+      "lots": 30,
+      "confidence": "高",
+      "score": -69.78,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 7352.0,
+        "high": 7444.0,
+        "low": 7338.0,
+        "close": 7412.0
+      },
+      "outcome": "CLOSED_EOD",
+      "exit_price": 7412.0,
+      "pnl": -9000.0,
+      "r_multiple": -0.6153846153846154
+    },
+    {
+      "symbol": "CS0",
+      "name": "淀粉",
+      "sector": "农产品",
+      "direction": "SHORT",
+      "verdict": "APPROVED",
+      "entry": 2356.0,
+      "hard_stop": 2388.6786,
+      "target": 2301.5357,
+      "lots": 45,
+      "confidence": "高",
+      "score": -67.81,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 2359.0,
+        "high": 2403.0,
+        "low": 2358.0,
+        "close": 2400.0
+      },
+      "outcome": "STOPPED",
+      "exit_price": 2388.6786,
+      "pnl": -14705.370000000084,
+      "r_multiple": -1.0
+    },
+    {
+      "symbol": "UR0",
+      "name": "尿素",
+      "sector": "能化",
+      "direction": "LONG",
+      "verdict": "APPROVED",
+      "entry": 1864.0,
+      "hard_stop": 1824.6786,
+      "target": 1929.5357,
+      "lots": 19,
+      "confidence": "中",
+      "score": 56.03,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 1870.0,
+        "high": 1877.0,
+        "low": 1848.0,
+        "close": 1860.0
+      },
+      "outcome": "CLOSED_EOD",
+      "exit_price": 1860.0,
+      "pnl": -1520.0,
+      "r_multiple": -0.10172577782072856
+    },
+    {
+      "symbol": "RU0",
+      "name": "天然橡胶",
+      "sector": "能化",
+      "direction": "LONG",
+      "verdict": "APPROVED",
+      "entry": 20340.0,
+      "hard_stop": 19693.3929,
+      "target": 21417.6786,
+      "lots": 2,
+      "confidence": "中",
+      "score": 50.85,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 20390.0,
+        "high": 20410.0,
+        "low": 20140.0,
+        "close": 20255.0
+      },
+      "outcome": "CLOSED_EOD",
+      "exit_price": 20255.0,
+      "pnl": -1700.0,
+      "r_multiple": -0.13145540777390144
+    },
+    {
+      "symbol": "SA0",
+      "name": "纯碱",
+      "sector": "能化",
+      "direction": "LONG",
+      "verdict": "REJECTED",
+      "entry": 1027.0,
+      "hard_stop": null,
+      "target": null,
+      "lots": 0,
+      "confidence": "中",
+      "score": 45.29,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 1031.0,
+        "high": 1040.0,
+        "low": 1023.0,
+        "close": 1026.0
+      },
+      "outcome": "REJECTED",
+      "exit_price": null,
+      "pnl": 0.0,
+      "r_multiple": null
+    },
+    {
+      "symbol": "NI0",
+      "name": "镍",
+      "sector": "有色",
+      "direction": "SHORT",
+      "verdict": "REJECTED",
+      "entry": 113140.0,
+      "hard_stop": 116136.7857,
+      "target": 108145.3571,
+      "lots": 0,
+      "confidence": "中",
+      "score": -44.79,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 113860.0,
+        "high": 113870.0,
+        "low": 109840.0,
+        "close": 110040.0
+      },
+      "outcome": "REJECTED",
+      "exit_price": null,
+      "pnl": 0.0,
+      "r_multiple": null
+    },
+    {
+      "symbol": "A0",
+      "name": "豆一",
+      "sector": "农产品",
+      "direction": "SHORT",
+      "verdict": "REJECTED",
+      "entry": 4989.0,
+      "hard_stop": null,
+      "target": null,
+      "lots": 0,
+      "confidence": "中",
+      "score": -44.77,
+      "bar": {
+        "datetime": "2026-12-25",
+        "open": 4989.0,
+        "high": 5044.0,
+        "low": 4971.0,
+        "close": 5021.0
+      },
+      "outcome": "REJECTED",
+      "exit_price": null,
+      "pnl": 0.0,
+      "r_multiple": null
+    }
+  ]
+}

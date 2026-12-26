@@ -1,0 +1,344 @@
+{
+  "script": "fetch_intel.py",
+  "ok": true,
+  "generated_at": "2026-12-26T13:08:00+08:00",
+  "disclaimer": "外盘涨跌幅与新闻均为数据源原始字段，未做二次计算；仅作情报参考，不构成下单依据。",
+  "foreign": {
+    "ok": true,
+    "items": [
+      {
+        "symbol": "CT",
+        "name": "NYBOT-棉花",
+        "linked_products": [
+          "CF",
+          "CY"
+        ],
+        "last": 88.268,
+        "cny_price": 13000.85757367144,
+        "change": -1.1820000000000022,
+        "change_pct": -1.3214086081609862,
+        "open": 89.5,
+        "high": 89.99,
+        "low": 88.15,
+        "prev_settle": 89.45,
+        "quote_time": "02:04:59",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "GC",
+        "name": "COMEX黄金",
+        "linked_products": [
+          "AU",
+          "AG"
+        ],
+        "last": 3653.849,
+        "cny_price": 8969.504527670353,
+        "change": 35.24900000000025,
+        "change_pct": 0.974106007848346,
+        "open": 3641.6,
+        "high": 3677.6,
+        "low": 3621.4,
+        "prev_settle": 3618.6,
+        "quote_time": "02:44:57",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "SI",
+        "name": "COMEX白银",
+        "linked_products": [
+          "AG"
+        ],
+        "last": 42.83,
+        "cny_price": 112.6494707323275,
+        "change": 1.0229999999999961,
+        "change_pct": 2.446958643289392,
+        "open": 42.305,
+        "high": 43.065,
+        "low": 41.85,
+        "prev_settle": 41.807,
+        "quote_time": "02:44:59",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "CL",
+        "name": "NYMEX原油",
+        "linked_products": [
+          "SC",
+          "FU",
+          "LU",
+          "BU",
+          "TA",
+          "MA",
+          "L",
+          "PP",
+          "V",
+          "EG",
+          "EB",
+          "PG"
+        ],
+        "last": 80.599,
+        "cny_price": 11871.302392490421,
+        "change": -0.6910000000000025,
+        "change_pct": -0.8500430557264146,
+        "open": 81.18,
+        "high": 81.43,
+        "low": 80.24,
+        "prev_settle": 81.29,
+        "quote_time": "02:44:59",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "HG",
+        "name": "COMEX铜",
+        "linked_products": [
+          "CU",
+          "BC",
+          "AL",
+          "ZN"
+        ],
+        "last": 551.534,
+        "cny_price": 81234.59216292771,
+        "change": 4.3840000000000146,
+        "change_pct": 0.8012428036187544,
+        "open": 550.05,
+        "high": 554.8,
+        "low": 547.3,
+        "prev_settle": 547.15,
+        "quote_time": "02:44:58",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "S",
+        "name": "CBOT-黄豆",
+        "linked_products": [
+          "A",
+          "B",
+          "M"
+        ],
+        "last": 1275.977,
+        "cny_price": 8524.6747393,
+        "change": -8.27299999999991,
+        "change_pct": -0.6441892154954184,
+        "open": 1288.0,
+        "high": 1289.0,
+        "low": 1275.75,
+        "prev_settle": 1284.25,
+        "quote_time": "02:04:59",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "NG",
+        "name": "NYMEX天然气",
+        "linked_products": [
+          "PG",
+          "L",
+          "MA",
+          "UR"
+        ],
+        "last": 2.338,
+        "cny_price": 114.02559266,
+        "change": -0.03200000000000003,
+        "change_pct": -1.350210970464136,
+        "open": 2.382,
+        "high": 2.383,
+        "low": 2.32,
+        "prev_settle": 2.37,
+        "quote_time": "02:44:59",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "BO",
+        "name": "CBOT-黄豆油",
+        "linked_products": [
+          "Y",
+          "P",
+          "OI"
+        ],
+        "last": 58.591,
+        "cny_price": 391.4406119,
+        "change": 0.10099999999999909,
+        "change_pct": 0.17267909044280919,
+        "open": 58.65,
+        "high": 59.09,
+        "low": 58.5,
+        "prev_settle": 58.49,
+        "quote_time": "02:04:58",
+        "quote_date": "2026-12-25"
+      },
+      {
+        "symbol": "C",
+        "name": "CBOT-玉米",
+        "linked_products": [
+          "C",
+          "CS",
+          "LH",
+          "JD"
+        ],
+        "last": 445.955,
+        "cny_price": 95.787091417925,
+        "change": -1.045000000000016,
+        "change_pct": -0.23378076062640177,
+        "open": 448.0,
+        "high": 448.75,
+        "low": 445.5,
+        "prev_settle": 447.0,
+        "quote_time": "02:04:59",
+        "quote_date": "2026-12-25"
+      }
+    ],
+    "errors": []
+  },
+  "top_foreign_movers": [
+    {
+      "symbol": "SI",
+      "name": "COMEX白银",
+      "linked_products": [
+        "AG"
+      ],
+      "last": 42.83,
+      "cny_price": 112.6494707323275,
+      "change": 1.0229999999999961,
+      "change_pct": 2.446958643289392,
+      "open": 42.305,
+      "high": 43.065,
+      "low": 41.85,
+      "prev_settle": 41.807,
+      "quote_time": "02:44:59",
+      "quote_date": "2026-12-25"
+    },
+    {
+      "symbol": "NG",
+      "name": "NYMEX天然气",
+      "linked_products": [
+        "PG",
+        "L",
+        "MA",
+        "UR"
+      ],
+      "last": 2.338,
+      "cny_price": 114.02559266,
+      "change": -0.03200000000000003,
+      "change_pct": -1.350210970464136,
+      "open": 2.382,
+      "high": 2.383,
+      "low": 2.32,
+      "prev_settle": 2.37,
+      "quote_time": "02:44:59",
+      "quote_date": "2026-12-25"
+    },
+    {
+      "symbol": "CT",
+      "name": "NYBOT-棉花",
+      "linked_products": [
+        "CF",
+        "CY"
+      ],
+      "last": 88.268,
+      "cny_price": 13000.85757367144,
+      "change": -1.1820000000000022,
+      "change_pct": -1.3214086081609862,
+      "open": 89.5,
+      "high": 89.99,
+      "low": 88.15,
+      "prev_settle": 89.45,
+      "quote_time": "02:04:59",
+      "quote_date": "2026-12-25"
+    },
+    {
+      "symbol": "GC",
+      "name": "COMEX黄金",
+      "linked_products": [
+        "AU",
+        "AG"
+      ],
+      "last": 3653.849,
+      "cny_price": 8969.504527670353,
+      "change": 35.24900000000025,
+      "change_pct": 0.974106007848346,
+      "open": 3641.6,
+      "high": 3677.6,
+      "low": 3621.4,
+      "prev_settle": 3618.6,
+      "quote_time": "02:44:57",
+      "quote_date": "2026-12-25"
+    },
+    {
+      "symbol": "CL",
+      "name": "NYMEX原油",
+      "linked_products": [
+        "SC",
+        "FU",
+        "LU",
+        "BU",
+        "TA",
+        "MA",
+        "L",
+        "PP",
+        "V",
+        "EG",
+        "EB",
+        "PG"
+      ],
+      "last": 80.599,
+      "cny_price": 11871.302392490421,
+      "change": -0.6910000000000025,
+      "change_pct": -0.8500430557264146,
+      "open": 81.18,
+      "high": 81.43,
+      "low": 80.24,
+      "prev_settle": 81.29,
+      "quote_time": "02:44:59",
+      "quote_date": "2026-12-25"
+    }
+  ],
+  "news": {
+    "ok": true,
+    "source": "SHMET",
+    "total_raw": 10,
+    "items": [
+      {
+        "time": "2026-12-26 12:39:53",
+        "title": "印度央行就金价下跌征求黄金放贷机构纾困意见",
+        "summary": "SHMET12月26日讯，知情人士称，印度央行正面向主营黄金贷款的大型非银行放贷机构征集意见，研讨可出台哪些监管举措，缓解金价下跌带来的冲击。相关机构提出多项建议：临时放宽不良资产认定标准、允许部分还款的借款人延长贷款期限，以及下调黄金贷款公司的资本充足率要求。放贷机构还重申此前诉求，希望将一级资本要求从12%降至10%，与其他贷款公司标准保持一致。印度央行尚未承诺采纳任何一项提议措施。",
+        "source": "SHMET"
+      },
+      {
+        "time": "2026-12-26 12:39:53",
+        "title": "日本颁布锂电池废弃新规，上财年录得逾3.9万起事件",
+        "summary": "外电12月25日消息，日本环境省于12月23日颁布《废弃物管理与公共清洁法》实施条例修改，对可充电锂电池及含此类电池的电子产品提出收集、运输和储存要求，预计2027年4月1日生效。此前2025财年，日本各市政当局记录39282起与废弃锂电池相关的冒烟、起火和火灾事件，平均每天约108起；涉事产品不仅包括电动汽车电池，也涵盖手机、笔记本电脑、无线工具、电子烟、玩具及便携式电池。新规要求在收集运输中防止此类废弃物与其他材料混合及火势蔓延，禁止不必要地粗暴操作、跌落、撞击或拖拽，转...",
+        "source": "SHMET"
+      },
+      {
+        "time": "2026-12-26 12:40:24",
+        "title": "智利研究分析11874次地震圈定三处潜在铜矿区",
+        "summary": "外电12月25日消息，一项由智利科学家开展、于12月4日发表在《Economic Geology》的研究，利用智利北部约122000平方公里范围内11874次地震的三维地震层析成像，圈定岩石覆盖层下三个具有铜矿潜力的优先勘探区域。该研究整合南纬18°至24°之间自海岸山脉至西科迪勒拉山脉的地震与地质资料，采用基于360个地震台站、超过217000次P波和S波到达数据的模型，通过Vp/Vs比值识别与丘基卡马塔（Chuquicamata）、埃尔阿布拉（El Abra）及科亚瓦西（...",
+        "source": "SHMET"
+      }
+    ],
+    "errors": []
+  },
+  "macro_events": {
+    "ok": true,
+    "date": "2026-12-26",
+    "items": [
+      {
+        "date": "2026-12-26",
+        "time": "06:30",
+        "region": "美国",
+        "event": "美国12月24日COMEX黄金库存-每日更新(百盎司)",
+        "actual": null,
+        "forecast": null,
+        "previous": null,
+        "importance": 2
+      }
+    ],
+    "errors": []
+  },
+  "summary": {
+    "foreign_items": 9,
+    "foreign_errors": 0,
+    "news_items": 3,
+    "news_total_raw": 10,
+    "macro_events": 1
+  }
+}
