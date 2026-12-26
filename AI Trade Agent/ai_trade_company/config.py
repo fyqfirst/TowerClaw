@@ -8,6 +8,7 @@ from typing import Dict, Mapping, Optional, Tuple
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_DIR / "data" / "company.db"
+DEFAULT_REPORTS_DIR = PROJECT_DIR / "reports"
 
 CONFIRMED_DECISIONS: Dict[str, object] = {
     "market": "国内商品期货为主，同时扫描海外市场；国内全品种扫描并自动筛选研究对象",
@@ -35,6 +36,7 @@ CNY_PER_MTOK: Dict[str, Tuple[float, float]] = {
 @dataclass
 class Settings:
     db_path: Path = DEFAULT_DB_PATH
+    reports_dir: Path = DEFAULT_REPORTS_DIR
     provider: str = "mock"
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
@@ -66,6 +68,7 @@ def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:
 
     return Settings(
         db_path=Path(env.get("ATC_DB_PATH") or DEFAULT_DB_PATH),
+        reports_dir=Path(env.get("ATC_REPORTS_DIR") or DEFAULT_REPORTS_DIR),
         provider=provider,
         deepseek_api_key=env.get("DEEPSEEK_API_KEY", ""),
         deepseek_base_url=env.get("ATC_DEEPSEEK_BASE_URL", "https://api.deepseek.com"),

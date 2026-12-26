@@ -113,6 +113,11 @@ class Database:
         with self.lock:
             return self.conn.execute(sql, tuple(params)).fetchone()
 
+    def executemany(self, sql: str, seq: Iterable[Iterable[Any]]) -> None:
+        with self.lock:
+            self.conn.executemany(sql, [tuple(row) for row in seq])
+            self.conn.commit()
+
     def query_all(self, sql: str, params: Iterable[Any] = ()) -> List[sqlite3.Row]:
         with self.lock:
             return self.conn.execute(sql, tuple(params)).fetchall()
