@@ -68,6 +68,35 @@ class Anomaly:
     observed_at: str
 
 
+def _news_brief(item: NewsItem) -> Dict[str, Any]:
+    return {
+        "title": item.title,
+        "published_at": item.published_at,
+        "symbols": item.symbols,
+        "direction_hint": item.direction_hint,
+        "period_hint": item.period_hint,
+        "credibility": item.credibility,
+        "credibility_label": item.credibility_label,
+        "is_major": item.is_major,
+        "source": item.source,
+    }
+
+
+def _quote_brief(quote: Quote) -> Dict[str, Any]:
+    return {
+        "market": quote.market,
+        "symbol": quote.symbol,
+        "name": quote.name,
+        "last": quote.last,
+        "change_pct": quote.change_pct,
+        "prev_settle": quote.prev_settle,
+        "volume": quote.volume,
+        "open_interest": quote.open_interest,
+        "quote_time": quote.quote_time,
+        "trade_date": quote.trade_date,
+    }
+
+
 @dataclass
 class IntelSnapshot:
     date: str
@@ -91,20 +120,49 @@ class IntelSnapshot:
     def major_news(self, limit: int = 10) -> List[NewsItem]:
         return [n for n in self.news if n.is_major][:limit]
 
-    def agent_context(self, max_anomalies: int = 25, max_news: int = 25) -> Dict[str, Any]:
-        def _news_entry(n: NewsItem) -> Dict[str, Any]:
-            return {
-                "title": n.title,
-                "published_at": n.published_at,
-                "symbols": n.symbols,
-                "direction_hint": n.direction_hint,
-                "period_hint": n.period_hint,
-                "credibility": n.credibility,
-                "credibility_label": n.credibility_label,
-                "is_major": n.is_major,
-                "source": n.source,
+    def symbol_context(self, symbol: str, max_news: int = 10) -> Dict[str, Any]:
+        tags = {symbol, "intl:" + symbol}
+        quote: Optional[Quote] = None
+        for candidate in self.quotes:
+            if candidate.symbol != symbol:
+                continue
+            if candidate.market == "domestic":
+                quote = candidate
+                break
+            if quote is None:
+                quote = candidate
+        anomalies = [
+            {
+                "kind": a.kind, "severity": a.severity, "summary": a.summary,
+                "metrics": a.metrics, "observed_at": a.observed_at,
             }
+            for a in self.anomalies if a.symbol == symbol
+        ]
+        news = [n for n in self.news if tags & set(n.symbols)][:max_news]
+        quality = [
+            issue for issue in self.quality_issues
+            if symbol in str(issue.get("symbol") or "")
+        ][:5]
+        return {
+            "date": self.date,
+            "symbol": symbol,
+            "quote": _quote_brief(quote) if quote else None,
+            "anomalies": anomalies,
+            "news": [_news_brief(n) for n in news],
+            "quality": quality,
+        }
 
+    def macro_context(self, max_news: int = 10) -> Dict[str, Any]:
+        macro_news = [n for n in self.news if "MACRO" in n.symbols][:max_news]
+        return {
+            "date": self.date,
+            "macro_news": [_news_brief(n) for n in macro_news],
+            "top_movers": [_quote_brief(q) for q in self.movers(limit=10)],
+            "quality": {"sources": self.source_status,
+                        "issues": self.quality_issues[:5]},
+        }
+
+    def agent_context(self, max_anomalies: int = 25, max_news: int = 25) -> Dict[str, Any]:
         movers = self.movers(limit=15)
         return {
             "date": self.date,
@@ -146,8 +204,8 @@ class IntelSnapshot:
             "news": {
                 "count": len(self.news),
                 "new_count": self.news_new_count,
-                "major": [_news_entry(n) for n in self.news if n.is_major][:10],
-                "items": [_news_entry(n) for n in self.news[:max_news]],
+                "major": [_news_brief(n) for n in self.news if n.is_major][:10],
+                "items": [_news_brief(n) for n in self.news[:max_news]],
             },
         }
 
