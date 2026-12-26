@@ -12,7 +12,7 @@ from ..budget import budget_status
 from ..config import WEB_DIR, load_runtime, model_mode
 from ..db import connect_initialized
 from ..market.scanner import scan_market
-from ..marketdata import seed_reference, generate_bars
+from ..marketdata import ensure_bars, seed_reference
 from ..paper.broker import compute_account_state, reconcile
 from ..pipeline.orchestrator import run_daily_cycle
 from ..review.service import generate_review
@@ -114,7 +114,7 @@ def command(req: CommandRequest):
             return run_comparison(conn, req.instrument or "CU", store=True)
         if req.action == "scan":
             seed_reference(conn)
-            generate_bars(conn, date)
+            ensure_bars(conn, date)
             return {"scan": scan_market(conn)}
         if req.action == "reconcile":
             return reconcile(conn)

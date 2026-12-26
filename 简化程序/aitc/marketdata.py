@@ -121,8 +121,10 @@ def sync_bars(conn: sqlite3.Connection, end_date: Optional[str] = None, provider
 
 def ensure_bars(conn: sqlite3.Connection, end_date: Optional[str] = None, provider: Optional[str] = None) -> Dict[str, Any]:
     """Load bars for research: real provider if configured, synthetic only when explicitly set."""
+    import os
+
     runtime = load_runtime()
-    provider = provider or runtime.get("data", {}).get("provider", "synthetic")
+    provider = provider or os.environ.get("AITC_DATA_PROVIDER") or runtime.get("data", {}).get("provider", "synthetic")
     if provider in ("", "synthetic", "offline"):
         return {"provider": "synthetic", "bars_written": generate_bars(conn, end_date)}
     result = sync_bars(conn, end_date, provider)

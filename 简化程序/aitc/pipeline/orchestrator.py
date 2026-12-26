@@ -114,7 +114,7 @@ def run_daily_cycle(conn: sqlite3.Connection, trade_date: Optional[str] = None, 
 
     try:
         marketdata.seed_reference(conn)
-        marketdata.generate_bars(conn, trade_date)
+        marketdata.ensure_bars(conn, trade_date)
         ensure_account(conn)
         version_ids = ensure_versions(conn)
 

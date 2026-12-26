@@ -43,10 +43,18 @@ def cmd_seed(args: argparse.Namespace) -> None:
     conn.close()
 
 
+def cmd_sync(args: argparse.Namespace) -> None:
+    conn = connect_initialized()
+    ids = [args.instrument] if args.instrument else None
+    res = sync_bars(conn, args.date, provider=args.provider, instrument_ids=ids)
+    _print(res)
+    conn.close()
+
+
 def cmd_scan(args: argparse.Namespace) -> None:
     conn = connect_initialized()
     seed_reference(conn)
-    generate_bars(conn, args.date)
+    ensure_bars(conn, args.date)
     scan = scan_market(conn)
     cands = save_regime_and_opportunities(conn, scan, args.date)
     _print({"scan": [{k: s[k] for k in ("instrument_id", "name", "contract_id", "regime", "bias", "score", "close", "atr_pct")} for s in scan],
@@ -57,7 +65,7 @@ def cmd_scan(args: argparse.Namespace) -> None:
 def cmd_validate(args: argparse.Namespace) -> None:
     conn = connect_initialized()
     seed_reference(conn)
-    generate_bars(conn, args.date)
+    ensure_bars(conn, args.date)
     ensure_versions(conn)
     res = run_comparison(conn, args.instrument, store=True)
     _print({"instrument": res["instrument"], "comparison": {
@@ -145,6 +153,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("seed", help="生成离线行情数据")
     sp.add_argument("--date", default=today_str()); sp.set_defaults(func=cmd_seed)
+
+    sp = sub.add_parser("sync", help="拉取真实行情（免费源，默认新浪期货日线）")
+    sp.add_argument("--date", default=today_str())
+    sp.add_argument("--provider", default=None)
+    sp.add_argument("--instrument", default=None)
+    sp.set_defaults(func=cmd_sync)
 
     sp = sub.add_parser("scan", help="全品种扫描")
     sp.add_argument("--date", default=today_str()); sp.set_defaults(func=cmd_scan)
