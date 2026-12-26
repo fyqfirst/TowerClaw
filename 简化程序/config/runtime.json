@@ -1,0 +1,45 @@
+{
+  "project": "AITC",
+  "version": "3.2.0",
+  "risk": {
+    "max_single_trade_pct": 0.5,
+    "max_total_risk_pct": 4.0,
+    "max_sector_risk_pct": 2.0,
+    "max_margin_pct": 30.0,
+    "max_daily_loss_pct": 2.0,
+    "max_strategy_drawdown_pct": 10.0
+  },
+  "paper": {
+    "initial_capital": 1000000,
+    "slippage_bps": 1.0
+  },
+  "budget": {
+    "monthly_total_cny": 1000,
+    "model_monthly_cny": 600,
+    "data_monthly_cny": 250,
+    "infra_monthly_cny": 100,
+    "reserve_monthly_cny": 50,
+    "daily_soft_cny": 20,
+    "daily_hard_cny": 40,
+    "compress_at_pct": 80,
+    "stop_at_pct": 100
+  },
+  "model": {
+    "mode": "auto",
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model_low": "deepseek-chat",
+    "model_high": "deepseek-chat",
+    "price_in_cny_per_1k": 0.002,
+    "price_out_cny_per_1k": 0.008,
+    "timeout_s": 60
+  },
+  "scheduler": {
+    "cycle_time": "15:30",
+    "review_time": "16:00"
+  },
+  "data": {
+    "seed": 20261226,
+    "history_days": 180
+  }
+}

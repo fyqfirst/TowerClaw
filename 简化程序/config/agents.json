@@ -1,0 +1,8 @@
+[
+  {"id": "ceo", "title": "AITC CEO / 总指挥", "tier": "high", "version": "3.2.0", "budget_cny": 50},
+  {"id": "intel", "title": "01 情报研究 Agent", "tier": "low", "version": "3.2.0", "budget_cny": 90},
+  {"id": "market", "title": "02 市场分析 Agent", "tier": "high", "version": "3.2.0", "budget_cny": 160},
+  {"id": "strategy", "title": "03 量化策略 Agent", "tier": "high", "version": "3.2.0", "budget_cny": 90},
+  {"id": "redteam", "title": "04 反方研究 Agent", "tier": "high", "version": "3.2.0", "budget_cny": 110},
+  {"id": "ops", "title": "05 交易运营与复盘 Agent", "tier": "low", "version": "3.2.0", "budget_cny": 60}
+]
