@@ -365,7 +365,7 @@
         const pct = Math.min(g.val / g.max * 100, 100);
         const fill = g.state === "warn" ? "amber" : pct > 75 ? "amber" : "green";
         return '<div class="gauge"><div class="g-top"><span>' + g.name + '</span>' +
-          '<span class="gv"><b>' + g.val.toFixed(1) + g.unit + '</b> / ' + g.max + g.unit + '</span></div>' +
+          '<span class="gv"><b>' + g.val.toFixed(2) + g.unit + '</b> / ' + g.max + g.unit + '</span></div>' +
           '<div class="bar"><div class="bar-fill ' + fill + '" style="width:' + pct + '%"></div></div>' +
           '<div class="g-note">' + g.note + '</div></div>';
       }).join("") +

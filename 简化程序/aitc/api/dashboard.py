@@ -1,6 +1,7 @@
 """Assemble dashboard payload from SQLite for the live web workbench."""
 from __future__ import annotations
 
+import math
 import sqlite3
 from typing import Any, Dict, List
 
@@ -23,6 +24,10 @@ AGENT_DISPLAY = {
 
 def _pct(v: float) -> float:
     return round(float(v) * 100.0, 2)
+
+
+def _floor2(v: float) -> float:
+    return math.floor(float(v) * 100.0) / 100.0
 
 
 def _breadth_and_sectors(conn: sqlite3.Connection) -> Dict[str, Any]:
@@ -211,9 +216,9 @@ def _risk_gauges(conn: sqlite3.Connection, runtime: Dict[str, Any], state: Dict[
     single_max = 0.0
     for p in exp.get("positions", []):
         single_max = max(single_max, p["risk"])
-    single_pct = single_max / equity * 100
-    total_pct = exp["total_risk"] / equity * 100
-    sector_max = (max(exp["sector_risk"].values()) / equity * 100) if exp["sector_risk"] else 0.0
+    single_pct = _floor2(single_max / equity * 100)
+    total_pct = _floor2(exp["total_risk"] / equity * 100)
+    sector_max = _floor2((max(exp["sector_risk"].values()) / equity * 100) if exp["sector_risk"] else 0.0)
     margin_pct = float(state.get("margin_used") or 0.0) / equity * 100
     today = today_str()
     day_pnl = conn.execute(
