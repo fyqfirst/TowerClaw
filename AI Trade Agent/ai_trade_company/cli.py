@@ -469,6 +469,15 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_workbench(args) -> int:
+    import uvicorn
+    from .workbench.api import create_app
+    app = create_app(db_path=args.db)
+    print("交易工作台: http://%s:%d" % (args.host, args.port), flush=True)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    return 0
+
+
 def cmd_recover(args) -> int:
     settings, db, tc, gateway, commander = _wire()
     timeout = args.timeout if args.timeout is not None else settings.task_timeout_minutes
@@ -583,6 +592,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", choices=["daily", "weekly", "monthly"], default="daily")
     p.add_argument("--key", default=None, help="日期/周键(YYYY-Www)/月份(YYYY-MM)")
     p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("workbench", help="启动交易工作台（浏览器查看总指挥/智能体/持仓/审批）")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--db", default=None, help="数据库路径；默认使用 ATC_DB_PATH")
+    p.set_defaults(func=cmd_workbench)
 
     p = sub.add_parser("recover", help="恢复超时的执行中任务")
     p.add_argument("--timeout", type=int, default=None)
