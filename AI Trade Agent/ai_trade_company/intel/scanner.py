@@ -15,6 +15,7 @@ VOLUME_HIGH_RATIO = 3.0
 OI_CHANGE_PCT = 3.0
 BREAKOUT_LOOKBACK = 20
 MIN_BARS_FOR_BREAKOUT = BREAKOUT_LOOKBACK + 1
+ROLL_GAP_PCT = 15.0
 
 
 def _mean(values: List[float]) -> float:
@@ -25,6 +26,20 @@ def _sorted_bars(bars: Optional[List[DailyBar]]) -> List[DailyBar]:
     if not bars:
         return []
     return sorted([b for b in bars if b.close > 0], key=lambda b: b.trade_date)
+
+
+def roll_gap_pct(bars: List[DailyBar]) -> Optional[float]:
+    if len(bars) < 2:
+        return None
+    prev, last = bars[-2], bars[-1]
+    if prev.close <= 0 or last.open <= 0:
+        return None
+    return (last.open - prev.close) / prev.close * 100.0
+
+
+def detect_roll(bars: List[DailyBar]) -> bool:
+    gap = roll_gap_pct(bars)
+    return gap is not None and abs(gap) >= ROLL_GAP_PCT
 
 
 def detect_anomalies(
