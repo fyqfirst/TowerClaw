@@ -1,0 +1,37 @@
+# ============================================================
+# 硬风控规则（HARD RULES）
+# 严禁 AI / 自动化流程修改本文件中的任何阈值。
+# 任何阈值调整必须由账户持有人人工评审后手动修改。
+# ============================================================
+version: 1
+immutable: true
+note: "国内商品期货多智能体交易系统 MVP 硬风控参数；仅人工可改。"
+
+account:
+  initial_equity: 1000000
+  currency: CNY
+
+risk:
+  max_risk_per_trade_pct: 1.5          # 单笔最大止损金额占当前权益比例（%）
+  max_total_margin_pct: 40.0           # 总保证金占用上限占当前权益比例（%）
+  max_symbols_per_sector: 2            # 单板块最多同时持仓品种数
+  daily_drawdown_circuit_pct: 3.0      # 单日权益回撤熔断阈值（%），触发后当日禁止新开仓
+
+liquidity:
+  min_daily_volume: 50000              # 主力连续合约最近交易日成交量下限（手）
+  min_open_interest: 50000             # 主力连续合约最近交易日持仓量下限（手）
+  delivery_filter_days: 15             # 主力实际合约距交割日不足 N 天则剔除
+
+stops:
+  atr_stop_multiple: 1.5               # 硬止损距离 = N × ATR14
+  atr_target_multiple: 2.5             # 目标止盈距离 = N × ATR14（盈亏比 1.67）
+
+margin:
+  default_margin_rate: 0.12            # 合约未在 contract_specs.json 登记时的兜底保证金率
+
+screening:
+  top_n: 8                             # 初筛输出候选数量
+  min_bars: 60                         # 计算趋势指标所需最少日线根数
+  min_abs_score: 25                    # 方向评分绝对值低于此值归类为观望
+  min_volume_ratio: 1.2                # 放量阈值（当日量 / 20日均量）
+  oi_change_lookback: 5                # 持仓量异动回看天数
