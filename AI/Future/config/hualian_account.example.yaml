@@ -1,0 +1,18 @@
+# 华联期货只读账号配置占位符（本系统仅拉取行情/只读信息，严禁实盘自动下单）
+# 请复制为 config/hualian_account.yaml 并填写；不要把真实密码提交到版本库。
+provider: hualian_futures
+mode: readonly
+live_trading: false          # 硬编码占位：严禁改为 true，本系统不包含任何下单代码
+account:
+  broker_id: ""
+  investor_id: ""
+  password: ""
+  trade_server: ""
+  md_server: ""
+tqsdk:
+  enabled: false
+  auth_user: ""
+  auth_password: ""
+notes:
+  - "所有实盘订单由账户持有人本人在华联期货软件人工下单。"
+  - "tqsdk / akshare 仅用于免费行情与研究数据拉取。"
