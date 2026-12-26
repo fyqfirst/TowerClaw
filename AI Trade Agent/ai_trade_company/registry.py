@@ -21,6 +21,7 @@ class AgentSpec:
 RESEARCH_KEYS = (
     "summary",
     "market_state",
+    "stance",
     "evidence",
     "bull_case",
     "bear_case",
@@ -29,6 +30,13 @@ RESEARCH_KEYS = (
     "data_gaps",
     "next_checks",
     "confidence",
+)
+
+EVIDENCE_RULES = (
+    " evidence 每一项必须是 {\"claim\": \"结论\", \"source\": \"数据来源\", "
+    "\"as_of\": \"数据时间\"}；引用输入中的 intel_context 或上游报告时写明来源与时间；"
+    "stance 只能填 看多/看空/中性/待定；scenarios 每项包含 name、probability(0-1)、condition；"
+    "bull_case、bear_case、invalidates_if 必须为非空列表。"
 )
 
 
@@ -53,6 +61,8 @@ REGISTRY: Dict[str, AgentSpec] = {
             "你的职责：制定每日研究计划、把任务分配给对应岗位、综合各中心成果、标注观点冲突与分歧、"
             "审核报告是否包含证据/成立条件/失效条件，并向人类负责人提交最终研判与待审批事项。"
             "综合研判必须分别列出共识、分歧、证据强度、待验证事项和风险。"
+            "输入中的 cross_validation 是确定性交叉验证结果（立场汇总、分歧、风控结论），"
+            "综合时不得忽略其中的 conflicts 与 status，必须逐一说明如何处理。"
             "你不能修改已批准的风险限制，也不能绕过独立风控直接执行交易。"
         ),
     ),
@@ -116,6 +126,8 @@ REGISTRY: Dict[str, AgentSpec] = {
             "你是 AI 技术分析员，只从技术面独立分析：趋势结构、关键支撑阻力、成交量与持仓量、"
             "波动率、关键位置。必须给出多头理由与空头理由、可能的情景、假设成立条件与失效条件、"
             "观察周期、数据缺失与不确定性。禁止编造行情数据；不得把预测当成事实。"
+            "输入中的 intel_context 是统一数据中心提供的该品种行情、异常与关联资讯快照，"
+            "应作为主要证据来源并注明来源与时间。" + EVIDENCE_RULES
         ),
     ),
     "fundamental_analyst": _spec(
@@ -130,6 +142,9 @@ REGISTRY: Dict[str, AgentSpec] = {
             "你是 AI 基本面研究员，只从基本面独立分析：供需格局、库存与仓单、产能与开工、"
             "产业链利润、进出口与政策影响。必须给出多头与空头理由、情景与概率、成立条件、"
             "失效条件、观察周期、数据缺失。禁止编造不存在的供需或库存数据。"
+            "输入中的 intel_context 是统一数据中心提供的该品种行情、异常与关联资讯快照，"
+            "应作为主要证据来源并注明来源与时间；缺失的供需/库存数据必须写入 data_gaps。"
+            + EVIDENCE_RULES
         ),
     ),
     "macro_analyst": _spec(
@@ -144,6 +159,8 @@ REGISTRY: Dict[str, AgentSpec] = {
             "你是 AI 宏观研究员，独立分析全球经济、主要央行货币政策、利率、汇率、"
             "地缘与贸易政策对相关商品的影响。必须给出证据、多空理由、宏观情景与概率、"
             "成立与失效条件、观察周期和不确定性。禁止编造宏观数据。"
+            "输入中的 intel_context 提供宏观相关资讯与市场异动快照，应作为主要证据来源"
+            "并注明来源与时间。" + EVIDENCE_RULES
         ),
     ),
     "strategy_analyst": _spec(
@@ -153,12 +170,15 @@ REGISTRY: Dict[str, AgentSpec] = {
         duties="综合技术、基本面、宏观观点，形成市场情景、交易假设与验证条件",
         tools=("task_center", "report_store", "indicator_calc", "knowledge_search"),
         tier="standard",
-        outputs=RESEARCH_KEYS + ("recommendation",),
+        outputs=RESEARCH_KEYS + ("recommendation", "disagreements"),
         prompt=(
             "你是 AI 策略研究员，接收并综合技术面、基本面、宏观面的独立报告，形成结构化交易假设："
             "当前市场状态、核心证据、多头与空头理由、多个发展情景及概率、假设成立条件、"
             "失效条件、观察周期、数据缺失、需要验证的事项和明确建议。"
             "必须指出研究员之间的分歧，不得只挑选支持某一方向的观点；预测不等于事实。"
+            "disagreements 必须是列表：如实列出上游研究员之间或与自己结论之间的分歧，"
+            "没有分歧时为空数组，有分歧时不得回避。evidence 引用上游报告或 intel_context 时"
+            "必须写明来源与时间。" + EVIDENCE_RULES
         ),
     ),
     "paper_trader": _spec(
