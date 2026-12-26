@@ -1,0 +1,30 @@
+/* React frontend additions */
+body { overflow: hidden; }
+#root { height: 100%; }
+.input { outline: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.cfg-num { width: 100%; }
+.loading { padding: 30px; text-align: center; color: var(--muted); font-size: 12px; }
+.retry-row { margin-top: 8px; }
+.td-wrap { white-space: normal; line-height: 1.5; }
+.mono-num { font-variant-numeric: tabular-nums; }
+.pill-btn { cursor: pointer; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap8 { gap: 8px; }
+.gap10 { gap: 10px; }
+.grow { flex: 1; }
+.mt8 { margin-top: 8px; }
+.mt10 { margin-top: 10px; }
+.mt12 { margin-top: 12px; }
+.mt14 { margin-top: 14px; }
+.mb12 { margin-bottom: 12px; }
+.mb14 { margin-bottom: 14px; }
+.fs12 { font-size: 12px; }
+.fw6 { font-weight: 600; }
+.tx-muted { color: var(--muted); }
+.tx2 { color: var(--text2); }
+.nowrap { white-space: nowrap; }
+.right { text-align: right; }
+.center { text-align: center; }
+.ph-wrap { white-space: pre-wrap; }
