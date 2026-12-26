@@ -1,0 +1,142 @@
+version: "3.2.0"
+description: AITC MCP 工具清单与权限矩阵（Agent 只读 / 受控写 / 程序内部）
+
+principles:
+  - Agent 只能提交交易意图，不能写成交记录
+  - 风控检查与审计写入由程序内部执行，Agent 仅可读取结果
+  - 所有工具调用记录 actor、时间、模型/提示词版本到 audit_log
+  - 工具返回必须带 source、as_of、data_version；缺失时显式返回 data_gaps
+
+permission_roles:
+  agent_read: 情报/市场/策略/反方/运营 Agent 只读
+  ceo_write: CEO 受控写入（预测/决策）
+  executor: 受控模拟执行服务（独立进程，Agent 无此权限）
+  program: 程序内部（风控/审计/账本/对账）
+
+tools:
+  - name: market.bars
+    description: 读取历史与最新行情（含质量状态、数据版本）
+    role: agent_read
+    input: {contract_id, period, start, end}
+    output: {bars, quality_status, data_version, source}
+
+  - name: market.contracts
+    description: 读取合约主数据（乘数、最小变动、保证金、手续费、换月规则）
+    role: agent_read
+    input: {instrument_id}
+    output: {contracts, rules}
+
+  - name: market.calendar
+    description: 读取交易日历、时段、夜盘归属与节假日
+    role: agent_read
+    input: {exchange, date_range}
+    output: {sessions, trading_dates, timezone}
+
+  - name: intel.query
+    description: 查询情报、宏观、产业链与修订快照
+    role: agent_read
+    input: {keywords, instrument_ids, time_range}
+    output: {items, source, publish_ts, available_ts, quality}
+
+  - name: research.snapshot
+    description: 获取统一数据快照（共享给多 Agent，避免重复转发）
+    role: agent_read
+    input: {scope, as_of}
+    output: {snapshot_id, market, intel, regime, quality}
+
+  - name: backtest.run
+    description: 运行回测/样本外/对照实验（程序执行）
+    role: agent_read
+    input: {strategy_version_id, window, cost_model, out_of_sample}
+    output: {run_id, metrics, sample_counts}
+
+  - name: strategy.version
+    description: 读取策略版本与状态；创建新版本需程序审批
+    role: agent_read
+    input: {strategy_id}
+    output: {versions, status, rule_hash}
+    notes: 新建版本通过受控提交，Agent 不可直接改状态
+
+  - name: validation.report
+    description: 获取验证报告（样本外/滚动/敏感性/成本/跨品种/前向）
+    role: agent_read
+    input: {strategy_version_id}
+    output: {reports, passed, evidence}
+
+  - name: ledger.predict
+    description: 追加写入预测记录（先登记，后验证）
+    role: ceo_write
+    input:
+      instrument_id: string
+      contract_id: string
+      direction: long|short|wait|observe|abstain
+      horizon_days: int
+      entry_condition: string
+      invalidate_condition: string
+      stop_loss: string
+      target: string
+      position_hint: string
+      evidence: array
+    output: {prediction_id, record_hash}
+    constraints:
+      - 仅允许 append，不允许 update/delete
+      - 必须含 data_snapshot_version / model_version / prompt_version / agent_version
+
+  - name: decision.draft
+    description: 写入决策草稿与各 Agent 意见、反方意见
+    role: ceo_write
+    input: {opportunity_id, prediction_id, agent_opinions, redteam_report, ceo_decision, fields}
+    output: {decision_id, status: draft}
+
+  - name: paper.submit_intent
+    description: 提交模拟交易意图（仅受控执行服务可调用，Agent 不得直接调用）
+    role: executor
+    input: {decision_id, contract_id, side, offset, qty, price, idempotency_key}
+    output: {order_id, status}
+    constraints:
+      - 必须先通过 risk.check 且 decision.status = approved
+      - env 固定 paper
+      - 幂等键去重
+
+  - name: paper.query
+    description: 查询模拟账户、订单、成交、持仓（只读）
+    role: agent_read
+    input: {account_id, filters}
+    output: {account, orders, fills, positions}
+
+  - name: portfolio.query
+    description: 查询持仓、资金曲线与风险敞口
+    role: agent_read
+    input: {account_id}
+    output: {positions, equity_curve, exposure}
+
+  - name: risk.check
+    description: 对决策/订单执行硬风控检查（只读结果；写权限仅程序）
+    role: agent_read
+    input: {decision_id, contract_id, side, qty, price}
+    output: {passed, rule_results, risk_check_id}
+
+  - name: audit.append
+    description: 记录审计事件（由程序调用；Agent 只能提交受审计的说明）
+    role: program
+    input: {actor, action, target, detail}
+    output: {seq, record_hash}
+
+  - name: budget.status
+    description: 查询月度/日度预算消耗与熔断状态
+    role: agent_read
+    input: {period}
+    output: {model_spent, data_spent, infra_spent, reserve, soft_limit, hard_limit, status}
+
+matrix:
+  ceo:      [market.bars, market.contracts, market.calendar, intel.query, research.snapshot,
+             backtest.run, strategy.version, validation.report,
+             ledger.predict, decision.draft, paper.query, portfolio.query, risk.check,
+             audit.append, budget.status]
+  intel:    [intel.query, market.bars, market.contracts, market.calendar, research.snapshot]
+  market:   [market.bars, market.contracts, market.calendar, intel.query, research.snapshot]
+  strategy: [backtest.run, strategy.version, validation.report, market.bars, market.contracts, research.snapshot]
+  redteam:  [intel.query, market.bars, research.snapshot]
+  ops:      [paper.query, portfolio.query, risk.check, intel.query, research.snapshot]
+  executor: [paper.submit_intent]
+  program:  [audit.append, risk.check, paper.submit_intent, ledger.predict]
