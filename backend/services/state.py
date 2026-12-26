@@ -17,6 +17,7 @@ from backend.analysis.engine import analysis_for
 from backend.core.config import CFG_RULES, Config, validate_config_value
 from backend.core.models import Instrument, Position, Trade
 from backend.data import mock
+from backend.data import providers as data_providers
 from backend.risk.exposure import account_summary, current_exposure
 from backend.risk.plan import plan_for, round_to_tick
 from backend.risk.rules import compute_rules
