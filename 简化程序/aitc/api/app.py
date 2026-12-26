@@ -16,6 +16,7 @@ from ..marketdata import seed_reference, generate_bars
 from ..paper.broker import compute_account_state, reconcile
 from ..pipeline.orchestrator import run_daily_cycle
 from ..review.service import generate_review
+from ..safety import safety_check
 from ..strategy.validation import run_comparison
 from ..util import today_str
 from .dashboard import build_dashboard
@@ -86,6 +87,15 @@ def audit_verify():
     conn = _conn()
     try:
         return {"verified": verify_audit_chain(conn)}
+    finally:
+        conn.close()
+
+
+@app.get("/api/safety")
+def safety():
+    conn = _conn()
+    try:
+        return safety_check(conn)
     finally:
         conn.close()
 

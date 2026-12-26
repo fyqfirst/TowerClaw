@@ -15,6 +15,7 @@ from .marketdata import generate_bars, seed_reference
 from .paper.broker import compute_account_state, ensure_account, reconcile
 from .pipeline.orchestrator import run_daily_cycle
 from .review.service import generate_review
+from .safety import safety_check
 from .scheduler.worker import enqueue_job, recover_stale, work_once
 from .strategy.validation import ensure_versions, run_comparison
 from .util import today_str
@@ -97,6 +98,12 @@ def cmd_status(args: argparse.Namespace) -> None:
     conn.close()
 
 
+def cmd_safety(args: argparse.Namespace) -> None:
+    conn = connect_initialized()
+    _print(safety_check(conn))
+    conn.close()
+
+
 def cmd_serve(args: argparse.Namespace) -> None:
     import uvicorn
     uvicorn.run("aitc.api.app:app", host=args.host, port=args.port, log_level="info")
@@ -158,6 +165,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_review)
 
     sp = sub.add_parser("status", help="查看账户/预算/审计/对账状态"); sp.set_defaults(func=cmd_status)
+
+    sp = sub.add_parser("safety", help="安全隔离自检（仅模拟交易）")
+    sp.set_defaults(func=cmd_safety)
 
     sp = sub.add_parser("serve", help="启动 Web 管理台与 API")
     sp.add_argument("--host", default="127.0.0.1"); sp.add_argument("--port", type=int, default=8000)
