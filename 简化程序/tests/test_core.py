@@ -24,6 +24,7 @@ DATE = "2026-12-26"
 
 class AITCTestBase(unittest.TestCase):
     def setUp(self):
+        os.environ["AITC_DATA_PROVIDER"] = "synthetic"
         self.tmp = tempfile.TemporaryDirectory()
         self.db_file = Path(self.tmp.name) / "test.db"
         self.conn = connect_initialized(self.db_file)
@@ -34,14 +35,16 @@ class AITCTestBase(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
         self.tmp.cleanup()
+        os.environ.pop("AITC_DATA_PROVIDER", None)
 
 
 class TestMarketAndValidation(AITCTestBase):
     def test_scan_universe(self):
         scan = scan_market(self.conn)
-        self.assertEqual(len(scan), 6)
+        self.assertEqual(len(scan), 7)
         ids = {s["instrument_id"] for s in scan}
         self.assertIn("CU", ids)
+        self.assertIn("J", ids)
         for s in scan:
             self.assertGreaterEqual(s["score"], 0)
             self.assertLessEqual(s["score"], 99)
@@ -190,6 +193,7 @@ class TestAPI(unittest.TestCase):
         cls.db_file = Path(cls.tmp.name) / "api.db"
         os.environ["AITC_DB"] = str(cls.db_file)
         os.environ["AITC_MODEL_MODE"] = "stub"
+        os.environ["AITC_DATA_PROVIDER"] = "synthetic"
         conn = connect_initialized(cls.db_file)
         marketdata.seed_reference(conn)
         marketdata.generate_bars(conn, DATE)
@@ -205,6 +209,7 @@ class TestAPI(unittest.TestCase):
         cls.tmp.cleanup()
         os.environ.pop("AITC_DB", None)
         os.environ.pop("AITC_MODEL_MODE", None)
+        os.environ.pop("AITC_DATA_PROVIDER", None)
 
     def test_health(self):
         r = self.client.get("/api/health")
@@ -229,7 +234,7 @@ class TestAPI(unittest.TestCase):
     def test_command_scan(self):
         r = self.client.post("/api/command", json={"action": "scan", "date": DATE})
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(len(r.json()["scan"]), 6)
+        self.assertEqual(len(r.json()["scan"]), 7)
 
 
 if __name__ == "__main__":
