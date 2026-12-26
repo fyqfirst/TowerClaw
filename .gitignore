@@ -10,3 +10,5 @@ AI\ Trade\ Agent/data/
 AI\ Trade\ Agent/reports/
 node_modules/
 frontend/dist/
+.towerclaw.pid
+.towerclaw.log
