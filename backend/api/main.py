@@ -349,12 +349,15 @@ def create_app(db_path: Optional[str] = None) -> FastAPI:
         except WebSocketDisconnect:
             return
 
+    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
     @app.get("/")
     def root():
+        if dist.is_dir() and (dist / "index.html").is_file():
+            return FileResponse(str(dist / "index.html"))
         return {"name": "TowerClaw V1.5 API", "docs": "/docs", "health": "/api/health", "data": "mock"}
 
     # Serve built React frontend if present (npm run build -> frontend/dist)
-    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
     if dist.is_dir():
         from fastapi.staticfiles import StaticFiles
         app.mount("/", StaticFiles(directory=str(dist), html=True), name="frontend")
