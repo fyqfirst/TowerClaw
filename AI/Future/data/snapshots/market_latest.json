@@ -1,0 +1,76 @@
+{
+  "script": "fetch_market.py",
+  "ok": true,
+  "generated_at": "2026-12-26T13:07:06+08:00",
+  "elapsed_sec": 1.72,
+  "source": "akshare/sina",
+  "db": "/Users/yongqiang/TowerClaw/AI/Future/data/trading.db",
+  "trading_date": "2026-12-25",
+  "periods": [
+    "daily",
+    "60m",
+    "15m"
+  ],
+  "symbols_requested": 3,
+  "symbols_ok": 3,
+  "symbols_failed": 0,
+  "bars_written": {
+    "daily": 4500,
+    "60m": 3000,
+    "15m": 3000
+  },
+  "total_rows_in_db": {
+    "daily": 4500,
+    "60m": 3000,
+    "15m": 3000
+  },
+  "contracts_with_main_contract": 3,
+  "failures": [],
+  "symbols": [
+    {
+      "root": "AU",
+      "symbol": "AU0",
+      "name": "黄金",
+      "exchange": "SHFE",
+      "sector": "贵金属",
+      "main_contract": "AU2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "I",
+      "symbol": "I0",
+      "name": "铁矿石",
+      "exchange": "DCE",
+      "sector": "黑色",
+      "main_contract": "I2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "RB",
+      "symbol": "RB0",
+      "name": "螺纹钢",
+      "exchange": "SHFE",
+      "sector": "黑色",
+      "main_contract": "RB2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    }
+  ]
+}
