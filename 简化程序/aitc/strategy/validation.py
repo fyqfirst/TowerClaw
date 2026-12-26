@@ -31,7 +31,7 @@ def evaluate_strategy(conn: sqlite3.Connection, instrument_id: str, strategy_id:
     return run_backtest(bars, signals, contract, cost_multiplier=cost_multiplier)
 
 
-def run_comparison(conn: sqlite3.Connection, instrument_id: str | None = None) -> Dict[str, Any]:
+def run_comparison(conn: sqlite3.Connection, instrument_id: str | None = None, store: bool = True) -> Dict[str, Any]:
     """Run A/B/C/D comparison on one instrument (default: 沪铜) with OOS split."""
     if instrument_id is None:
         instrument_id = "CU"
@@ -70,6 +70,9 @@ def run_comparison(conn: sqlite3.Connection, instrument_id: str | None = None) -
 
     # Store versions and validation reports.
     version_ids = {}
+    if not store:
+        return {"instrument": inst["name"], "instrument_id": inst["id"], "contract": contract["id"],
+                "comparison": results, "param_sensitivity": sensitivity, "comparison_id": None, "version_ids": {}}
     for sid, spec in STRATEGY_SPECS.items():
         vid = _ensure_strategy_version(conn, sid, spec)
         version_ids[sid] = vid
