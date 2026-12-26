@@ -140,7 +140,8 @@ def cmd_intel(args) -> int:
         if source.get("ok"):
             print("数据源 %s: 正常 (%s)" % (source.get("source"), source.get("count", 0)))
         else:
-            print("数据源 %s: 失败 (%s)" % (source.get("source"), source.get("error")))
+            reason = source.get("error") or ("%s 个品种失败" % source.get("failed", 0))
+            print("数据源 %s: 失败 (%s)" % (source.get("source"), reason))
     db.close()
     return 0
 

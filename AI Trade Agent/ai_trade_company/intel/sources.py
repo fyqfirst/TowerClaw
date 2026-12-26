@@ -18,10 +18,7 @@ SINA_HEADERS = {
 }
 
 QUOTE_URL = "https://hq.sinajs.cn/list="
-DAILY_URL = (
-    "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20_%(symbol)s=/"
-    "%(service)s?symbol=%(symbol)s"
-)
+DAILY_URL_PREFIX = "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20_"
 NEWS_URL = (
     "https://zhibo.sina.com.cn/api/zhibo/feed"
     "?page=%(page)d&page_size=%(size)d&zhibo_id=152&tag_id=0&dire=f&dpc=1"
@@ -170,7 +167,7 @@ class SinaIntelSource:
             service = "InnerFuturesNewService.getDailyKLine"
         else:
             service = "GlobalFuturesService.getGlobalFuturesDailyKLine"
-        url = DAILY_URL % {"symbol": symbol, "service": service}
+        url = DAILY_URL_PREFIX + symbol + "=/" + service + "?symbol=" + symbol
         text = self._get_text(url)
         rows = _find_json_array(text)
         bars: List[DailyBar] = []
