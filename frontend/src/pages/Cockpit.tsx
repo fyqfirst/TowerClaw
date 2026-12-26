@@ -1,14 +1,29 @@
+import { useState } from 'react';
 import { api } from '../api';
 import { Card, ErrorBox, Icon, Loading, MockTag, Stat } from '../components';
 import type { GoFn } from '../App';
+import { toast } from '../toast';
 import { useAsync, pctStr, fmtPrice } from '../utils';
 import type { Cockpit as CockpitData } from '../types';
 
 export default function Cockpit({ go }: { go: GoFn }) {
   const { data, loading, error, reload } = useAsync<CockpitData>(() => api.cockpit(), []);
+  const mkt = useAsync(() => api.marketStatus(), []);
+  const [refreshing, setRefreshing] = useState(false);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox msg={error} onRetry={reload} />;
   if (!data) return null;
+
+  const doRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const r = await api.refreshMarket();
+      toast(`真实行情已刷新：${r.updated} 个品种（${r.status}）`, 'ok');
+      reload(); mkt.reload();
+    } catch (e) { toast((e as Error).message, 'danger'); }
+    finally { setRefreshing(false); }
+  };
+  const real = mkt.data && mkt.data.meta.provider === 'eastmoney' && (mkt.data.meta.status === '正常' || mkt.data.meta.status === '部分缺失');
 
   const rankRow = (v: { code: string; name: string; sector: string; score: number; chg_pct: number }, i: number) => (
     <div className="rank-item" key={v.code} onClick={() => go('research', { code: v.code })}>
