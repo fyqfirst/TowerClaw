@@ -432,6 +432,27 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--news-limit", type=int, default=50)
     p.set_defaults(func=cmd_intel)
 
+    p = sub.add_parser("backtest", help="运行历史回测并生成可复现验证记录")
+    p.add_argument("--symbol", default="RB")
+    p.add_argument("--strategy", default=None, help="策略 ID；默认策略")
+    p.add_argument("--params", default=None, help="JSON 参数；与当前版本不同会创建新版本")
+    p.add_argument("--oos-ratio", type=float, default=0.3)
+    p.add_argument("--fetch", action="store_true", help="本地日线不足时自动抓取约300日")
+    p.add_argument("--ai", action="store_true", help="创建回测员任务解读结果")
+    p.set_defaults(func=cmd_backtest)
+
+    p = sub.add_parser("strategies", help="查看策略、版本与历史回测记录")
+    p.set_defaults(func=cmd_strategies)
+
+    p = sub.add_parser("predictions", help="查看预测记录与评估结果")
+    p.add_argument("--limit", type=int, default=20)
+    p.set_defaults(func=cmd_predictions)
+
+    p = sub.add_parser("knowledge", help="查看长期知识库条目")
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--kind", default=None)
+    p.set_defaults(func=cmd_knowledge)
+
     p = sub.add_parser("paper", help="查看模拟账户、持仓、成交与决策记录")
     p.add_argument("--limit", type=int, default=10)
     p.set_defaults(func=cmd_paper)
