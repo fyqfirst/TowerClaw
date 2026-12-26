@@ -80,9 +80,9 @@ UNIVERSAL_MOCK_KEYS: Dict[str, Any] = {
     "disagreements": [],
     "open_questions": ["mock 待确认事项"],
     "pending_approvals": [],
-    "prediction_vs_actual": [],
-    "lessons": [],
-    "adjustments": [],
+    "prediction_vs_actual": [{"symbol": "mock", "result": "mock 预测与实际对比"}],
+    "lessons": ["mock 经验：需持续跟踪验证"],
+    "adjustments": ["mock 建议：需人工验证后再落地"],
 }
 
 
