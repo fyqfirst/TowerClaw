@@ -11,9 +11,33 @@ from .commander import Commander
 from .config import CONFIRMED_DECISIONS, DEFAULT_SYMBOLS, Settings, load_settings
 from .db import Database
 from .gateway import Gateway
+from .intel.pipeline import IntelPipeline
+from .intel.report import SEVERITY_LABELS
 from .models import APPROVAL_KIND_LABELS
 from .scheduler import parse_times, run_forever
 from .task_center import TaskCenter
+
+
+def _parse_csv(value: Optional[str]) -> Optional[List[str]]:
+    if not value:
+        return None
+    items = [part.strip().upper() for part in value.split(",") if part.strip()]
+    return items or None
+
+
+def _print_intel_summary(snapshot) -> None:
+    print(
+        "情报采集: 行情 %d 条 | 异常 %d 条 | 资讯 %d 条(新增 %d) | 质量问题 %d 项"
+        % (
+            len(snapshot.quotes), len(snapshot.anomalies), len(snapshot.news),
+            snapshot.news_new_count, len(snapshot.quality_issues),
+        )
+    )
+    for anomaly in snapshot.anomalies[:15]:
+        print("  [%s] %s" % (SEVERITY_LABELS.get(anomaly.severity, anomaly.severity),
+                             anomaly.summary))
+    if snapshot.report_path:
+        print("情报报告: %s" % snapshot.report_path)
 
 
 def _wire(settings: Optional[Settings] = None):
@@ -84,12 +108,39 @@ def cmd_show(args) -> int:
 def cmd_cycle(args) -> int:
     settings, db, tc, gateway, commander = _wire()
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
-    result = commander.run_daily_cycle(symbols=symbols or DEFAULT_SYMBOLS, date=args.date)
+    cycle_symbols = symbols or list(DEFAULT_SYMBOLS)
+    snapshot = None
+    if args.intel:
+        pipeline = IntelPipeline(db, settings)
+        snapshot = pipeline.run(symbols=cycle_symbols, history=True, news_limit=50)
+        _print_intel_summary(snapshot)
+    result = commander.run_daily_cycle(
+        symbols=cycle_symbols, date=args.date, intel_snapshot=snapshot
+    )
     for line in commander.summary_lines(result):
         print(line)
     print("综合研判: %s" % commander.report_summary(result))
     budget = gateway.budget_status()
     print("预算: %s" % _dump(budget))
+    db.close()
+    return 0
+
+
+def cmd_intel(args) -> int:
+    settings, db, tc, gateway, commander = _wire()
+    pipeline = IntelPipeline(db, settings)
+    snapshot = pipeline.run(
+        symbols=_parse_csv(args.symbols),
+        intl_symbols=_parse_csv(args.intl),
+        history=not args.no_history,
+        news_limit=args.news_limit,
+    )
+    _print_intel_summary(snapshot)
+    for source in snapshot.source_status:
+        if source.get("ok"):
+            print("数据源 %s: 正常 (%s)" % (source.get("source"), source.get("count", 0)))
+        else:
+            print("数据源 %s: 失败 (%s)" % (source.get("source"), source.get("error")))
     db.close()
     return 0
 
@@ -180,7 +231,15 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("cycle", help="运行一次每日研究闭环")
     p.add_argument("--symbols", default=",".join(DEFAULT_SYMBOLS))
     p.add_argument("--date", default=None)
+    p.add_argument("--intel", action="store_true", help="先采集实时情报并注入扫描任务")
     p.set_defaults(func=cmd_cycle)
+
+    p = sub.add_parser("intel", help="采集行情/资讯、检测异常并生成每日情报报告")
+    p.add_argument("--symbols", default=None, help="国内品种，逗号分隔；默认全部")
+    p.add_argument("--intl", default=None, help="海外品种，逗号分隔；默认全部")
+    p.add_argument("--no-history", action="store_true", help="不重新拉取日线，使用本地已有数据")
+    p.add_argument("--news-limit", type=int, default=50)
+    p.set_defaults(func=cmd_intel)
 
     p = sub.add_parser("event", help="触发一次事件驱动研究")
     p.add_argument("--kind", default="event")

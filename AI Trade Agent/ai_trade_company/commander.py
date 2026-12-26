@@ -46,39 +46,66 @@ class Commander:
             "synthesis": synthesis,
         }
 
-    def _plan_children(self, root: Task, symbols: List[str], cycle_date: str) -> List[str]:
+    def _plan_children(
+        self,
+        root: Task,
+        symbols: List[str],
+        cycle_date: str,
+        intel_snapshot: Any = None,
+    ) -> List[str]:
         ids: List[str] = []
         common = {"date": cycle_date}
+        intel_context = None
+        if intel_snapshot is not None:
+            if hasattr(intel_snapshot, "agent_context"):
+                intel_context = intel_snapshot.agent_context()
+            elif isinstance(intel_snapshot, dict):
+                intel_context = intel_snapshot
 
+        news_input = dict(common, scope=[
+            "宏观经济", "国内政策", "国际事件", "能源化工",
+            "农产品", "黑色产业", "有色金属", "运输物流",
+        ])
+        if intel_context is not None:
+            news_input["intel_context"] = {
+                "date": intel_context.get("date"),
+                "news": intel_context.get("news"),
+                "quality": intel_context.get("quality"),
+            }
         news = self.tc.create_task(
             assignee="news_scanner",
             kind="news_scan",
             title="全球资讯扫描 %s" % cycle_date,
             parent_id=root.id,
             priority=Priority.HIGH,
-            input=dict(common, scope=[
-                "宏观经济", "国内政策", "国际事件", "能源化工",
-                "农产品", "黑色产业", "有色金属", "运输物流",
-            ]),
+            input=news_input,
         )
         ids.append(news.id)
 
+        market_input = dict(
+            common,
+            symbols=symbols,
+            layers=[
+                "国内期货全品种", "海外主要商品期货", "相关现货",
+                "股指/汇率/利率", "库存/仓单/基差/跨期价差",
+                "成交量与持仓量变化", "产业链上下游关联品种",
+            ],
+            mode="发现异常，不直接决定交易方向",
+        )
+        if intel_context is not None:
+            market_input["intel_context"] = {
+                "date": intel_context.get("date"),
+                "anomalies": intel_context.get("anomalies"),
+                "quotes": intel_context.get("quotes"),
+                "quality": intel_context.get("quality"),
+            }
         market = self.tc.create_task(
             assignee="market_scanner",
             kind="market_scan",
             title="全球行情扫描 %s" % cycle_date,
             parent_id=root.id,
             priority=Priority.HIGH,
-            input=dict(
-                common,
-                symbols=symbols,
-                layers=[
-                    "国内期货全品种", "海外主要商品期货", "相关现货",
-                    "股指/汇率/利率", "库存/仓单/基差/跨期价差",
-                    "成交量与持仓量变化", "产业链上下游关联品种",
-                ],
-                mode="发现异常，不直接决定交易方向",
-            ),
+            input=market_input,
         )
         ids.append(market.id)
 

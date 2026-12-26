@@ -214,7 +214,6 @@ export default function Research({ code, setCode, go, tab, setTab }: {
           <div className="banner banner-info mt10"><span className="bi">i</span><span>止损不能保证在极端行情下按预期价格成交；信号需充分验证。</span></div>
         </Card>
       </div>
-      <div className="card-sub mt8">当前持仓浮盈参考：{p ? signed(0) && '' : ''}</div>
     </>
   );
 }
