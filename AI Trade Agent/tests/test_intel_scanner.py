@@ -8,9 +8,10 @@ from ai_trade_company.intel.scanner import check_quality, detect_anomalies
 
 
 def make_bars(market, symbol, days=25, base=100.0, vol=100.0, oi=1000.0,
-              last_close=None, last_volume=None, last_oi=None):
+              last_close=None, last_volume=None, last_oi=None,
+              start=None):
     bars = []
-    start = datetime(2026, 11, 1)
+    start = start or datetime(2026, 11, 1)
     for i in range(days):
         day = (start + timedelta(days=i)).strftime("%Y-%m-%d")
         bars.append(DailyBar(
@@ -120,8 +121,8 @@ class TestQualityChecks(unittest.TestCase):
 
     def test_history_date_mismatch_and_short_history(self):
         now = datetime(2026, 12, 26, 9, 0)
-        bars = make_bars("domestic", "RB", days=10)
-        quote = make_quote(trade_date="2026-12-24")
+        bars = make_bars("domestic", "RB", days=10, start=datetime(2026, 12, 15))
+        quote = make_quote(trade_date="2026-12-20")
         issues = check_quality([quote], {("domestic", "RB"): bars}, now)
         messages = [issue["issue"] for issue in issues]
         self.assertIn("行情日期早于日线日期", messages)
