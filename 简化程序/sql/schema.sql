@@ -154,8 +154,33 @@ CREATE TABLE IF NOT EXISTS predictions (
     prev_id TEXT                    -- 修订关联，禁止覆盖
 );
 
+-- Predictions are append-only: only evaluation columns (is_traded/is_vetoed/outcome/evaluated_at) may change.
 CREATE TRIGGER IF NOT EXISTS predictions_no_update
 BEFORE UPDATE ON predictions
+WHEN OLD.id IS NOT NEW.id
+  OR OLD.instrument_id IS NOT NEW.instrument_id
+  OR OLD.contract_id IS NOT NEW.contract_id
+  OR OLD.predicted_at IS NOT NEW.predicted_at
+  OR OLD.direction IS NOT NEW.direction
+  OR OLD.horizon_days IS NOT NEW.horizon_days
+  OR OLD.entry_condition IS NOT NEW.entry_condition
+  OR OLD.invalidate_condition IS NOT NEW.invalidate_condition
+  OR OLD.stop_loss IS NOT NEW.stop_loss
+  OR OLD.target IS NOT NEW.target
+  OR OLD.position_hint IS NOT NEW.position_hint
+  OR OLD.data_snapshot_version IS NOT NEW.data_snapshot_version
+  OR OLD.model_version IS NOT NEW.model_version
+  OR OLD.prompt_version IS NOT NEW.prompt_version
+  OR OLD.agent_version IS NOT NEW.agent_version
+  OR OLD.evidence_json IS NOT NEW.evidence_json
+  OR OLD.record_hash IS NOT NEW.record_hash
+  OR OLD.prev_id IS NOT NEW.prev_id
+BEGIN
+    SELECT RAISE(ABORT, 'predictions core fields are append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS predictions_no_delete
+BEFORE DELETE ON predictions
 BEGIN
     SELECT RAISE(ABORT, 'predictions is append-only');
 END;
