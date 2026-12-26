@@ -9,7 +9,6 @@ from .models import NewsItem
 from .universe import (
     BEARISH_HINTS,
     BULLISH_HINTS,
-    MACRO_TAG,
     MAJOR_KEYWORDS,
     NEWS_KEYWORD_RULES,
     OFFICIAL_KEYWORDS,
@@ -91,7 +90,7 @@ def hint_direction(text: str) -> Tuple[str, str]:
 def is_major_event(text: str, symbols: Iterable[str]) -> bool:
     if not any(keyword in text for keyword in MAJOR_KEYWORDS):
         return False
-    return any(symbol != MACRO_TAG for symbol in symbols)
+    return bool(list(symbols))
 
 
 def process_raw_item(raw: Dict[str, Any]) -> NewsItem:
