@@ -49,6 +49,14 @@ INSTRUMENTS: List[Dict[str, Any]] = [
                   "base_volume": 120000, "base_oi": 150000},
     },
     {
+        "id": "J", "name": "焦炭", "exchange": "DCE", "sector": "黑色", "chain": "黑色产业链",
+        "is_financial": 0,
+        "contract": {"id": "J2705", "multiplier": 100.0, "tick_size": 0.5, "expire_date": "2027-05-15",
+                      "margin_rate": 0.20, "fee_open": 20.0, "fee_close": 20.0, "fee_close_today": 20.0},
+        "synth": {"base": 2100.0, "drift": 0.0, "vol": 0.016, "phase": 0.9,
+                  "base_volume": 30000, "base_oi": 45000},
+    },
+    {
         "id": "IF", "name": "沪深300", "exchange": "CFFEX", "sector": "金融期货", "chain": "股指",
         "is_financial": 1,
         "contract": {"id": "IF2703", "multiplier": 300.0, "tick_size": 0.2, "expire_date": "2027-03-15",

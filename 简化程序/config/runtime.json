@@ -39,6 +39,7 @@
     "review_time": "16:00"
   },
   "data": {
+    "provider": "sina",
     "seed": 20261226,
     "history_days": 180
   }

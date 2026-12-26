@@ -11,7 +11,7 @@ from .budget import budget_status
 from .config import load_runtime, model_mode
 from .db import connect_initialized
 from .market.scanner import scan_market, save_regime_and_opportunities
-from .marketdata import generate_bars, seed_reference
+from .marketdata import ensure_bars, generate_bars, seed_reference, sync_bars
 from .paper.broker import compute_account_state, ensure_account, reconcile
 from .pipeline.orchestrator import run_daily_cycle
 from .review.service import generate_review
