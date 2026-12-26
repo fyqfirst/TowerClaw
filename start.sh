@@ -34,13 +34,20 @@ if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
 fi
 
 TOWERCLAW_DB="$DB" nohup python3 -m uvicorn backend.api.main:app --host 127.0.0.1 --port "$PORT" >"$LOG_FILE" 2>&1 &
-echo $! > "$PID_FILE"
+NEW_PID=$!
+echo "$NEW_PID" > "$PID_FILE"
 
 ok=0
 for i in $(seq 1 40); do
+  if ! kill -0 "$NEW_PID" 2>/dev/null; then break; fi
   if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then ok=1; break; fi
   sleep 0.5
 done
+# 确认进程仍然存活，避免端口抢占竞态导致误报
+if [ "$ok" = "1" ]; then
+  sleep 0.4
+  if ! kill -0 "$NEW_PID" 2>/dev/null || ! curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then ok=0; fi
+fi
 
 if [ "$ok" = "1" ]; then
   echo "TowerClaw 已启动: http://127.0.0.1:$PORT/"
