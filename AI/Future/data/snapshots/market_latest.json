@@ -1,8 +1,8 @@
 {
   "script": "fetch_market.py",
   "ok": true,
-  "generated_at": "2026-12-26T13:07:06+08:00",
-  "elapsed_sec": 1.72,
+  "generated_at": "2026-12-26T13:07:17+08:00",
+  "elapsed_sec": 9.42,
   "source": "akshare/sina",
   "db": "/Users/yongqiang/TowerClaw/AI/Future/data/trading.db",
   "trading_date": "2026-12-25",
@@ -11,22 +11,118 @@
     "60m",
     "15m"
   ],
-  "symbols_requested": 3,
-  "symbols_ok": 3,
+  "symbols_requested": 79,
+  "symbols_ok": 79,
   "symbols_failed": 0,
   "bars_written": {
-    "daily": 4500,
-    "60m": 3000,
-    "15m": 3000
+    "daily": 98423,
+    "60m": 75295,
+    "15m": 76855
   },
   "total_rows_in_db": {
-    "daily": 4500,
-    "60m": 3000,
-    "15m": 3000
+    "daily": 98423,
+    "60m": 75295,
+    "15m": 76855
   },
-  "contracts_with_main_contract": 3,
+  "contracts_with_main_contract": 61,
   "failures": [],
   "symbols": [
+    {
+      "root": "A",
+      "symbol": "A0",
+      "name": "豆一",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "A2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "AD",
+      "symbol": "AD0",
+      "name": "铸造铝合金",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 379,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '铸造铝合金'"
+      ]
+    },
+    {
+      "root": "AG",
+      "symbol": "AG0",
+      "name": "白银",
+      "exchange": "SHFE",
+      "sector": "贵金属",
+      "main_contract": "AG2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "AL",
+      "symbol": "AL0",
+      "name": "铝",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '铝'"
+      ]
+    },
+    {
+      "root": "AO",
+      "symbol": "AO0",
+      "name": "氧化铝",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": "AO2702",
+      "rows": {
+        "daily": 855,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "AP",
+      "symbol": "AP0",
+      "name": "苹果",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '苹果'"
+      ]
+    },
     {
       "root": "AU",
       "symbol": "AU0",
@@ -34,6 +130,299 @@
       "exchange": "SHFE",
       "sector": "贵金属",
       "main_contract": "AU2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "B",
+      "symbol": "B0",
+      "name": "豆二",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "B2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "BC",
+      "symbol": "BC0",
+      "name": "国际铜",
+      "exchange": "INE",
+      "sector": "有色",
+      "main_contract": "BC2702",
+      "rows": {
+        "daily": 1481,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "BR",
+      "symbol": "BR0",
+      "name": "丁二烯橡胶",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": "BR2702",
+      "rows": {
+        "daily": 828,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "BU",
+      "symbol": "BU0",
+      "name": "沥青",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": "BU2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "BZ",
+      "symbol": "BZ0",
+      "name": "纯苯",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "BZ2702",
+      "rows": {
+        "daily": 359,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "C",
+      "symbol": "C0",
+      "name": "玉米",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "C2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "CF",
+      "symbol": "CF0",
+      "name": "棉花",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "CF2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "CJ",
+      "symbol": "CJ0",
+      "name": "红枣",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "CJ2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "CM",
+      "symbol": "CM0",
+      "name": "瓦楞原纸",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": "CM2705",
+      "rows": {
+        "daily": 6,
+        "60m": 32,
+        "15m": 123
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "CS",
+      "symbol": "CS0",
+      "name": "淀粉",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '淀粉'"
+      ]
+    },
+    {
+      "root": "CU",
+      "symbol": "CU0",
+      "name": "铜",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '铜'"
+      ]
+    },
+    {
+      "root": "CY",
+      "symbol": "CY0",
+      "name": "棉纱",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "CY2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "EB",
+      "symbol": "EB0",
+      "name": "苯乙烯",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "EB2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "EC",
+      "symbol": "EC0",
+      "name": "集运指数(欧线)",
+      "exchange": "INE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 813,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '集运指数(欧线)'"
+      ]
+    },
+    {
+      "root": "EG",
+      "symbol": "EG0",
+      "name": "乙二醇",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "EG2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "FB",
+      "symbol": "FB0",
+      "name": "纤维板",
+      "exchange": "DCE",
+      "sector": "黑色",
+      "main_contract": "FB2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "FG",
+      "symbol": "FG0",
+      "name": "玻璃",
+      "exchange": "CZCE",
+      "sector": "黑色",
+      "main_contract": "FG2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "FU",
+      "symbol": "FU0",
+      "name": "燃料油",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '燃料油'"
+      ]
+    },
+    {
+      "root": "HC",
+      "symbol": "HC0",
+      "name": "热轧卷板",
+      "exchange": "SHFE",
+      "sector": "黑色",
+      "main_contract": "HC2705",
       "rows": {
         "daily": 1500,
         "60m": 1000,
@@ -58,6 +447,457 @@
       "errors": []
     },
     {
+      "root": "J",
+      "symbol": "J0",
+      "name": "焦炭",
+      "exchange": "DCE",
+      "sector": "黑色",
+      "main_contract": "J2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "JD",
+      "symbol": "JD0",
+      "name": "鸡蛋",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "JD2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "JM",
+      "symbol": "JM0",
+      "name": "焦煤",
+      "exchange": "DCE",
+      "sector": "黑色",
+      "main_contract": "JM2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "JR",
+      "symbol": "JR0",
+      "name": "粳稻",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "JR2301",
+      "rows": {
+        "daily": 1194,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "L",
+      "symbol": "L0",
+      "name": "塑料",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "L2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LC",
+      "symbol": "LC0",
+      "name": "碳酸锂",
+      "exchange": "GFEX",
+      "sector": "新能源",
+      "main_contract": "LC2705",
+      "rows": {
+        "daily": 833,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LG",
+      "symbol": "LG0",
+      "name": "原木",
+      "exchange": "DCE",
+      "sector": "黑色",
+      "main_contract": "LG2703",
+      "rows": {
+        "daily": 513,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LH",
+      "symbol": "LH0",
+      "name": "生猪",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "LH2703",
+      "rows": {
+        "daily": 1446,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LI",
+      "symbol": "LI0",
+      "name": "氢氧化锂",
+      "exchange": "GFEX",
+      "sector": "新能源",
+      "main_contract": "LI2706",
+      "rows": {
+        "daily": 22,
+        "60m": 84,
+        "15m": 315
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LR",
+      "symbol": "LR0",
+      "name": "晚籼稻",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "LR2011",
+      "rows": {
+        "daily": 939,
+        "60m": 454,
+        "15m": 952
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "LU",
+      "symbol": "LU0",
+      "name": "低硫燃料油",
+      "exchange": "INE",
+      "sector": "能化",
+      "main_contract": "LU2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "M",
+      "symbol": "M0",
+      "name": "豆粕",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "M2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "MA",
+      "symbol": "MA0",
+      "name": "甲醇",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '甲醇'"
+      ]
+    },
+    {
+      "root": "NI",
+      "symbol": "NI0",
+      "name": "镍",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '镍'"
+      ]
+    },
+    {
+      "root": "NR",
+      "symbol": "NR0",
+      "name": "20号胶",
+      "exchange": "INE",
+      "sector": "能化",
+      "main_contract": "NR2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "OI",
+      "symbol": "OI0",
+      "name": "菜油",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "OI2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "OP",
+      "symbol": "OP0",
+      "name": "胶版印刷纸",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 313,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '胶版印刷纸'"
+      ]
+    },
+    {
+      "root": "P",
+      "symbol": "P0",
+      "name": "棕榈油",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '棕榈油'"
+      ]
+    },
+    {
+      "root": "PB",
+      "symbol": "PB0",
+      "name": "铅",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '铅'"
+      ]
+    },
+    {
+      "root": "PD",
+      "symbol": "PD0",
+      "name": "钯",
+      "exchange": "GFEX",
+      "sector": "贵金属",
+      "main_contract": "PD2702",
+      "rows": {
+        "daily": 263,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PF",
+      "symbol": "PF0",
+      "name": "短纤",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "PF2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PG",
+      "symbol": "PG0",
+      "name": "液化石油气",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "PG2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PK",
+      "symbol": "PK0",
+      "name": "花生",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "PK2703",
+      "rows": {
+        "daily": 1430,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PL",
+      "symbol": "PL0",
+      "name": "丙烯",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "PL2702",
+      "rows": {
+        "daily": 349,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PP",
+      "symbol": "PP0",
+      "name": "聚丙烯",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '聚丙烯'"
+      ]
+    },
+    {
+      "root": "PR",
+      "symbol": "PR0",
+      "name": "瓶片",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 562,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '瓶片'"
+      ]
+    },
+    {
+      "root": "PS",
+      "symbol": "PS0",
+      "name": "多晶硅",
+      "exchange": "GFEX",
+      "sector": "新能源",
+      "main_contract": "PS2704",
+      "rows": {
+        "daily": 485,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PT",
+      "symbol": "PT0",
+      "name": "铂",
+      "exchange": "GFEX",
+      "sector": "贵金属",
+      "main_contract": "PT2702",
+      "rows": {
+        "daily": 263,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "PX",
+      "symbol": "PX0",
+      "name": "对二甲苯",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 793,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '对二甲苯'"
+      ]
+    },
+    {
       "root": "RB",
       "symbol": "RB0",
       "name": "螺纹钢",
@@ -71,6 +911,342 @@
       },
       "ok": true,
       "errors": []
+    },
+    {
+      "root": "RI",
+      "symbol": "RI0",
+      "name": "早籼稻",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "RI2201",
+      "rows": {
+        "daily": 1500,
+        "60m": 601,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "RM",
+      "symbol": "RM0",
+      "name": "菜粕",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "RM2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "RR",
+      "symbol": "RR0",
+      "name": "粳米",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "RR2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "RS",
+      "symbol": "RS0",
+      "name": "菜籽",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "RS2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "RU",
+      "symbol": "RU0",
+      "name": "天然橡胶",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '天然橡胶'"
+      ]
+    },
+    {
+      "root": "SA",
+      "symbol": "SA0",
+      "name": "纯碱",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "SA2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SC",
+      "symbol": "SC0",
+      "name": "原油",
+      "exchange": "INE",
+      "sector": "能化",
+      "main_contract": "SC2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SF",
+      "symbol": "SF0",
+      "name": "硅铁",
+      "exchange": "CZCE",
+      "sector": "黑色",
+      "main_contract": "SF2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SH",
+      "symbol": "SH0",
+      "name": "烧碱",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "SH2703",
+      "rows": {
+        "daily": 793,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SI",
+      "symbol": "SI0",
+      "name": "工业硅",
+      "exchange": "GFEX",
+      "sector": "新能源",
+      "main_contract": "SI2702",
+      "rows": {
+        "daily": 972,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SM",
+      "symbol": "SM0",
+      "name": "锰硅",
+      "exchange": "CZCE",
+      "sector": "黑色",
+      "main_contract": "SM2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SN",
+      "symbol": "SN0",
+      "name": "锡",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '锡'"
+      ]
+    },
+    {
+      "root": "SO",
+      "symbol": "SO0",
+      "name": "葵花籽油",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "SO2705",
+      "rows": {
+        "daily": 32,
+        "60m": 124,
+        "15m": 465
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SP",
+      "symbol": "SP0",
+      "name": "纸浆",
+      "exchange": "SHFE",
+      "sector": "能化",
+      "main_contract": "SP2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SR",
+      "symbol": "SR0",
+      "name": "白糖",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "SR2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "SS",
+      "symbol": "SS0",
+      "name": "不锈钢",
+      "exchange": "SHFE",
+      "sector": "黑色",
+      "main_contract": "SS2702",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "TA",
+      "symbol": "TA0",
+      "name": "PTA",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "TA2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "UR",
+      "symbol": "UR0",
+      "name": "尿素",
+      "exchange": "CZCE",
+      "sector": "能化",
+      "main_contract": "UR2703",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "V",
+      "symbol": "V0",
+      "name": "PVC",
+      "exchange": "DCE",
+      "sector": "能化",
+      "main_contract": "V2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "WH",
+      "symbol": "WH0",
+      "name": "强麦",
+      "exchange": "CZCE",
+      "sector": "农产品",
+      "main_contract": "WH2303",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "Y",
+      "symbol": "Y0",
+      "name": "豆油",
+      "exchange": "DCE",
+      "sector": "农产品",
+      "main_contract": "Y2705",
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "root": "ZN",
+      "symbol": "ZN0",
+      "name": "锌",
+      "exchange": "SHFE",
+      "sector": "有色",
+      "main_contract": null,
+      "rows": {
+        "daily": 1500,
+        "60m": 1000,
+        "15m": 1000
+      },
+      "ok": true,
+      "errors": [
+        "main_contract: KeyError: '锌'"
+      ]
     }
   ]
 }
