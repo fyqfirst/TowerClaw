@@ -267,9 +267,8 @@ function PaperTab({ paper, onSim, onStops, onCancel }: {
         <Stat label="胜率" value={acc.win_rate.toFixed(1) + '%'} foot={`${acc.wins} 胜 / ${acc.losses} 负`} />
         <Stat label="盈亏比" value={acc.pl_ratio.toFixed(2)} foot="平均盈利 / 平均亏损" />
         <Stat label="最大回撤" value={'−' + acc.mdd.toFixed(1) + '%'} tone="down" foot="由资金曲线计算" />
-        <Stat label="保证金占用" value={(expo.total_margin / 15000 * 0).toString() === '' ? '' : ((expo.total_margin / (expo.total_margin + 1)) * 0).toString()} foot="" />
+        <Stat label="当前保证金占用" value={'¥' + fmt(expo.total_margin, 0)} foot={`${expo.contracts} 个合约 / ${expo.total_lots} 手`} />
       </div>
-      <div style={{ display: 'none' }}>{expo.total_lots}</div>
       <div className="grid-12">
         <Card className="c8" title={<><Icon name="trade" size={14} /> 资金曲线 {MockTag()}</>} sub={`初始 ¥50,000 · 已实现 ¥${fmt(acc.realized, 0)} · 浮动 ¥${fmt(acc.floating, 0)}`}>
           <div dangerouslySetInnerHTML={{ __html: equitySvg(d.equity_curve) }} />
