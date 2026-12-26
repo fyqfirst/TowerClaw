@@ -105,5 +105,38 @@ class TestCtpConfig(unittest.TestCase):
         self.assertEqual(p2.status()["status"], "未接入")
 
 
+class TestEastmoneyParse(unittest.TestCase):
+    def test_build_secids(self):
+        m = build_secids()
+        self.assertEqual(len(m), 26)
+        self.assertEqual(m["RB"], "113.rbm")
+        self.assertEqual(m["CU"], "113.cum")
+        self.assertEqual(m["I"], "114.im")
+        self.assertEqual(m["M"], "114.mm")
+        self.assertEqual(m["SA"], "115.sam")
+        self.assertEqual(m["SC"], "142.scm")
+        self.assertEqual(m["IF"], "220.ifm")
+        self.assertEqual(m["T"], "220.tm")
+        p = EastmoneyProvider()
+        self.assertIn("113.rbm", p.build_url())
+        self.assertEqual(p.name, "eastmoney")
+        self.assertTrue(p.status()["connected"])
+
+    def test_parse_ulist(self):
+        secids = build_secids()
+        payload = {"data": {"diff": [
+            {"f2": 2978.0, "f3": 0.44, "f12": "rbm", "f14": "螺纹钢主连"},
+            {"f2": 91500, "f3": 1.6, "f12": "CUM", "f14": "沪铜主连"},
+            {"f2": 0, "f3": 0, "f12": "aum"},
+            {"f2": 573.1, "f3": 1.06, "f12": "scm"},
+            {"f2": 100, "f3": 1, "f12": "unknown"},
+        ]}}
+        q = parse_ulist(payload, secids)
+        self.assertEqual(set(q.keys()), {"RB", "CU", "SC"})
+        self.assertEqual(q["RB"]["price"], 2978.0)
+        self.assertEqual(q["CU"]["chg_pct"], 1.6)
+        self.assertEqual(q["SC"]["price"], 573.1)
+
+
 if __name__ == "__main__":
     unittest.main()
