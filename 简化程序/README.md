@@ -39,3 +39,24 @@
 1. 冻结本任务书（如需改动先记录决策）。
 2. 交付阶段 1：5 模块高保真原型（先原型后开发）。
 3. 阶段 2 起：组织底座 → 数据 → 分析策略 → 决策模拟 → 记忆绩效 → 无人值守 → 验收。
+
+---
+
+## 运行（已实现）
+
+详见 `docs/06_部署与运行手册.md`。
+
+```bash
+cd 简化程序
+python3 -m aitc init
+python3 -m aitc cycle --date 2026-12-26 --mode stub   # 或 --mode live
+python3 -m aitc review --kind weekly
+python3 -m aitc safety
+bash scripts/start.sh                                  # http://127.0.0.1:8000
+```
+
+## 已实现模块
+
+- `aitc/`：数据引擎、市场状态/扫描、4 组策略回测与验证、预测前向账本、硬风控引擎、模拟交易/对账、Agent Runtime（DeepSeek live / 离线 stub）、每日编排、复盘、任务队列、FastAPI、Web 管理台（5 模块实时版）。
+- `sql/schema.sql`、`agents/*.yaml`、`mcp/tools.yaml`、`config/*.json`、`scripts/`、`deploy/`、`tests/`。
+- 原型：`prototype/`；实时版：`aitc/web/`。
