@@ -3,7 +3,9 @@ from __future__ import annotations
 import unittest
 
 from backend.data.linkage import compute_linkage, correlation, prices_from_returns
-from backend.data.providers import CtpProvider
+from backend.data.providers import (
+    CtpProvider, EastmoneyProvider, build_secids, parse_ulist,
+)
 from backend.data.quality import STATUS_VOCAB, connection_status, evaluate_source
 
 

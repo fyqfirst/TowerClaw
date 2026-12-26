@@ -10,6 +10,21 @@ from backend.api.main import create_app
 from backend.core.models import Position
 
 
+class FakeQuoteProvider:
+    name = "eastmoney"
+
+    def __init__(self, fail=False):
+        self.fail = fail
+
+    def fetch_quotes(self):
+        if self.fail:
+            raise RuntimeError("network down")
+        return {
+            "RB": {"price": 3000.0, "chg_pct": 1.23, "name": "螺纹钢主连"},
+            "CU": {"price": 90000.0, "chg_pct": -0.5, "name": "沪铜主连"},
+        }
+
+
 class TestApi(unittest.TestCase):
     def setUp(self):
         self._old_key = os.environ.get("DEEPSEEK_API_KEY")
@@ -219,6 +234,40 @@ class TestApi(unittest.TestCase):
         names = [p["name"] for p in prov["providers"]]
         self.assertEqual(names, ["mock", "eastmoney", "ctp"])
         self.assertTrue(any(p["status"] == "未接入" for p in prov["providers"]))
+
+    def test_market_refresh_updates_prices_and_positions(self):
+        self.state.market_provider = FakeQuoteProvider()
+        r = self.client.post("/api/market/refresh")
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["count"], 2)
+        self.assertEqual(body["status"], "部分缺失")
+        self.assertIn("SC", body["missing"])
+
+        inst = self.client.get("/api/instruments/RB").json()["instrument"]
+        self.assertEqual(inst["price"], 3000.0)
+        self.assertEqual(inst["chg_pct"], 1.23)
+
+        paper = self.client.get("/api/paper").json()
+        rbpos = [p for p in paper["positions"] if p["code"] == "RB"][0]
+        self.assertEqual(rbpos["price"], 3000.0)
+
+        st = self.client.get("/api/market/status").json()
+        self.assertEqual(st["meta"]["provider"], "eastmoney")
+        self.assertEqual(st["data_status"], "真实行情（公开接口）")
+        audit = self.client.get("/api/audit").json()["items"]
+        self.assertTrue(any(x["action"] == "刷新行情" for x in audit))
+
+    def test_market_refresh_failure_keeps_prices(self):
+        before = self.state.instruments["RB"].price
+        self.state.market_provider = FakeQuoteProvider(fail=True)
+        r = self.client.post("/api/market/refresh")
+        self.assertEqual(r.status_code, 502)
+        self.assertIn("真实行情刷新失败", r.json()["detail"])
+        self.assertEqual(self.state.instruments["RB"].price, before)
+        st = self.client.get("/api/market/status").json()
+        self.assertEqual(st["meta"]["status"], "异常")
 
     def test_websocket_skeleton(self):
         with self.client.websocket_connect("/ws") as ws:
