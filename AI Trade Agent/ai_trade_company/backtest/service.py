@@ -364,14 +364,20 @@ class BacktestService:
         version_checksum = self._version_checksum(strategy["id"], version)
 
         if bars is None:
-            rows = self.db.query_all(
-                """
-                SELECT trade_date, open, high, low, close, volume FROM daily_bars
-                WHERE market = 'domestic' AND symbol = ? ORDER BY trade_date
-                """,
-                (symbol,),
+            has_table = self.db.query_one(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'daily_bars'"
             )
-            bars = [dict(row) for row in rows]
+            if has_table is None:
+                bars = []
+            else:
+                rows = self.db.query_all(
+                    """
+                    SELECT trade_date, open, high, low, close, volume FROM daily_bars
+                    WHERE market = 'domestic' AND symbol = ? ORDER BY trade_date
+                    """,
+                    (symbol,),
+                )
+                bars = [dict(row) for row in rows]
         normalized = normalize_bars(bars)
         if not normalized:
             raise ValueError("缺少 %s 的历史日线，请先运行 intel 采集行情" % symbol)

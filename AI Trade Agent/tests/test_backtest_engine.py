@@ -127,8 +127,8 @@ class TestBacktestEngine(unittest.TestCase):
     def test_limit_locked_open_skips_entry(self):
         bars = make_bars(FLAT6 + [
             BREAKOUT,
-            (115.5, 116, 115, 115.5),
-            (115.5, 116, 114, 115),
+            (114.5, 115, 103, 104),
+            (104, 105, 103, 104),
         ])
         result = run_backtest_engine(bars, PARAMS)
         self.assertEqual(result["trades"], [])
