@@ -186,8 +186,9 @@ def _stub_ceo(ctx: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _stub_ops(ctx: Dict[str, Any]) -> Dict[str, Any]:
-    state = ctx.get("account_state", {})
-    pred = ctx.get("predictions", {})
+    inner = ctx.get("context") if isinstance(ctx.get("context"), dict) else {}
+    state = ctx.get("account_state") or inner.get("account") or {}
+    pred = ctx.get("predictions") or inner.get("predictions") or {}
     return {
         "summary": f"模拟权益 {state.get('equity')}，可用 {state.get('available')}，保证金占用 {state.get('margin_used')}；当日预测 {pred.get('total', 0)} 条。",
         "attribution": {"by_strategy": {}, "by_instrument": {}, "by_market_state": {}},

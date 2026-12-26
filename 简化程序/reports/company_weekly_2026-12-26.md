@@ -21,5 +21,5 @@
 
 ## 复盘 Agent 输出
 ```json
-{"attribution":{"by_instrument":{},"by_market_state":{},"by_strategy":{}},"confidence":0.5,"improvement_proposals":["接入真实行情与现货/库存数据源","扩充前向观察样本后评估策略降级阈值"],"lessons":["样本量不足，暂不做策略失效判断","继续观察预测账本前向表现"],"prediction_accuracy":{},"strategy_health_notes":["D 策略样本外优势不稳定，需持续前向验证"],"summary":"模拟权益 None，可用 None，保证金占用 None；当日预测 0 条。"}
+{"attribution":{"by_instrument":{},"by_market_state":{},"by_strategy":{}},"confidence":0.5,"improvement_proposals":["接入真实行情与现货/库存数据源","扩充前向观察样本后评估策略降级阈值"],"lessons":["样本量不足，暂不做策略失效判断","继续观察预测账本前向表现"],"prediction_accuracy":{"hit":0,"miss":0,"pending":2,"total":2,"traded":1,"vetoed":0},"strategy_health_notes":["D 策略样本外优势不稳定，需持续前向验证"],"summary":"模拟权益 9999634.63，可用 9769686.27，保证金占用 229948.36；当日预测 2 条。"}
 ```
