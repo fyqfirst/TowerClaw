@@ -169,6 +169,17 @@ export default function AI({ code, setCode, go }: { code: string; setCode: (c: s
           <div className="banner banner-info mt10"><span className="bi">i</span><span>本判断已写入预测验证记录（含输入快照、模型版本与失效条件）。</span></div>
           <button className="btn btn-block mt10" onClick={() => go('verify', { tab: 'predict' })}>查看 AI 预测效果评估 →</button>
         </Card>
+
+        {report && (
+          <Card className="c12" title={<><Icon name="news" size={14} /> 研究简报（{nameOf(code)} {code}）</>}
+            right={<span><span className={'pill ' + (report.source === 'deepseek' ? 'pill-ok' : 'pill-warn')}>{report.source === 'deepseek' ? 'DeepSeek' : '规则兜底'}</span>{' '}<span className="meta-badge">模拟</span></span>}>
+            <div className="card-sub" style={{ marginBottom: 8 }}>
+              模型 {report.model} · tokens {report.tokens} · 估算成本 ¥{report.cost.toFixed(4)} {report.error ? '· ' + report.error : ''}
+            </div>
+            <pre className="ph-wrap" style={{ margin: 0, fontSize: 12, lineHeight: 1.65, color: 'var(--text2)', fontFamily: 'inherit' }}>{report.content}</pre>
+            <div className="card-sub mt10">研究辅助，不构成投资建议；报告已保存到后端。未配置 DEEPSEEK_API_KEY 时使用规则兜底；预算超限自动降级。</div>
+          </Card>
+        )}
       </div>
     </>
   );
