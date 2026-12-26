@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AITC V3.2 — 自主运行型 AI 期货研究与模拟交易组织</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <strong>AITC</strong>
+          <span>V3.2 · 模拟环境</span>
+        </div>
+      </div>
+
+      <div class="nav-label">工作台</div>
+      <nav class="nav" id="nav"></nav>
+
+      <div class="sidebar-foot">
+        <div class="env-pill"><i></i> PAPER 模拟交易 · 实盘禁用</div>
+        <div class="budget-mini">
+          <div class="budget-mini-head">
+            <span>本月模型预算</span>
+            <span id="budget-mini-val">0 / 600</span>
+          </div>
+          <div class="bar"><div class="bar-fill blue" id="budget-mini-bar" style="width:0%"></div></div>
+        </div>
+        <div class="foot-note">Codex CEO · 5 专业 Agent · 确定性引擎</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-heading">
+          <h1 id="page-title">总览驾驶舱</h1>
+          <p id="page-sub">全球情报 · 全品种扫描 · 模拟交易状态</p>
+        </div>
+        <div class="topbar-right">
+          <button class="btn-primary" id="btn-cycle" title="运行每日研究→决策→模拟交易流程">运行每日流程</button>
+          <div class="clock">
+            <span class="clock-date" id="meta-date">—</span>
+            <span class="clock-session" id="meta-session">—</span>
+          </div>
+          <div class="chip chip-ok"><i></i> 数据正常</div>
+          <div class="avatar">Y</div>
+        </div>
+      </header>
+
+      <div class="content" id="view"></div>
+    </main>
+
+    <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
