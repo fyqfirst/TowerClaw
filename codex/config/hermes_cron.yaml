@@ -1,0 +1,26 @@
+version: 1
+timezone: Asia/Shanghai
+enabled: true
+workdir: .
+python: .venv/bin/python
+note: "Weekday jobs: 08:30 premarket / 15:15 postclose review / 20:30 night. Read-only market data; never places live orders."
+
+jobs:
+  - id: premarket_0830
+    name: "Pre-market: intel + market fetch + universe scan"
+    schedule: "30 8 * * 1-5"
+    enabled: true
+    command: [".venv/bin/python", "-m", "futures_ai.scheduler", "run", "premarket"]
+    steps: ["fetch_intel", "fetch_market", "screen_universe"]
+  - id: postclose_1515
+    name: "Post-close: daily review + next-day context"
+    schedule: "15 15 * * 1-5"
+    enabled: true
+    command: [".venv/bin/python", "-m", "futures_ai.scheduler", "run", "postclose"]
+    steps: ["daily_review", "build_next_day_context"]
+  - id: night_2030
+    name: "Night session: intel + market fetch + universe scan"
+    schedule: "30 20 * * 1-5"
+    enabled: true
+    command: [".venv/bin/python", "-m", "futures_ai.scheduler", "run", "night"]
+    steps: ["fetch_intel", "fetch_market", "screen_universe"]

@@ -1,0 +1,12 @@
+version: 1
+note: "Transaction cost model for deterministic ledger / review accounting."
+commission_rate_bps_per_side: 1.0
+min_commission_per_lot: 0.0
+overrides_bps:
+  CU: 0.5
+  AL: 0.5
+  ZN: 0.5
+  RB: 1.0
+  I: 1.0
+  AU: 0.3
+  AG: 0.3

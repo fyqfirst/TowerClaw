@@ -1,0 +1,15 @@
+.DS_Store
+*.tmp
+*.log
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.env
+.env.local
+data/
+.towerclaw.pid
+.towerclaw.log
