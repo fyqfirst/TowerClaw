@@ -192,7 +192,7 @@ def format_advice_report(adv: Dict[str, Any]) -> str:
         lines.append("今日无可执行建议（全部观望/拒绝）。")
     for r in shown:
         title = "%s %s（%s）" % (r.get("root"), r.get("name"), r.get("contract") or r.get("symbol"))
-        advice = "建议观察做%s" % DIR_CN.get(r.get("direction"), "") if r.get("verdict") == "APPROVED" else "建议观望"
+        advice = "建议观察%s" % DIR_CN.get(r.get("direction"), "") if r.get("verdict") == "APPROVED" else "建议观望"
         lines.append("### %s · %s" % (title, advice))
         lines.append("")
         lines.append("| 项目 | 内容 |")
