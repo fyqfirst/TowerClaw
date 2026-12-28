@@ -519,6 +519,18 @@
         fmt(p.margin_used, 2), esc(p.sector || '—'), esc(p.source || '—')
       ]);
       const recRows = ((d.advice_risk || {}).decisions || []).map(x => [esc(x.symbol || x.root), esc(x.verdict), esc((x.reasons || []).join('；'))]);
+      const corr = d.sector_correlation || {};
+      let corrHtml = '';
+      if ((corr.sectors || []).length) {
+        const head = '<tr><th></th>' + corr.sectors.map(s => '<th>' + esc(s) + '</th>').join('') + '</tr>';
+        const body = (corr.matrix || []).map((row, i) => '<tr><th class="muted">' + esc(corr.sectors[i]) + '</th>' + row.map(v => {
+          if (v === null || v === undefined) return '<td>—</td>';
+          const a = Math.min(1, Math.abs(Number(v)));
+          const bg = Number(v) >= 0 ? 'rgba(55,208,164,' + (a * 0.42).toFixed(2) + ')' : 'rgba(240,93,94,' + (a * 0.42).toFixed(2) + ')';
+          return '<td style="background:' + bg + '">' + fmt(v, 2) + '</td>';
+        }).join('') + '</tr>').join('');
+        corrHtml = '<div class="card mb12"><div class="card-title">板块相关性矩阵 <span class="card-sub">最近 ' + esc(corr.lookback) + ' 个交易日收益 Pearson 相关系数（绿色正相关 / 红色负相关）</span></div><div class="table-wrap"><table class="corr-table">' + head + body + '</table></div></div>';
+      }
       c.innerHTML =
         (integ.status === 'ok'
           ? '<div class="banner banner-ok">硬风控规则完整性校验通过（risk_rules.yaml 未被修改）。AI 无法绕过或修改阈值。</div>'
@@ -544,6 +556,7 @@
         kv('已实现盈亏（净）', fmt(a.realized_pnl_net, 2) + ' 元') + kv('手续费', fmt(a.fees, 2) + ' 元') +
         kv('当日实现盈亏', fmt(a.day_pnl, 2) + ' 元') + kv('含未实现权益', fmt(a.equity_including_unrealized, 2) + ' 元') +
         '</div></div>' +
+        corrHtml +
         '<div class="card mb12"><div class="card-title">当前持仓风险敞口</div>' + table(['#', '合约', '方向', '手数', '开仓价', '止损', '现价', '未实现盈亏', '保证金', '板块', '来源'], posRows, [3, 4, 5, 6, 7, 8]) + '</div>' +
         (recRows.length ? '<div class="card"><div class="card-title">最近建议风控结论</div>' + table(['品种', '结论', '原因'], recRows) + '</div>' : '');
     } catch (e) { c.innerHTML = errorBox(e); }
@@ -666,7 +679,9 @@
           ]), [4, 5, 6, 7]) +
           ((man.price_comparison || []).length ? '<h3>AI 建议价 vs 实际成交价</h3>' + table(['品种', 'Signal', '建议入场', '实际成交', '偏差', '偏差%'], man.price_comparison.map(x => [esc(x.root), esc(x.signal_id), fmt(x.signal_entry, 3), fmt(x.actual_price, 3), fmt(x.diff, 3), pct(x.diff_pct, 3)]), [2, 3, 4, 5]) : '') + '</div>' +
           '<div class="grid g2"><div class="card"><div class="card-title">错误分析</div>' + ((detail.error_analysis || []).length ? '<ul class="small muted">' + detail.error_analysis.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<div class="muted">无</div>') + '</div>' +
-          '<div class="card"><div class="card-title">改进建议</div><ul class="small muted">' + (detail.improvements || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></div>';
+          '<div class="card"><div class="card-title">改进建议</div><ul class="small muted">' + (detail.improvements || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div></div>' +
+          '<div class="card mt12"><div class="card-title">AI 复盘解读 <span class="card-sub">模型仅做文字解读，不参与任何数字计算</span></div>' +
+          (detail.ai_narrative ? '<div class="small" style="line-height:1.8">' + esc(detail.ai_narrative) + '</div>' : '<div class="muted small">模型未配置或已降级，本复盘为确定性摘要。</div>') + '</div>';
       }
       c.innerHTML =
         '<div class="row mb12"><select id="review-select" class="select-mini">' + (dates.length ? dates.map(dt => '<option value="' + dt + '"' + (dt === selected ? ' selected' : '') + '>' + dt + '</option>').join('') : '<option>暂无</option>') + '</select>' +
@@ -695,6 +710,11 @@
         esc(j.error || '')
       ]);
       const auditRows = (d.audit || []).map(a => [esc(a.ts), esc(a.actor), esc(a.action), esc(a.target), '<span class="tag">' + esc((a.hash || '').slice(0, 12)) + '</span>']);
+      const schedRows = (d.schedule || []).map(x => [
+        esc(x.label) + ' <span class="tag">' + esc(x.job_id) + '</span>', esc(x.time) + ' 工作日', esc(x.next_run || '—'),
+        x.last_run ? ((x.last_run.ok ? '<span class="pill pill-ok">成功</span> ' : '<span class="pill pill-danger">失败</span> ') + esc((x.last_run.finished_at || '').slice(0, 19))) : '<span class="pill">尚无记录</span>'
+      ]);
+      const svcRows = ((d.services || {}).services || []).map(s => [esc(s.name), '<span class="pill pill-ok">' + esc(s.status) + '</span>', esc(s.role)]);
       c.innerHTML =
         '<div class="grid g4 mb12">' +
         '<div class="card"><div class="stat-label">系统状态</div><div class="stat-value" style="font-size:16px">' + statusPill(h.status) + '</div><div class="stat-foot">v' + esc(h.version) + ' · ' + esc(h.generated_at || '') + '</div></div>' +
@@ -703,9 +723,14 @@
         '<div class="card"><div class="stat-label">数据库</div><div class="stat-value" style="font-size:14px">' + fmt((h.database || {}).bars, 0) + ' K线</div><div class="stat-foot">信号 ' + fmt((h.database || {}).signals, 0) + ' · 事件 ' + fmt((h.database || {}).trade_events, 0) + '</div></div>' +
         '</div>' +
         (h.warnings && h.warnings.length ? '<div class="banner banner-warn">' + h.warnings.map(w => '<div>' + esc(w) + '</div>').join('') + '</div>' : '<div class="banner banner-ok">系统运行正常。</div>') +
-        '<div class="row mb12"><button class="btn" id="sys-market">刷新国内行情</button><button class="btn" id="sys-intel">刷新情报</button><span class="card-sub" id="sys-note"></span></div>' +
+        '<div class="row mb12"><button class="btn" id="sys-market">刷新国内行情</button><button class="btn" id="sys-intel">刷新情报</button><button class="btn" id="sys-backup">立即备份数据库</button><span class="card-sub" id="sys-note"></span></div>' +
+        '<div class="grid g2 mb12">' +
+        '<div class="card"><div class="card-title">计划任务 <span class="card-sub">工作日 Asia/Shanghai · launchd 托管</span></div>' + table(['任务', '时间', '下次计划', '最近运行'], schedRows) + '</div>' +
+        '<div class="card"><div class="card-title">Python 服务与 Agent 状态</div>' + table(['服务', '状态', '职责'], svcRows) +
+        '<div class="muted small mt8">Python ' + esc((d.services || {}).python || '') + ' · PID ' + esc((d.services || {}).pid || '') + ' · 平台 ' + esc((d.services || {}).platform || '') + '</div></div>' +
+        '</div>' +
         '<div class="card mb12"><div class="card-title">数据源与时间戳</div>' + table(['来源', '类型', '时间', '状态'], ((m.sources) || []).map(s => [esc(s.name), esc(s.kind), esc(s.as_of || '—'), statusPill(s.status)])) + '</div>' +
-        '<div class="card mb12"><div class="card-title">定时任务记录 <span class="card-sub">premarket / postclose / night · launchd 托管</span></div>' + table(['Job', 'Run Key', '开始', '结束', '结果', '错误'], jobs) + '</div>' +
+        '<div class="card mb12"><div class="card-title">定时任务记录 <span class="card-sub">premarket / postclose / night</span></div>' + table(['Job', 'Run Key', '开始', '结束', '结果', '错误'], jobs) + '</div>' +
         '<div class="grid g2"><div class="card"><div class="card-title">配置与模型</div>' +
         kv('数据根', '<span class="tag">' + esc((d.config || {}).data_root) + '</span>') +
         kv('数据库', '<span class="tag">' + esc((d.config || {}).db_path) + '</span>') +
@@ -721,6 +746,11 @@
       $('sys-intel').addEventListener('click', async () => {
         $('sys-note').textContent = '刷新情报中…';
         try { const r = await api('/api/intel/refresh', { method: 'POST' }); $('sys-note').textContent = '完成 ok=' + r.ok; refreshStats(); renderSystem(); }
+        catch (e) { $('sys-note').textContent = '失败：' + e.message; }
+      });
+      $('sys-backup').addEventListener('click', async () => {
+        $('sys-note').textContent = '备份中…';
+        try { const r = await api('/api/system/backup', { method: 'POST' }); $('sys-note').textContent = r.ok ? ('已备份：' + r.path) : ('失败：' + (r.error || '')); }
         catch (e) { $('sys-note').textContent = '失败：' + e.message; }
       });
     } catch (e) { c.innerHTML = errorBox(e); }
