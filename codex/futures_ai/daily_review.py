@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 from . import common as U
 from . import config as C
 from . import db as D
+from . import llm as LLM
 from . import market_query as MQ
 from . import risk as RISK
 from . import signal_manager as SM
@@ -229,6 +230,28 @@ def _market_summary(conn, date: str) -> Dict[str, Any]:
         "top_gainers": movers[:5], "top_losers": list(reversed(movers[-5:])),
         "available": len(rows) > 0,
     }
+
+
+def _llm_narrative(doc: Dict[str, Any]) -> Optional[str]:
+    status = LLM.status()
+    if not status.get("configured"):
+        return None
+    evidence = {
+        "date": doc.get("date"),
+        "market_summary": doc.get("market_summary"),
+        "signal_performance": doc.get("signal_performance"),
+        "manual_trading": {k: (doc.get("manual_trading") or {}).get(k) for k in (
+            "realized_pnl_gross", "fees", "realized_pnl_net", "unrealized_pnl", "trade_count",
+            "win_count", "loss_count", "win_rate_pct", "payoff_ratio")},
+        "account": doc.get("account"),
+        "error_analysis": doc.get("error_analysis", [])[:8],
+        "improvements": doc.get("improvements", []),
+    }
+    res = LLM.chat([
+        {"role": "system", "content": "你是期货复盘助手。只能引用给定证据，严禁计算或编造任何数字、价格、盈亏。用简洁中文总结当日成功、失败与错失机会，150字内。"},
+        {"role": "user", "content": json.dumps(U.to_jsonable(evidence), ensure_ascii=False)},
+    ], max_tokens=400, temperature=0.2)
+    return res.get("text") if res.get("ok") else None
 
 
 def _build_markdown(doc: Dict[str, Any]) -> str:

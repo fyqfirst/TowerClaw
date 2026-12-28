@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional
 
+from . import analog as ANALOG
 from . import common as U
 from . import config as C
 from . import daily_review as DR
@@ -97,6 +98,27 @@ def build_next_day_context(for_date: Optional[str] = None, db_path: Optional[str
         }
         recent = _recent_reviews(conn, for_date, limit=5)
 
+        analog_roots: List[str] = []
+        for p in positions.get("positions") or []:
+            r = (p.get("root") or "").upper()
+            if r and r not in analog_roots:
+                analog_roots.append(r)
+        for u in unfinished:
+            r = (u.get("root") or "").upper()
+            if r and r not in analog_roots:
+                analog_roots.append(r)
+        for s in prev_signals:
+            if s.get("verdict") == "APPROVED":
+                r = (s.get("root") or "").upper()
+                if r and r not in analog_roots:
+                    analog_roots.append(r)
+        historical_analogs: Dict[str, Any] = {}
+        for r in analog_roots[:6]:
+            try:
+                historical_analogs[r] = ANALOG.analog_stats(conn, r)
+            except Exception as e:  # noqa: BLE001
+                historical_analogs[r] = {"ok": False, "root": r, "reason": "%s: %s" % (type(e).__name__, e)}
+
         # recent performance + consecutive losses
         paper_pnls = []
         win_rates = []
@@ -150,6 +172,7 @@ def build_next_day_context(for_date: Optional[str] = None, db_path: Optional[str
             ],
             "unfinished_plans": unfinished,
             "current_positions": positions,
+            "historical_analogs": historical_analogs,
             "recent_reviews": recent,
             "recent_performance": recent_performance,
             "risk_changes": {
@@ -199,4 +222,13 @@ def context_summary_text(ctx: Optional[Dict[str, Any]]) -> str:
     prev_review = ctx.get("previous_review") or {}
     if prev_review.get("improvements"):
         lines.append("昨日改进建议：" + "；".join(prev_review["improvements"][:3]))
+    analogs = ctx.get("historical_analogs") or {}
+    if analogs:
+        parts = []
+        for root, a in list(analogs.items())[:4]:
+            if a.get("ok") and a.get("up_rate_pct") is not None:
+                parts.append("%s 相似样本上涨率 %s%% / 平均后续 %s%%" % (
+                    root, U.fmt(a.get("up_rate_pct"), 1), U.fmt(a.get("avg_forward_pct"), 2)))
+        if parts:
+            lines.append("历史相似行情：" + "；".join(parts))
     return "\n".join(lines)
