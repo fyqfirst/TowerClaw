@@ -13,3 +13,4 @@ node_modules/
 data/
 .towerclaw.pid
 .towerclaw.log
+.tmp/
