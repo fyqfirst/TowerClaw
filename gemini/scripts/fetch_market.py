@@ -128,8 +128,9 @@ def fetch_tqsdk(products: list[dict], settings: dict) -> tuple[list[dict], dict]
         series: list[tuple[dict, str, str, pd.DataFrame]] = []
         with redirect_stdout(io.StringIO()):
             for p, actual in selected:
-                prod = p["product"].lower()
-                main_sym = _tq_symbols(p["exchange"], prod)
+                ex_part, code_part = actual.split(".", 1)
+                prod_code = "".join(ch for ch in code_part if ch.isalpha())
+                main_sym = f"KQ.m@{ex_part}.{prod_code}"
                 for tf, dur in TIMEFRAMES.items():
                     df = api.get_kline_serial(main_sym, dur, data_length=int(bars_cfg.get(tf, 300)))
                     series.append((p, main_sym, tf, df))
