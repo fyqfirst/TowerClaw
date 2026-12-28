@@ -6,6 +6,7 @@
 *.db-shm
 __pycache__/
 .pytest_cache/
+.pytest_tmp/
 .venv/
 node_modules/
 .env
