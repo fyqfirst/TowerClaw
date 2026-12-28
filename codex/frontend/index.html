@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TowerClaw · AI Futures V2.0</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div>
+        <div class="brand-name">TOWERCLAW</div>
+        <div class="brand-sub">AI FUTURES · V2.0</div>
+      </div>
+    </div>
+    <div class="mode-badge">模拟研究模式 · 人工下单</div>
+    <nav id="nav" class="nav"></nav>
+    <div class="sidebar-foot">
+      <div id="side-health" class="sys-card">加载系统状态…</div>
+      <div class="disclaimer">全部数据来自真实行情/数据库；不构成投资建议；系统不含自动下单功能。</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">AI交易助手</h1>
+        <span id="page-crumb" class="crumb">Hermes 唯一日常入口</span>
+      </div>
+      <div class="topbar-right">
+        <div id="chip-market" class="chip">行情 —</div>
+        <div id="chip-equity" class="chip">权益 —</div>
+        <div id="chip-pnl" class="chip">今日盈亏 —</div>
+        <div id="chip-pos" class="chip">持仓 —</div>
+        <div class="clock" id="clock"></div>
+      </div>
+    </header>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
