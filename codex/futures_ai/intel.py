@@ -80,6 +80,7 @@ def fetch_foreign() -> Dict[str, Any]:
 
 
 def fetch_news(limit: int) -> Dict[str, Any]:
+    _apply_timeout()
     import akshare as ak
 
     out: Dict[str, Any] = {"ok": True, "source": "SHMET", "total_raw": 0, "items": [], "errors": []}
@@ -106,6 +107,7 @@ def fetch_news(limit: int) -> Dict[str, Any]:
 
 
 def fetch_events(limit: int = 15) -> Dict[str, Any]:
+    _apply_timeout()
     import akshare as ak
 
     d = C.today_str().replace("-", "")
