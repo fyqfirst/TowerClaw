@@ -1,0 +1,25 @@
+{
+  "ts": "2026-12-28 21:26:23",
+  "date": "2026-12-28",
+  "account": {
+    "ts": "2026-12-28 21:26:23",
+    "balance": 100000.0,
+    "equity": 100000.0,
+    "realized_pnl": 0.0,
+    "unrealized_pnl": 0.0
+  },
+  "stats": {
+    "closed_trades": 0,
+    "win_rate_pct": null,
+    "profit_factor": null,
+    "today_realized": 0
+  },
+  "closed_today": [],
+  "positions": [],
+  "signals": {
+    "total": 8,
+    "approved": 4,
+    "vetoed": 4
+  },
+  "review_path": "/Users/yongqiang/TowerClaw/gemini/data/reviews/2026-12-28.md"
+}
