@@ -21,3 +21,14 @@ if [ -n "$(git log origin/$BRANCH..HEAD --oneline 2>/dev/null)" ]; then
   git push origin "$BRANCH" >> "$LOG" 2>&1
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] pushed" >> "$LOG"
 fi
+
+# mirror to gmis (best effort; does not block origin sync)
+if git remote get-url gmis >/dev/null 2>&1; then
+  if [ -n "$(git log gmis/$BRANCH..HEAD --oneline 2>/dev/null || echo unknown)" ]; then
+    if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" git push gmis "$BRANCH" >> "$LOG" 2>&1; then
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] pushed gmis" >> "$LOG"
+    else
+      echo "[$(date '+%Y-%m-%d %H:%M:%S')] gmis push failed" >> "$LOG"
+    fi
+  fi
+fi
