@@ -1,0 +1,11 @@
+# 硬风控规则（锁定文件，AI / Hermes 禁止修改）
+# 如需人工调整，请使用 scripts/lock_risk_rules.py --relock 重新锁定
+locked: true
+max_risk_per_trade_pct: 1.5
+max_total_margin_pct: 40
+max_same_sector_positions: 2
+max_daily_drawdown_pct: 3
+min_daily_volume: 50000
+min_open_interest: 50000
+delivery_avoid_days: 20
+allow_same_product_add: false

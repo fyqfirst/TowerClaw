@@ -1,0 +1,72 @@
+project:
+  name: futures_ai_team
+  mode: advisory
+  timezone: Asia/Shanghai
+
+account:
+  initial_equity: 100000
+  currency: CNY
+
+data:
+  source_priority: [tqsdk, akshare, demo]
+  kline_bars:
+    daily: 180
+    h1: 260
+    m15: 300
+    m5: 300
+  tqsdk_timeout_sec: 90
+
+screening:
+  top_n: 8
+  min_score: 55
+  sessions:
+    day:
+      slot: morning
+      time: "08:30"
+      label: 日盘
+    night:
+      slot: night
+      time: "20:30"
+      label: 夜盘
+
+strategy:
+  direction:
+    ema_fast: 20
+    ema_slow: 60
+    adx_period: 14
+    adx_min: 20
+  entry:
+    ema_fast: 20
+    ema_slow: 60
+    macd_fast: 12
+    macd_slow: 26
+    macd_signal: 9
+    volume_ma: 20
+    volume_mult: 1.2
+  timing:
+    timeframe: m5
+    ema_fast: 9
+    ema_slow: 21
+  stop_atr_period: 14
+  stop_atr_mult: 1.5
+  take_profit_r: 2.0
+  trailing: true
+  default_margin_ratio: 0.12
+
+backtest:
+  years: 2
+  slippage_ticks: 1
+  fee_rate: 0.0001
+  risk_per_trade_pct: 1.5
+  initial_equity: 100000
+
+review:
+  dir: data/reviews
+
+risk:
+  rules_file: config/risk_rules.yaml
+  checksum_file: config/risk_rules.sha256
+
+high_risk_products: [sc, ec, lu, bc]
+
+holidays: []
