@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-28 22:35:31",
+  "ts": "2026-12-28 22:35:46",
   "trade_date": "2026-12-28",
   "session": "night",
   "source": "tqsdk",
@@ -44,7 +44,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 41
+      "id": 49
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -74,7 +74,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 42
+      "id": 50
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -104,7 +104,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 43
+      "id": 51
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -134,7 +134,7 @@
       "flags": "ATR波动率4.25%偏高",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 44
+      "id": 52
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -164,7 +164,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 45
+      "id": 53
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -194,7 +194,7 @@
       "flags": "ATR波动率4.72%偏高,5m未共振",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 46
+      "id": 54
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -224,7 +224,7 @@
       "flags": "ATR波动率4.17%偏高",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 47
+      "id": 55
     },
     {
       "ts": "2026-12-28 22:34:08",
@@ -254,7 +254,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": false,
-      "id": 48
+      "id": 56
     }
   ]
 }

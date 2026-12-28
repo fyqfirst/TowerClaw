@@ -225,7 +225,10 @@ def main() -> int:
     candidates.sort(key=lambda x: (x["score"], x["volume"] or 0), reverse=True)
     selected = candidates[:top_n]
 
-    conn.execute("DELETE FROM signals WHERE risk_status='pending'")
+    conn.execute(
+        "DELETE FROM signals WHERE trade_date=? AND session=?",
+        (market.get("trade_date"), session),
+    )
     for s in selected:
         cols = [k for k in s.keys() if k in {
             "ts", "trade_date", "session", "source", "symbol", "product", "exchange", "name", "sector",
