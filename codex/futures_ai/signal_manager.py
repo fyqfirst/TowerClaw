@@ -123,3 +123,17 @@ def expire_active_before(conn: sqlite3.Connection, trade_date: str) -> int:
         (STATUS_EXPIRED, C.now_iso(), STATUS_ACTIVE, trade_date),
     )
     return cur.rowcount
+
+
+def cancel_signal(conn: sqlite3.Connection, signal_id: str, reason: Optional[str] = None, actor: str = "hermes") -> Dict[str, Any]:
+    from . import audit as AUDIT
+
+    sig = get_signal(conn, signal_id)
+    if not sig:
+        return {"ok": False, "error": "未找到信号 %s" % signal_id}
+    if sig.get("status") in (STATUS_CANCELLED, STATUS_EXPIRED):
+        return {"ok": False, "error": "信号已处于 %s 状态" % sig.get("status"), "signal": sig}
+    previous = sig.get("status")
+    update_status(conn, signal_id, STATUS_CANCELLED, updated_at=C.now_iso())
+    AUDIT.append_audit(conn, actor, "cancel_signal", signal_id, {"previous_status": previous, "reason": reason})
+    return {"ok": True, "signal": get_signal(conn, signal_id)}

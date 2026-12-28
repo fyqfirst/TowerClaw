@@ -151,6 +151,7 @@ def generate_trade_recommendations(
         screened = SCREEN.screen_universe(conn, top_n=top_n, db_path=db_path)
         candidates = screened.get("candidates", [])
         fd = resolve_for_date(screened.get("as_of"), for_date)
+        expired_count = SM.expire_active_before(conn, fd)
         account = RISK.account_state(conn, rules, fd)
 
         recommendations: List[Dict[str, Any]] = []
@@ -257,6 +258,7 @@ def generate_trade_recommendations(
                 },
             },
             "screened": {"funnel": screened.get("funnel"), "as_of": screened.get("as_of")},
+            "expired_previous_signals": expired_count,
         }
 
     context = None

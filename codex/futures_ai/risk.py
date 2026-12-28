@@ -118,6 +118,77 @@ def account_state(conn, rules: Optional[Dict[str, Any]] = None, for_date: Option
     }
 
 
+def _pearson(xs: List[float], ys: List[float]) -> Optional[float]:
+    n = min(len(xs), len(ys))
+    if n < 3:
+        return None
+    xs, ys = xs[:n], ys[:n]
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    dx = sum((x - mx) ** 2 for x in xs) ** 0.5
+    dy = sum((y - my) ** 2 for y in ys) ** 0.5
+    if dx == 0 or dy == 0:
+        return None
+    return num / (dx * dy)
+
+
+def sector_correlation(conn, lookback: int = 30) -> Dict[str, Any]:
+    """Deterministic between-sector return correlation matrix (Pearson)."""
+    pmap = C.product_map()
+    rows = conn.execute(
+        "SELECT symbol, datetime, close FROM bars WHERE period = 'daily' ORDER BY datetime"
+    ).fetchall()
+    series_by_root: Dict[str, List[Any]] = {}
+    for r in rows:
+        root = U.root_from_symbol(r["symbol"])
+        if root not in pmap or r["symbol"] != U.main_symbol(root):
+            continue
+        if r["close"] is None:
+            continue
+        series_by_root.setdefault(root, []).append((r["datetime"], float(r["close"])))
+    root_rets: Dict[str, Dict[str, float]] = {}
+    all_dates = set()
+    for root, series in series_by_root.items():
+        series = series[-(lookback + 1):]
+        rets: Dict[str, float] = {}
+        for i in range(1, len(series)):
+            d0, c0 = series[i - 1]
+            d1, c1 = series[i]
+            if c0:
+                rets[d1] = (c1 - c0) / c0 * 100.0
+        root_rets[root] = rets
+        all_dates.update(rets.keys())
+    all_dates_sorted = sorted(all_dates)
+    sectors = sorted({meta["sector"] for meta in pmap.values()})
+    sector_series: Dict[str, Dict[str, float]] = {}
+    for s in sectors:
+        sroots = [r for r, m in pmap.items() if m["sector"] == s and r in root_rets]
+        ser: Dict[str, float] = {}
+        for d in all_dates_sorted:
+            vals = [root_rets[r][d] for r in sroots if d in root_rets[r]]
+            if vals:
+                ser[d] = sum(vals) / len(vals)
+        sector_series[s] = ser
+    active = [s for s in sectors if len(sector_series[s]) >= 5]
+    matrix: List[List[Optional[float]]] = []
+    for a in active:
+        row: List[Optional[float]] = []
+        for b in active:
+            if a == b:
+                row.append(1.0)
+                continue
+            common = sorted(set(sector_series[a]) & set(sector_series[b]))
+            val = _pearson([sector_series[a][d] for d in common], [sector_series[b][d] for d in common])
+            row.append(round(val, 3) if val is not None else None)
+        matrix.append(row)
+    return {
+        "lookback": lookback, "sectors": active, "matrix": matrix,
+        "data_points": {s: len(sector_series[s]) for s in active},
+        "generated_at": C.now_iso(),
+    }
+
+
 def evaluate_candidate(
     conn,
     candidate: Dict[str, Any],
