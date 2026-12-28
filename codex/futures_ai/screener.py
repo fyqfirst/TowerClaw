@@ -123,12 +123,16 @@ def evaluate_root(conn, root: str, pmap: Dict[str, Any], rules: Dict[str, Any]) 
             target_ref = close - target_mult * atr14
 
     info = pmap[root]
+    prev_close = closes[-2] if len(closes) >= 2 else None
+    change_pct = ((close - prev_close) / prev_close * 100.0) if (prev_close and prev_close != 0) else None
     return {
         "filtered": None,
         "root": root, "symbol": symbol, "contract": main_contract,
         "name": info["name"], "exchange": info["exchange"], "sector": info["sector"],
         "as_of": last["datetime"], "source": last.get("source") or "unknown",
         "close": round(close, 4),
+        "prev_close": U.round_or_none(prev_close, 4),
+        "change_pct": U.round_or_none(change_pct, 3),
         "sma5": U.round_or_none(sma5, 4), "sma10": U.round_or_none(sma10, 4),
         "sma20": U.round_or_none(sma20, 4), "sma60": U.round_or_none(sma60, 4),
         "atr14": U.round_or_none(atr14, 4), "rsi14": U.round_or_none(rsi14, 2),
