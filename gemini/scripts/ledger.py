@@ -215,7 +215,7 @@ def do_open(conn, settings: dict, data: dict, raw_text: str) -> dict:
     stop = data.get("stop") or (decision or {}).get("stop_price")
     target = data.get("target") or (decision or {}).get("target_price")
     if stop is None:
-        warnings.append("未提供止损价且无可用建议卡片，请务后补止损")
+        warnings.append("未提供止损价且无可用建议卡片，请务必后补止损")
     if target is None:
         warnings.append("未提供止盈价")
     margin_ratio = float(settings["strategy"].get("default_margin_ratio", 0.12))
@@ -255,7 +255,6 @@ def do_close(conn, settings: dict, data: dict, raw_text: str) -> dict:
         p for p in positions
         if p["product"].lower() == data["product"].lower()
         and (data.get("direction") is None or p["direction"] == data["direction"])
-        and (data["symbol"].upper() == p["symbol"].upper() or data["symbol"].upper() in ("",) or True)
     ]
     if not matches:
         raise ValueError(f"未找到匹配的未平仓持仓: {data['symbol']} {data.get('direction') or ''}")
