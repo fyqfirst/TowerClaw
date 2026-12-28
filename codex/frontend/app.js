@@ -289,6 +289,30 @@
     Array.prototype.forEach.call(document.querySelectorAll('#quick-btns [data-q], .quick [data-q]'), b => {
       b.addEventListener('click', () => { input.value = b.dataset.q; input.focus(); });
     });
+
+    (async function fillAssistantAccount() {
+      try {
+        const d = await api('/api/dashboard');
+        const el = $('assistant-account');
+        if (!el) return;
+        const m = d.market || {};
+        const ps = d.pnl_split || {};
+        const man = ps.manual || {}, pap = ps.paper || {};
+        const h = d.health || {};
+        const acct = d.account || {};
+        el.innerHTML = '<div class="card-title">账户与行情状态 <span class="card-sub">分账口径</span></div>' +
+          kv('市场状态', esc(((m.session || {}).label) || '—') + ' · 数据 ' + esc(m.data_status || '—') + ' · 最新日线 ' + esc(m.latest_daily_date || '—')) +
+          kv('系统健康', '<span class="pill ' + (h.status === 'ok' ? 'pill-ok' : 'pill-warn') + '">' + esc(h.status || '—') + '</span>') +
+          kv('人工申报已实现(净)', fmt(man.realized_pnl_net, 2) + ' 元') +
+          kv('人工申报未实现', fmt(man.unrealized_pnl, 2) + ' 元') +
+          kv('建议模拟表现', fmt(pap.realized_pnl_net, 2) + ' 元（paper）') +
+          kv('当前持仓', (acct.open_positions || 0) + ' 笔') +
+          kv('账户权益', fmt(acct.equity, 2) + ' 元');
+      } catch (e) {
+        const el = $('assistant-account');
+        if (el) el.innerHTML = errorBox(e);
+      }
+    })();
   }
 
   /* ---------------- page: global ---------------- */
@@ -347,7 +371,9 @@
       const f = d.funnel || {};
       const rows = (d.candidates || []).map(x => [
         '<b>' + esc(x.root) + '</b>', esc(x.name), esc(x.contract || x.symbol), esc(x.sector),
-        fmt(x.close, 2), '<span class="' + cls(x.score) + '">' + fmt(x.score, 1) + '</span>',
+        fmt(x.close, 2), '<span class="' + cls(x.change_pct) + '">' + pct(x.change_pct) + '</span>',
+        fmt(x.volume, 0), fmt(x.open_interest, 0),
+        '<span class="' + cls(x.score) + '">' + fmt(x.score, 1) + '</span>',
         '<span class="pill ' + (x.trend === 'LONG' ? 'pill-ok' : x.trend === 'SHORT' ? 'pill-danger' : '') + '">' + dirLabel(x.trend) + '</span>',
         esc(x.opportunity), fmt(x.volume_ratio_20d, 2), pct(x.oi_change_5d_pct),
         fmt(x.rsi14, 1), fmt(x.atr14, 2), fmt(x.stop_ref, 2), fmt(x.target_ref, 2), esc(x.as_of), esc(x.source)
@@ -361,7 +387,7 @@
         '</div>' +
         (d.as_of ? '' : '<div class="banner banner-warn">暂无行情数据，请先在「全球市场」刷新行情。</div>') +
         '<div class="card"><div class="card-title">全市场扫描结果 <span class="card-sub">按方向评分绝对值排序 · 数据来自本地行情数据库</span></div>' +
-        table(['品种', '名称', '合约', '板块', '最新价', '评分', '趋势', '机会', '量比', '5日持仓变化', 'RSI14', 'ATR14', '止损参考', '目标参考', '行情时间', '数据源'], rows, [4, 5, 8, 9, 10, 11, 12, 13]) + '</div>';
+        table(['品种', '名称', '合约', '板块', '最新价', '涨跌幅', '成交量', '持仓量', '评分', '趋势', '机会', '量比', '5日持仓变化', 'RSI14', 'ATR14', '止损参考', '目标参考', '行情时间', '数据源'], rows, [4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16]) + '</div>';
     } catch (e) { c.innerHTML = errorBox(e); }
   }
 
@@ -385,7 +411,7 @@
           '<div><div class="stat-label">SMA5</div><div class="mono">' + fmt(t.sma5, 3) + '</div></div>' +
           '<div><div class="stat-label">SMA20</div><div class="mono">' + fmt(t.sma20, 3) + '</div></div>' +
           '<div><div class="stat-label">ATR14</div><div class="mono">' + fmt(t.atr14, 3) + '</div></div>' +
-          '</div>' + sparkline(t.series) + '<div class="muted small">来源：' + esc(t.source || '缺失') + '</div></div>';
+          '</div>' + candlestick(t.series) + '<div class="muted small">来源：' + esc(t.source || '缺失') + ' · 展示最近 60 根</div></div>';
       }).join('');
       const q = d.quote || {};
       c.innerHTML =
@@ -443,6 +469,16 @@
         try { await api('/api/advice/generate', { method: 'POST' }); refreshStats(); renderDecision(); }
         catch (e) { $('advice-note').innerHTML = errorBox(e); }
       });
+      Array.prototype.forEach.call(c.querySelectorAll('.cancel-signal'), btn => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            await api('/api/signals/' + encodeURIComponent(btn.dataset.sig) + '/cancel', { method: 'POST' });
+            refreshStats();
+            renderDecision();
+          } catch (e) { alert('撤销失败：' + (e.message || e)); btn.disabled = false; }
+        });
+      });
     } catch (e) { c.innerHTML = errorBox(e); }
   }
 
@@ -450,7 +486,7 @@
     const inv = (r.invalidations || []).map(x => '<li>' + esc(x) + '</li>').join('');
     const reasons = (r.reasons || []).map(x => '<li>' + esc(x) + '</li>').join('');
     return '<div class="signal-card">' +
-      '<div class="signal-head"><div class="signal-title">' + esc(r.root) + ' ' + esc(r.name || '') + ' · ' + esc(r.contract || r.symbol) + ' <span class="tag">' + esc(r.signal_id) + '</span></div><div>' + verdictPill(r.verdict) + ' <span class="pill">' + dirFull(r.direction) + '</span></div></div>' +
+      '<div class="signal-head"><div class="signal-title">' + esc(r.root) + ' ' + esc(r.name || '') + ' · ' + esc(r.contract || r.symbol) + ' <span class="tag">' + esc(r.signal_id) + '</span></div><div>' + verdictPill(r.verdict) + ' <span class="pill">' + dirFull(r.direction) + '</span>' + (r.status ? ' <span class="pill ' + (r.status === 'ACTIVE' ? 'pill-info' : r.status === 'TRIGGERED' ? 'pill-ok' : r.status === 'CANCELLED' ? 'pill-danger' : '') + '">' + esc(r.status) + '</span>' : '') + (r.status === 'ACTIVE' ? ' <button class="btn cancel-signal" style="padding:3px 8px" data-sig="' + esc(r.signal_id) + '">撤销</button>' : '') + '</div></div>' +
       '<div class="card-grid">' +
       '<div>' + kv('当前价格', fmt(r.price, 4) + ' <span class="muted small">(' + esc(r.price_time || '—') + ' · ' + esc(r.price_source || '—') + ')</span>') +
       kv('入场条件/区间', fmt(r.entry_low, 4) + ' ~ ' + fmt(r.entry_high, 4) + '（参考 ' + fmt(r.entry, 4) + '）') +
