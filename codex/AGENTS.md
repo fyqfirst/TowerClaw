@@ -99,6 +99,8 @@ missing fields, restart recovery, idempotent review rewrite, audit chain).
   and shows up as `The user rejected permission to use this specific tool call.`
 - Commands referencing `/tmp/...` trigger an `external_directory` ask and are rejected. Only the working
   directory and `$TMPDIR/opencode/` are pre-approved. Put scratch files under `./.tmp/` (gitignored).
+- Do not copy the lock path from `scripts/autopush.sh`: it now lives at `.git/towerclaw-autopush.lock`.
+  If you need a mutex in a command, use `./.tmp/autopush.lock` (or retry on `.git/index.lock`), never `/tmp`.
 - Do not start Chrome with `&` / `kill` one-liners in bash; if a browser check is needed, write a
   self-contained script under `$TMPDIR/opencode/` and run it with `node` (add `--no-sandbox` on macOS).
 - A session that reaches the model input limit (~983,616 tokens) fails with

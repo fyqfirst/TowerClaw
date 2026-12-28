@@ -2,7 +2,7 @@
 # 自动把 /Users/yongqiang/TowerClaw 的所有改动提交并推送到 GitHub
 REPO="/Users/yongqiang/TowerClaw"
 LOG="$HOME/Library/Logs/towerclaw-autopush.log"
-LOCK="/tmp/towerclaw-autopush.lock"
+LOCK="$REPO/.git/towerclaw-autopush.lock"
 BRANCH="main"
 
 if ! mkdir "$LOCK" 2>/dev/null; then exit 0; fi

@@ -14,3 +14,6 @@ frontend/dist/
 .towerclaw.log
 .env
 .env.local
+.venv/
+.pytest_tmp/
+.tmp/
