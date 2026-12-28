@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import uuid
 from datetime import timedelta
 from typing import Any, Dict, List, Optional
@@ -19,6 +20,7 @@ from . import risk as RISK
 from . import signal_manager as SM
 
 DEDUPE_WINDOW_MINUTES = 15
+_LEDGER_LOCK = threading.RLock()
 
 
 def _fee_for(root: str, price: float, lots: int, rules: Dict[str, Any], fees_cfg: Optional[Dict[str, Any]] = None) -> float:
@@ -125,6 +127,26 @@ def _duplicate_result(conn, existing: Dict[str, Any], rules: Dict[str, Any]) -> 
 
 
 def record_manual_trade(
+    parsed: Dict[str, Any],
+    client_msg_id: Optional[str] = None,
+    actor: str = "hermes",
+    db_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    with _LEDGER_LOCK:
+        try:
+            return _record_manual_trade_locked(parsed, client_msg_id=client_msg_id, actor=actor, db_path=db_path)
+        except sqlite3.IntegrityError:
+            rules = C.load_rules()
+            canonical = _canonical(parsed) if parsed.get("ok") else {}
+            dedupe_key = U.sha256_text(json.dumps(canonical, ensure_ascii=False, sort_keys=True))
+            with D.connect(db_path) as conn:
+                existing = _find_duplicate(conn, client_msg_id, dedupe_key)
+                if existing:
+                    return _duplicate_result(conn, existing, rules)
+            raise
+
+
+def _record_manual_trade_locked(
     parsed: Dict[str, Any],
     client_msg_id: Optional[str] = None,
     actor: str = "hermes",

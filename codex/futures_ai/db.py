@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS trade_events (
 );
 CREATE INDEX IF NOT EXISTS idx_trade_events_date ON trade_events (trade_date);
 CREATE INDEX IF NOT EXISTS idx_trade_events_dedupe ON trade_events (dedupe_key);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_trade_events_client_msg ON trade_events (client_msg_id) WHERE client_msg_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS positions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
