@@ -1,0 +1,1491 @@
+{
+  "ts": "2026-12-28 21:27:20",
+  "source": "demo",
+  "is_demo": true,
+  "years": 2,
+  "methodology": "各品种独立回测(初始权益相同)，按风险预算定手数；组合级回撤未建模；1跳滑点+费率双边估算",
+  "aggregate": {
+    "products": 12,
+    "trades": 143,
+    "win_rate_pct": 49.65,
+    "profit_factor": 2.331,
+    "total_pnl_per_product_sum": 111904.61,
+    "avg_return_pct": 9.33,
+    "worst_max_drawdown_pct": 74.5,
+    "avg_max_drawdown_pct": 6.45
+  },
+  "results": [
+    {
+      "product": "cu",
+      "name": "沪铜",
+      "trades": 19,
+      "win_rate_pct": 100.0,
+      "profit_factor": Infinity,
+      "avg_win": 2795.29,
+      "avg_loss": 0.0,
+      "total_pnl": 53110.5,
+      "final_equity": 153110.5,
+      "return_pct": 53.11,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": [
+        {
+          "entry_ts": "2026-06-29 00:27:00",
+          "exit_ts": "2026-08-21 12:27:00",
+          "direction": "long",
+          "entry": 3053.466,
+          "exit": 3544.889,
+          "lots": 1,
+          "pnl": 2453.81
+        },
+        {
+          "entry_ts": "2026-08-21 12:27:00",
+          "exit_ts": "2026-09-06 18:27:00",
+          "direction": "long",
+          "entry": 3552.783,
+          "exit": 4046.058,
+          "lots": 1,
+          "pnl": 2462.57
+        },
+        {
+          "entry_ts": "2026-09-07 00:27:00",
+          "exit_ts": "2026-09-21 03:27:00",
+          "direction": "long",
+          "entry": 4053.439,
+          "exit": 4616.576,
+          "lots": 1,
+          "pnl": 2811.35
+        },
+        {
+          "entry_ts": "2026-09-21 03:27:00",
+          "exit_ts": "2026-10-03 21:27:00",
+          "direction": "long",
+          "entry": 4608.301,
+          "exit": 5175.262,
+          "lots": 1,
+          "pnl": 2829.91
+        },
+        {
+          "entry_ts": "2026-10-08 00:27:00",
+          "exit_ts": "2026-10-17 12:27:00",
+          "direction": "long",
+          "entry": 5414.525,
+          "exit": 5965.87,
+          "lots": 1,
+          "pnl": 2751.03
+        },
+        {
+          "entry_ts": "2026-10-19 01:27:00",
+          "exit_ts": "2026-10-26 23:27:00",
+          "direction": "long",
+          "entry": 6012.471,
+          "exit": 6568.33,
+          "lots": 1,
+          "pnl": 2773.0
+        },
+        {
+          "entry_ts": "2026-10-26 23:27:00",
+          "exit_ts": "2026-10-31 09:27:00",
+          "direction": "long",
+          "entry": 6558.177,
+          "exit": 7078.272,
+          "lots": 1,
+          "pnl": 2593.65
+        },
+        {
+          "entry_ts": "2026-11-13 00:27:00",
+          "exit_ts": "2026-11-18 00:27:00",
+          "direction": "long",
+          "entry": 7868.057,
+          "exit": 8412.265,
+          "lots": 1,
+          "pnl": 2712.9
+        },
+        {
+          "entry_ts": "2026-11-18 00:27:00",
+          "exit_ts": "2026-11-24 05:27:00",
+          "direction": "long",
+          "entry": 8400.697,
+          "exit": 8986.553,
+          "lots": 1,
+          "pnl": 2920.59
+        },
+        {
+          "entry_ts": "2026-11-24 05:27:00",
+          "exit_ts": "2026-11-29 10:27:00",
+          "direction": "long",
+          "entry": 8996.983,
+          "exit": 9572.313,
+          "lots": 1,
+          "pnl": 2867.37
+        },
+        {
+          "entry_ts": "2026-11-30 00:27:00",
+          "exit_ts": "2026-12-03 06:27:00",
+          "direction": "long",
+          "entry": 9603.911,
+          "exit": 10154.24,
+          "lots": 1,
+          "pnl": 2741.76
+        },
+        {
+          "entry_ts": "2026-12-03 06:27:00",
+          "exit_ts": "2026-12-06 10:27:00",
+          "direction": "long",
+          "entry": 10141.729,
+          "exit": 10679.3,
+          "lots": 1,
+          "pnl": 2677.44
+        },
+        {
+          "entry_ts": "2026-12-07 00:27:00",
+          "exit_ts": "2026-12-09 16:27:00",
+          "direction": "long",
+          "entry": 10748.799,
+          "exit": 11345.409,
+          "lots": 1,
+          "pnl": 2972.0
+        },
+        {
+          "entry_ts": "2026-12-11 00:27:00",
+          "exit_ts": "2026-12-15 00:27:00",
+          "direction": "long",
+          "entry": 11622.279,
+          "exit": 12214.522,
+          "lots": 1,
+          "pnl": 2949.29
+        },
+        {
+          "entry_ts": "2026-12-15 00:27:00",
+          "exit_ts": "2026-12-17 17:27:00",
+          "direction": "long",
+          "entry": 12174.982,
+          "exit": 12740.146,
+          "lots": 1,
+          "pnl": 2813.36
+        },
+        {
+          "entry_ts": "2026-12-17 17:27:00",
+          "exit_ts": "2026-12-18 23:27:00",
+          "direction": "long",
+          "entry": 12745.412,
+          "exit": 13313.169,
+          "lots": 1,
+          "pnl": 2825.75
+        },
+        {
+          "entry_ts": "2026-12-18 23:27:00",
+          "exit_ts": "2026-12-20 14:27:00",
+          "direction": "long",
+          "entry": 13324.921,
+          "exit": 13900.618,
+          "lots": 1,
+          "pnl": 2864.87
+        },
+        {
+          "entry_ts": "2026-12-21 01:27:00",
+          "exit_ts": "2026-12-23 11:27:00",
+          "direction": "long",
+          "entry": 14032.461,
+          "exit": 14638.348,
+          "lots": 1,
+          "pnl": 3015.1
+        },
+        {
+          "entry_ts": "2026-12-24 01:27:00",
+          "exit_ts": "2026-12-26 05:27:00",
+          "direction": "long",
+          "entry": 14846.003,
+          "exit": 15463.977,
+          "lots": 1,
+          "pnl": 3074.72
+        }
+      ]
+    },
+    {
+      "product": "au",
+      "name": "沪金",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "ag",
+      "name": "沪银",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "rb",
+      "name": "螺纹钢",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "m",
+      "name": "豆粕",
+      "trades": 19,
+      "win_rate_pct": 100.0,
+      "profit_factor": Infinity,
+      "avg_win": 2206.86,
+      "avg_loss": 0.0,
+      "total_pnl": 41930.33,
+      "final_equity": 141930.33,
+      "return_pct": 41.93,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": [
+        {
+          "entry_ts": "2026-06-29 00:27:00",
+          "exit_ts": "2026-06-30 23:27:00",
+          "direction": "short",
+          "entry": 6113.478,
+          "exit": 5876.567,
+          "lots": 1,
+          "pnl": 2357.12
+        },
+        {
+          "entry_ts": "2026-06-30 23:27:00",
+          "exit_ts": "2026-07-05 12:27:00",
+          "direction": "short",
+          "entry": 5913.739,
+          "exit": 5680.326,
+          "lots": 1,
+          "pnl": 2322.53
+        },
+        {
+          "entry_ts": "2026-07-06 00:27:00",
+          "exit_ts": "2026-07-09 18:27:00",
+          "direction": "short",
+          "entry": 5671.331,
+          "exit": 5411.474,
+          "lots": 1,
+          "pnl": 2587.48
+        },
+        {
+          "entry_ts": "2026-07-09 20:27:00",
+          "exit_ts": "2026-07-12 20:27:00",
+          "direction": "short",
+          "entry": 5429.598,
+          "exit": 5189.967,
+          "lots": 1,
+          "pnl": 2385.69
+        },
+        {
+          "entry_ts": "2026-07-13 01:27:00",
+          "exit_ts": "2026-07-16 07:27:00",
+          "direction": "short",
+          "entry": 5214.846,
+          "exit": 4967.235,
+          "lots": 1,
+          "pnl": 2465.93
+        },
+        {
+          "entry_ts": "2026-07-16 09:27:00",
+          "exit_ts": "2026-07-18 05:27:00",
+          "direction": "short",
+          "entry": 4966.146,
+          "exit": 4730.117,
+          "lots": 1,
+          "pnl": 2350.59
+        },
+        {
+          "entry_ts": "2026-07-20 00:27:00",
+          "exit_ts": "2026-07-25 01:27:00",
+          "direction": "short",
+          "entry": 4749.054,
+          "exit": 4508.009,
+          "lots": 1,
+          "pnl": 2401.19
+        },
+        {
+          "entry_ts": "2026-07-27 01:27:00",
+          "exit_ts": "2026-07-29 16:27:00",
+          "direction": "short",
+          "entry": 4446.73,
+          "exit": 4226.076,
+          "lots": 1,
+          "pnl": 2197.86
+        },
+        {
+          "entry_ts": "2026-07-29 16:27:00",
+          "exit_ts": "2026-08-01 17:27:00",
+          "direction": "short",
+          "entry": 4233.28,
+          "exit": 4021.341,
+          "lots": 1,
+          "pnl": 2111.14
+        },
+        {
+          "entry_ts": "2026-08-03 00:27:00",
+          "exit_ts": "2026-08-04 18:27:00",
+          "direction": "short",
+          "entry": 3947.553,
+          "exit": 3756.412,
+          "lots": 1,
+          "pnl": 1903.71
+        },
+        {
+          "entry_ts": "2026-08-04 18:27:00",
+          "exit_ts": "2026-08-07 09:27:00",
+          "direction": "short",
+          "entry": 3775.327,
+          "exit": 3569.715,
+          "lots": 1,
+          "pnl": 2048.78
+        },
+        {
+          "entry_ts": "2026-08-07 09:27:00",
+          "exit_ts": "2026-08-09 17:27:00",
+          "direction": "short",
+          "entry": 3583.962,
+          "exit": 3381.15,
+          "lots": 1,
+          "pnl": 2021.15
+        },
+        {
+          "entry_ts": "2026-08-10 01:27:00",
+          "exit_ts": "2026-08-12 23:27:00",
+          "direction": "short",
+          "entry": 3391.871,
+          "exit": 3181.824,
+          "lots": 1,
+          "pnl": 2093.89
+        },
+        {
+          "entry_ts": "2026-08-13 02:27:00",
+          "exit_ts": "2026-08-15 12:27:00",
+          "direction": "short",
+          "entry": 3181.577,
+          "exit": 2983.305,
+          "lots": 1,
+          "pnl": 1976.55
+        },
+        {
+          "entry_ts": "2026-08-17 01:27:00",
+          "exit_ts": "2026-08-20 17:27:00",
+          "direction": "short",
+          "entry": 2893.773,
+          "exit": 2692.165,
+          "lots": 1,
+          "pnl": 2010.49
+        },
+        {
+          "entry_ts": "2026-08-24 00:27:00",
+          "exit_ts": "2026-08-27 15:27:00",
+          "direction": "short",
+          "entry": 2534.814,
+          "exit": 2316.539,
+          "lots": 1,
+          "pnl": 2177.9
+        },
+        {
+          "entry_ts": "2026-08-27 15:27:00",
+          "exit_ts": "2026-08-31 16:27:00",
+          "direction": "short",
+          "entry": 2317.169,
+          "exit": 2101.12,
+          "lots": 1,
+          "pnl": 2156.07
+        },
+        {
+          "entry_ts": "2026-08-31 17:27:00",
+          "exit_ts": "2026-09-05 08:27:00",
+          "direction": "short",
+          "entry": 2108.64,
+          "exit": 1887.393,
+          "lots": 1,
+          "pnl": 2208.47
+        },
+        {
+          "entry_ts": "2026-09-07 01:27:00",
+          "exit_ts": "2026-09-10 10:27:00",
+          "direction": "short",
+          "entry": 1827.571,
+          "exit": 1611.846,
+          "lots": 1,
+          "pnl": 2153.81
+        }
+      ]
+    },
+    {
+      "product": "y",
+      "name": "豆油",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "p",
+      "name": "棕榈油",
+      "trades": 1,
+      "win_rate_pct": 0.0,
+      "profit_factor": 0.0,
+      "avg_win": 0.0,
+      "avg_loss": -1514.69,
+      "total_pnl": -1514.69,
+      "final_equity": 98485.31,
+      "return_pct": -1.51,
+      "max_drawdown_pct": 1.51,
+      "max_drawdown_amount": 1514.69,
+      "trade_list": [
+        {
+          "entry_ts": "2026-07-09 03:27:00",
+          "exit_ts": "2026-07-12 06:27:00",
+          "direction": "short",
+          "entry": 7842.017,
+          "exit": 7991.903,
+          "lots": 1,
+          "pnl": -1514.69
+        }
+      ]
+    },
+    {
+      "product": "i",
+      "name": "铁矿石",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "ta",
+      "name": "PTA",
+      "trades": 27,
+      "win_rate_pct": 92.59,
+      "profit_factor": 69.193,
+      "avg_win": 3746.75,
+      "avg_loss": -676.87,
+      "total_pnl": 92315.1,
+      "final_equity": 192315.1,
+      "return_pct": 92.32,
+      "max_drawdown_pct": 1.35,
+      "max_drawdown_amount": 1353.74,
+      "trade_list": [
+        {
+          "entry_ts": "2026-06-29 00:27:00",
+          "exit_ts": "2026-07-01 06:27:00",
+          "direction": "short",
+          "entry": 3769.909,
+          "exit": 3771.909,
+          "lots": 4,
+          "pnl": -55.08
+        },
+        {
+          "entry_ts": "2026-07-01 06:27:00",
+          "exit_ts": "2026-07-05 17:27:00",
+          "direction": "short",
+          "entry": 3762.634,
+          "exit": 3826.808,
+          "lots": 4,
+          "pnl": -1298.66
+        },
+        {
+          "entry_ts": "2026-07-06 05:27:00",
+          "exit_ts": "2026-07-09 17:27:00",
+          "direction": "short",
+          "entry": 3773.299,
+          "exit": 3651.759,
+          "lots": 4,
+          "pnl": 2415.95
+        },
+        {
+          "entry_ts": "2026-07-09 17:27:00",
+          "exit_ts": "2026-07-18 08:27:00",
+          "direction": "short",
+          "entry": 3653.873,
+          "exit": 3533.323,
+          "lots": 4,
+          "pnl": 2396.63
+        },
+        {
+          "entry_ts": "2026-07-20 00:27:00",
+          "exit_ts": "2026-07-23 06:27:00",
+          "direction": "short",
+          "entry": 3507.738,
+          "exit": 3393.041,
+          "lots": 5,
+          "pnl": 2850.19
+        },
+        {
+          "entry_ts": "2026-07-23 06:27:00",
+          "exit_ts": "2026-07-26 11:27:00",
+          "direction": "short",
+          "entry": 3399.876,
+          "exit": 3286.144,
+          "lots": 5,
+          "pnl": 2826.58
+        },
+        {
+          "entry_ts": "2026-07-27 04:27:00",
+          "exit_ts": "2026-07-29 17:27:00",
+          "direction": "short",
+          "entry": 3273.403,
+          "exit": 3162.708,
+          "lots": 5,
+          "pnl": 2751.3
+        },
+        {
+          "entry_ts": "2026-07-29 17:27:00",
+          "exit_ts": "2026-08-01 17:27:00",
+          "direction": "short",
+          "entry": 3159.006,
+          "exit": 3038.338,
+          "lots": 5,
+          "pnl": 3001.21
+        },
+        {
+          "entry_ts": "2026-08-03 00:27:00",
+          "exit_ts": "2026-08-04 20:27:00",
+          "direction": "short",
+          "entry": 2996.428,
+          "exit": 2880.565,
+          "lots": 5,
+          "pnl": 2881.87
+        },
+        {
+          "entry_ts": "2026-08-04 20:27:00",
+          "exit_ts": "2026-08-06 16:27:00",
+          "direction": "short",
+          "entry": 2890.322,
+          "exit": 2777.484,
+          "lots": 6,
+          "pnl": 3368.13
+        },
+        {
+          "entry_ts": "2026-08-06 16:27:00",
+          "exit_ts": "2026-08-09 08:27:00",
+          "direction": "short",
+          "entry": 2778.488,
+          "exit": 2666.701,
+          "lots": 6,
+          "pnl": 3337.3
+        },
+        {
+          "entry_ts": "2026-08-10 01:27:00",
+          "exit_ts": "2026-08-14 04:27:00",
+          "direction": "short",
+          "entry": 2652.212,
+          "exit": 2542.926,
+          "lots": 6,
+          "pnl": 3262.99
+        },
+        {
+          "entry_ts": "2026-08-14 04:27:00",
+          "exit_ts": "2026-08-17 01:27:00",
+          "direction": "short",
+          "entry": 2541.137,
+          "exit": 2435.842,
+          "lots": 7,
+          "pnl": 3667.9
+        },
+        {
+          "entry_ts": "2026-08-17 01:27:00",
+          "exit_ts": "2026-08-21 03:27:00",
+          "direction": "short",
+          "entry": 2443.688,
+          "exit": 2337.803,
+          "lots": 7,
+          "pnl": 3689.25
+        },
+        {
+          "entry_ts": "2026-08-21 03:27:00",
+          "exit_ts": "2026-08-23 13:27:00",
+          "direction": "short",
+          "entry": 2335.196,
+          "exit": 2232.918,
+          "lots": 7,
+          "pnl": 3563.73
+        },
+        {
+          "entry_ts": "2026-08-24 00:27:00",
+          "exit_ts": "2026-08-26 09:27:00",
+          "direction": "short",
+          "entry": 2222.069,
+          "exit": 2124.09,
+          "lots": 8,
+          "pnl": 3901.8
+        },
+        {
+          "entry_ts": "2026-08-26 09:27:00",
+          "exit_ts": "2026-08-29 13:27:00",
+          "direction": "short",
+          "entry": 2130.22,
+          "exit": 2032.463,
+          "lots": 8,
+          "pnl": 3893.66
+        },
+        {
+          "entry_ts": "2026-08-31 05:27:00",
+          "exit_ts": "2026-09-03 13:27:00",
+          "direction": "short",
+          "entry": 2015.414,
+          "exit": 1916.904,
+          "lots": 8,
+          "pnl": 3924.65
+        },
+        {
+          "entry_ts": "2026-09-03 13:27:00",
+          "exit_ts": "2026-09-07 10:27:00",
+          "direction": "short",
+          "entry": 1913.609,
+          "exit": 1811.775,
+          "lots": 8,
+          "pnl": 4058.43
+        },
+        {
+          "entry_ts": "2026-09-07 10:27:00",
+          "exit_ts": "2026-09-10 07:27:00",
+          "direction": "short",
+          "entry": 1810.966,
+          "exit": 1712.773,
+          "lots": 9,
+          "pnl": 4402.83
+        },
+        {
+          "entry_ts": "2026-09-10 07:27:00",
+          "exit_ts": "2026-09-12 21:27:00",
+          "direction": "short",
+          "entry": 1712.652,
+          "exit": 1612.876,
+          "lots": 9,
+          "pnl": 4474.95
+        },
+        {
+          "entry_ts": "2026-09-14 01:27:00",
+          "exit_ts": "2026-09-18 14:27:00",
+          "direction": "short",
+          "entry": 1579.92,
+          "exit": 1478.143,
+          "lots": 9,
+          "pnl": 4566.18
+        },
+        {
+          "entry_ts": "2026-09-18 14:27:00",
+          "exit_ts": "2026-09-23 06:27:00",
+          "direction": "short",
+          "entry": 1471.988,
+          "exit": 1369.323,
+          "lots": 9,
+          "pnl": 4607.12
+        },
+        {
+          "entry_ts": "2026-09-23 06:27:00",
+          "exit_ts": "2026-09-27 13:27:00",
+          "direction": "short",
+          "entry": 1367.393,
+          "exit": 1272.28,
+          "lots": 10,
+          "pnl": 4742.44
+        },
+        {
+          "entry_ts": "2026-09-28 01:27:00",
+          "exit_ts": "2026-10-03 03:27:00",
+          "direction": "short",
+          "entry": 1283.585,
+          "exit": 1185.197,
+          "lots": 10,
+          "pnl": 4907.04
+        },
+        {
+          "entry_ts": "2026-10-05 06:27:00",
+          "exit_ts": "2026-10-10 16:27:00",
+          "direction": "short",
+          "entry": 1137.977,
+          "exit": 1028.916,
+          "lots": 9,
+          "pnl": 4898.0
+        },
+        {
+          "entry_ts": "2026-10-12 00:27:00",
+          "exit_ts": "2026-10-18 06:27:00",
+          "direction": "short",
+          "entry": 1019.663,
+          "exit": 913.895,
+          "lots": 10,
+          "pnl": 5278.74
+        }
+      ]
+    },
+    {
+      "product": "ma",
+      "name": "甲醇",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "sc",
+      "name": "原油",
+      "trades": 0,
+      "win_rate_pct": null,
+      "profit_factor": null,
+      "avg_win": 0.0,
+      "avg_loss": 0.0,
+      "total_pnl": 0.0,
+      "final_equity": 100000.0,
+      "return_pct": 0.0,
+      "max_drawdown_pct": 0.0,
+      "max_drawdown_amount": 0.0,
+      "trade_list": []
+    },
+    {
+      "product": "lc",
+      "name": "碳酸锂",
+      "trades": 77,
+      "win_rate_pct": 10.39,
+      "profit_factor": 0.09,
+      "avg_win": 910.98,
+      "avg_loss": -1177.17,
+      "total_pnl": -73936.63,
+      "final_equity": 26063.37,
+      "return_pct": -73.94,
+      "max_drawdown_pct": 74.5,
+      "max_drawdown_amount": 76150.9,
+      "trade_list": [
+        {
+          "entry_ts": "2026-06-29 20:27:00",
+          "exit_ts": "2026-07-05 08:27:00",
+          "direction": "short",
+          "entry": 6294.42,
+          "exit": 6145.559,
+          "lots": 15,
+          "pnl": 2214.27
+        },
+        {
+          "entry_ts": "2026-07-06 04:27:00",
+          "exit_ts": "2026-07-06 18:27:00",
+          "direction": "short",
+          "entry": 6097.943,
+          "exit": 6249.278,
+          "lots": 15,
+          "pnl": -2288.54
+        },
+        {
+          "entry_ts": "2026-07-06 18:27:00",
+          "exit_ts": "2026-07-10 09:27:00",
+          "direction": "short",
+          "entry": 6125.176,
+          "exit": 6276.51,
+          "lots": 14,
+          "pnl": -2136.05
+        },
+        {
+          "entry_ts": "2026-07-10 17:27:00",
+          "exit_ts": "2026-07-11 21:27:00",
+          "direction": "short",
+          "entry": 6146.415,
+          "exit": 6290.338,
+          "lots": 15,
+          "pnl": -2177.5
+        },
+        {
+          "entry_ts": "2026-07-13 00:27:00",
+          "exit_ts": "2026-07-15 00:27:00",
+          "direction": "short",
+          "entry": 6102.533,
+          "exit": 6152.533,
+          "lots": 15,
+          "pnl": -768.38
+        },
+        {
+          "entry_ts": "2026-07-15 00:27:00",
+          "exit_ts": "2026-07-15 01:27:00",
+          "direction": "short",
+          "entry": 6020.046,
+          "exit": 6160.347,
+          "lots": 15,
+          "pnl": -2122.79
+        },
+        {
+          "entry_ts": "2026-07-15 02:27:00",
+          "exit_ts": "2026-07-16 00:27:00",
+          "direction": "short",
+          "entry": 6031.164,
+          "exit": 6171.465,
+          "lots": 15,
+          "pnl": -2122.82
+        },
+        {
+          "entry_ts": "2026-07-16 00:27:00",
+          "exit_ts": "2026-07-16 07:27:00",
+          "direction": "short",
+          "entry": 6066.918,
+          "exit": 6206.358,
+          "lots": 15,
+          "pnl": -2110.0
+        },
+        {
+          "entry_ts": "2026-07-16 22:27:00",
+          "exit_ts": "2026-07-18 11:27:00",
+          "direction": "short",
+          "entry": 6078.522,
+          "exit": 6217.962,
+          "lots": 14,
+          "pnl": -1969.37
+        },
+        {
+          "entry_ts": "2026-07-20 01:27:00",
+          "exit_ts": "2026-07-20 05:27:00",
+          "direction": "short",
+          "entry": 6162.273,
+          "exit": 6304.178,
+          "lots": 14,
+          "pnl": -2004.13
+        },
+        {
+          "entry_ts": "2026-07-20 05:27:00",
+          "exit_ts": "2026-07-20 15:27:00",
+          "direction": "short",
+          "entry": 6165.79,
+          "exit": 6307.695,
+          "lots": 13,
+          "pnl": -1860.99
+        },
+        {
+          "entry_ts": "2026-07-20 23:27:00",
+          "exit_ts": "2026-07-28 19:27:00",
+          "direction": "short",
+          "entry": 6165.348,
+          "exit": 6031.537,
+          "lots": 13,
+          "pnl": 1723.69
+        },
+        {
+          "entry_ts": "2026-07-28 19:27:00",
+          "exit_ts": "2026-07-31 18:27:00",
+          "direction": "short",
+          "entry": 5942.731,
+          "exit": 5992.731,
+          "lots": 14,
+          "pnl": -716.71
+        },
+        {
+          "entry_ts": "2026-07-31 20:27:00",
+          "exit_ts": "2026-08-01 04:27:00",
+          "direction": "short",
+          "entry": 5849.024,
+          "exit": 5979.873,
+          "lots": 15,
+          "pnl": -1980.47
+        },
+        {
+          "entry_ts": "2026-08-03 02:27:00",
+          "exit_ts": "2026-08-03 15:27:00",
+          "direction": "short",
+          "entry": 5766.55,
+          "exit": 5897.261,
+          "lots": 15,
+          "pnl": -1978.16
+        },
+        {
+          "entry_ts": "2026-08-03 15:27:00",
+          "exit_ts": "2026-08-06 23:27:00",
+          "direction": "short",
+          "entry": 5794.217,
+          "exit": 5844.217,
+          "lots": 14,
+          "pnl": -716.29
+        },
+        {
+          "entry_ts": "2026-08-07 02:27:00",
+          "exit_ts": "2026-08-07 14:27:00",
+          "direction": "short",
+          "entry": 5678.475,
+          "exit": 5815.504,
+          "lots": 13,
+          "pnl": -1796.31
+        },
+        {
+          "entry_ts": "2026-08-10 17:27:00",
+          "exit_ts": "2026-08-10 20:27:00",
+          "direction": "short",
+          "entry": 5890.049,
+          "exit": 6027.757,
+          "lots": 13,
+          "pnl": -1805.7
+        },
+        {
+          "entry_ts": "2026-08-10 20:27:00",
+          "exit_ts": "2026-08-11 05:27:00",
+          "direction": "short",
+          "entry": 5906.327,
+          "exit": 6044.035,
+          "lots": 12,
+          "pnl": -1666.84
+        },
+        {
+          "entry_ts": "2026-08-11 16:27:00",
+          "exit_ts": "2026-08-11 19:27:00",
+          "direction": "short",
+          "entry": 5943.273,
+          "exit": 6087.287,
+          "lots": 11,
+          "pnl": -1597.38
+        },
+        {
+          "entry_ts": "2026-08-12 01:27:00",
+          "exit_ts": "2026-08-12 07:27:00",
+          "direction": "short",
+          "entry": 5968.163,
+          "exit": 6111.544,
+          "lots": 11,
+          "pnl": -1590.48
+        },
+        {
+          "entry_ts": "2026-08-12 22:27:00",
+          "exit_ts": "2026-08-13 00:27:00",
+          "direction": "short",
+          "entry": 6055.284,
+          "exit": 6198.665,
+          "lots": 11,
+          "pnl": -1590.67
+        },
+        {
+          "entry_ts": "2026-08-13 09:27:00",
+          "exit_ts": "2026-08-13 10:27:00",
+          "direction": "short",
+          "entry": 6083.541,
+          "exit": 6224.251,
+          "lots": 11,
+          "pnl": -1561.34
+        },
+        {
+          "entry_ts": "2026-08-13 10:27:00",
+          "exit_ts": "2026-08-13 20:27:00",
+          "direction": "short",
+          "entry": 6100.76,
+          "exit": 6241.47,
+          "lots": 11,
+          "pnl": -1561.38
+        },
+        {
+          "entry_ts": "2026-08-14 06:27:00",
+          "exit_ts": "2026-08-14 09:27:00",
+          "direction": "short",
+          "entry": 6096.082,
+          "exit": 6239.421,
+          "lots": 10,
+          "pnl": -1445.73
+        },
+        {
+          "entry_ts": "2026-08-14 10:27:00",
+          "exit_ts": "2026-08-14 14:27:00",
+          "direction": "short",
+          "entry": 6115.025,
+          "exit": 6258.364,
+          "lots": 10,
+          "pnl": -1445.76
+        },
+        {
+          "entry_ts": "2026-08-17 00:27:00",
+          "exit_ts": "2026-08-17 03:27:00",
+          "direction": "short",
+          "entry": 6076.532,
+          "exit": 6221.112,
+          "lots": 9,
+          "pnl": -1312.29
+        },
+        {
+          "entry_ts": "2026-08-17 06:27:00",
+          "exit_ts": "2026-08-17 10:27:00",
+          "direction": "short",
+          "entry": 6101.915,
+          "exit": 6246.495,
+          "lots": 9,
+          "pnl": -1312.34
+        },
+        {
+          "entry_ts": "2026-08-18 04:27:00",
+          "exit_ts": "2026-08-18 07:27:00",
+          "direction": "short",
+          "entry": 6165.203,
+          "exit": 6307.426,
+          "lots": 9,
+          "pnl": -1291.23
+        },
+        {
+          "entry_ts": "2026-08-18 22:27:00",
+          "exit_ts": "2026-08-19 02:27:00",
+          "direction": "short",
+          "entry": 6220.947,
+          "exit": 6363.17,
+          "lots": 9,
+          "pnl": -1291.33
+        },
+        {
+          "entry_ts": "2026-08-19 18:27:00",
+          "exit_ts": "2026-08-20 00:27:00",
+          "direction": "short",
+          "entry": 6244.175,
+          "exit": 6384.178,
+          "lots": 9,
+          "pnl": -1271.39
+        },
+        {
+          "entry_ts": "2026-08-20 04:27:00",
+          "exit_ts": "2026-08-21 03:27:00",
+          "direction": "short",
+          "entry": 6256.948,
+          "exit": 6393.627,
+          "lots": 9,
+          "pnl": -1241.5
+        },
+        {
+          "entry_ts": "2026-08-25 02:27:00",
+          "exit_ts": "2026-08-26 00:27:00",
+          "direction": "short",
+          "entry": 6404.548,
+          "exit": 6533.857,
+          "lots": 10,
+          "pnl": -1306.03
+        },
+        {
+          "entry_ts": "2026-08-26 23:27:00",
+          "exit_ts": "2026-08-27 00:27:00",
+          "direction": "short",
+          "entry": 6477.221,
+          "exit": 6605.49,
+          "lots": 10,
+          "pnl": -1295.77
+        },
+        {
+          "entry_ts": "2026-08-27 00:27:00",
+          "exit_ts": "2026-08-27 11:27:00",
+          "direction": "short",
+          "entry": 6473.254,
+          "exit": 6605.101,
+          "lots": 9,
+          "pnl": -1198.39
+        },
+        {
+          "entry_ts": "2026-08-27 12:27:00",
+          "exit_ts": "2026-08-27 17:27:00",
+          "direction": "short",
+          "entry": 6453.416,
+          "exit": 6585.263,
+          "lots": 9,
+          "pnl": -1198.35
+        },
+        {
+          "entry_ts": "2026-08-27 17:27:00",
+          "exit_ts": "2026-08-28 04:27:00",
+          "direction": "short",
+          "entry": 6474.019,
+          "exit": 6605.865,
+          "lots": 9,
+          "pnl": -1198.39
+        },
+        {
+          "entry_ts": "2026-08-28 11:27:00",
+          "exit_ts": "2026-08-28 14:27:00",
+          "direction": "short",
+          "entry": 6475.177,
+          "exit": 6607.493,
+          "lots": 8,
+          "pnl": -1069.0
+        },
+        {
+          "entry_ts": "2026-08-28 14:27:00",
+          "exit_ts": "2026-08-28 18:27:00",
+          "direction": "short",
+          "entry": 6471.602,
+          "exit": 6603.919,
+          "lots": 8,
+          "pnl": -1068.99
+        },
+        {
+          "entry_ts": "2026-08-28 18:27:00",
+          "exit_ts": "2026-08-29 13:27:00",
+          "direction": "short",
+          "entry": 6488.518,
+          "exit": 6620.834,
+          "lots": 8,
+          "pnl": -1069.02
+        },
+        {
+          "entry_ts": "2026-08-31 00:27:00",
+          "exit_ts": "2026-08-31 01:27:00",
+          "direction": "short",
+          "entry": 6432.849,
+          "exit": 6564.273,
+          "lots": 8,
+          "pnl": -1061.79
+        },
+        {
+          "entry_ts": "2026-08-31 04:27:00",
+          "exit_ts": "2026-08-31 05:27:00",
+          "direction": "short",
+          "entry": 6430.736,
+          "exit": 6562.16,
+          "lots": 8,
+          "pnl": -1061.78
+        },
+        {
+          "entry_ts": "2026-08-31 05:27:00",
+          "exit_ts": "2026-08-31 07:27:00",
+          "direction": "short",
+          "entry": 6417.149,
+          "exit": 6548.573,
+          "lots": 8,
+          "pnl": -1061.76
+        },
+        {
+          "entry_ts": "2026-08-31 08:27:00",
+          "exit_ts": "2026-08-31 09:27:00",
+          "direction": "short",
+          "entry": 6438.726,
+          "exit": 6570.15,
+          "lots": 7,
+          "pnl": -929.07
+        },
+        {
+          "entry_ts": "2026-08-31 10:27:00",
+          "exit_ts": "2026-08-31 14:27:00",
+          "direction": "short",
+          "entry": 6433.959,
+          "exit": 6565.383,
+          "lots": 7,
+          "pnl": -929.07
+        },
+        {
+          "entry_ts": "2026-08-31 14:27:00",
+          "exit_ts": "2026-08-31 20:27:00",
+          "direction": "short",
+          "entry": 6439.664,
+          "exit": 6571.088,
+          "lots": 7,
+          "pnl": -929.07
+        },
+        {
+          "entry_ts": "2026-08-31 20:27:00",
+          "exit_ts": "2026-08-31 23:27:00",
+          "direction": "short",
+          "entry": 6451.508,
+          "exit": 6582.932,
+          "lots": 7,
+          "pnl": -929.09
+        },
+        {
+          "entry_ts": "2026-09-01 00:27:00",
+          "exit_ts": "2026-09-01 15:27:00",
+          "direction": "short",
+          "entry": 6477.227,
+          "exit": 6608.886,
+          "lots": 7,
+          "pnl": -930.78
+        },
+        {
+          "entry_ts": "2026-09-02 05:27:00",
+          "exit_ts": "2026-09-02 08:27:00",
+          "direction": "short",
+          "entry": 6493.97,
+          "exit": 6622.349,
+          "lots": 7,
+          "pnl": -907.83
+        },
+        {
+          "entry_ts": "2026-09-02 08:27:00",
+          "exit_ts": "2026-09-02 09:27:00",
+          "direction": "short",
+          "entry": 6482.435,
+          "exit": 6610.813,
+          "lots": 7,
+          "pnl": -907.82
+        },
+        {
+          "entry_ts": "2026-09-02 11:27:00",
+          "exit_ts": "2026-09-02 14:27:00",
+          "direction": "short",
+          "entry": 6463.911,
+          "exit": 6592.289,
+          "lots": 6,
+          "pnl": -778.11
+        },
+        {
+          "entry_ts": "2026-09-02 17:27:00",
+          "exit_ts": "2026-09-02 18:27:00",
+          "direction": "short",
+          "entry": 6467.932,
+          "exit": 6596.311,
+          "lots": 6,
+          "pnl": -778.11
+        },
+        {
+          "entry_ts": "2026-09-02 19:27:00",
+          "exit_ts": "2026-09-04 06:27:00",
+          "direction": "short",
+          "entry": 6464.655,
+          "exit": 6593.034,
+          "lots": 6,
+          "pnl": -778.11
+        },
+        {
+          "entry_ts": "2026-09-04 08:27:00",
+          "exit_ts": "2026-09-05 18:27:00",
+          "direction": "short",
+          "entry": 6479.452,
+          "exit": 6529.452,
+          "lots": 6,
+          "pnl": -307.81
+        },
+        {
+          "entry_ts": "2026-09-07 09:27:00",
+          "exit_ts": "2026-09-07 12:27:00",
+          "direction": "short",
+          "entry": 6509.257,
+          "exit": 6641.778,
+          "lots": 6,
+          "pnl": -803.02
+        },
+        {
+          "entry_ts": "2026-09-07 14:27:00",
+          "exit_ts": "2026-09-07 16:27:00",
+          "direction": "short",
+          "entry": 6511.314,
+          "exit": 6643.835,
+          "lots": 5,
+          "pnl": -669.18
+        },
+        {
+          "entry_ts": "2026-09-07 16:27:00",
+          "exit_ts": "2026-09-07 22:27:00",
+          "direction": "short",
+          "entry": 6522.261,
+          "exit": 6654.782,
+          "lots": 5,
+          "pnl": -669.19
+        },
+        {
+          "entry_ts": "2026-09-08 14:27:00",
+          "exit_ts": "2026-09-08 17:27:00",
+          "direction": "short",
+          "entry": 6527.503,
+          "exit": 6658.829,
+          "lots": 5,
+          "pnl": -663.22
+        },
+        {
+          "entry_ts": "2026-09-08 17:27:00",
+          "exit_ts": "2026-09-08 19:27:00",
+          "direction": "short",
+          "entry": 6538.817,
+          "exit": 6670.143,
+          "lots": 5,
+          "pnl": -663.23
+        },
+        {
+          "entry_ts": "2026-09-09 07:27:00",
+          "exit_ts": "2026-09-09 14:27:00",
+          "direction": "short",
+          "entry": 6535.447,
+          "exit": 6668.11,
+          "lots": 5,
+          "pnl": -669.92
+        },
+        {
+          "entry_ts": "2026-09-09 21:27:00",
+          "exit_ts": "2026-09-10 01:27:00",
+          "direction": "short",
+          "entry": 6558.489,
+          "exit": 6691.152,
+          "lots": 5,
+          "pnl": -669.94
+        },
+        {
+          "entry_ts": "2026-09-10 22:27:00",
+          "exit_ts": "2026-09-12 13:27:00",
+          "direction": "short",
+          "entry": 6561.226,
+          "exit": 6448.35,
+          "lots": 5,
+          "pnl": 557.88
+        },
+        {
+          "entry_ts": "2026-09-14 00:27:00",
+          "exit_ts": "2026-09-16 01:27:00",
+          "direction": "short",
+          "entry": 6340.825,
+          "exit": 6225.335,
+          "lots": 5,
+          "pnl": 571.17
+        },
+        {
+          "entry_ts": "2026-10-06 03:27:00",
+          "exit_ts": "2026-10-06 14:27:00",
+          "direction": "short",
+          "entry": 4902.141,
+          "exit": 5040.273,
+          "lots": 5,
+          "pnl": -695.63
+        },
+        {
+          "entry_ts": "2026-10-06 18:27:00",
+          "exit_ts": "2026-10-06 23:27:00",
+          "direction": "short",
+          "entry": 4886.949,
+          "exit": 5025.08,
+          "lots": 4,
+          "pnl": -556.49
+        },
+        {
+          "entry_ts": "2026-10-06 23:27:00",
+          "exit_ts": "2026-10-10 04:27:00",
+          "direction": "short",
+          "entry": 4916.617,
+          "exit": 4790.353,
+          "lots": 4,
+          "pnl": 501.17
+        },
+        {
+          "entry_ts": "2026-10-12 00:27:00",
+          "exit_ts": "2026-10-14 11:27:00",
+          "direction": "short",
+          "entry": 4528.464,
+          "exit": 4408.465,
+          "lots": 5,
+          "pnl": 595.52
+        },
+        {
+          "entry_ts": "2026-10-14 11:27:00",
+          "exit_ts": "2026-10-14 18:27:00",
+          "direction": "short",
+          "entry": 4320.567,
+          "exit": 4452.923,
+          "lots": 5,
+          "pnl": -666.17
+        },
+        {
+          "entry_ts": "2026-10-14 20:27:00",
+          "exit_ts": "2026-10-16 23:27:00",
+          "direction": "short",
+          "entry": 4313.948,
+          "exit": 4199.236,
+          "lots": 5,
+          "pnl": 569.31
+        },
+        {
+          "entry_ts": "2026-10-16 23:27:00",
+          "exit_ts": "2026-10-17 02:27:00",
+          "direction": "short",
+          "entry": 4114.158,
+          "exit": 4243.518,
+          "lots": 5,
+          "pnl": -650.98
+        },
+        {
+          "entry_ts": "2026-10-19 01:27:00",
+          "exit_ts": "2026-10-22 01:27:00",
+          "direction": "short",
+          "entry": 3958.223,
+          "exit": 3846.476,
+          "lots": 5,
+          "pnl": 554.83
+        },
+        {
+          "entry_ts": "2026-11-25 01:27:00",
+          "exit_ts": "2026-11-25 21:27:00",
+          "direction": "long",
+          "entry": 1866.869,
+          "exit": 1733.953,
+          "lots": 5,
+          "pnl": -666.38
+        },
+        {
+          "entry_ts": "2026-11-26 01:27:00",
+          "exit_ts": "2026-11-26 16:27:00",
+          "direction": "long",
+          "entry": 1833.624,
+          "exit": 1696.148,
+          "lots": 4,
+          "pnl": -551.31
+        },
+        {
+          "entry_ts": "2026-11-26 22:27:00",
+          "exit_ts": "2026-11-27 10:27:00",
+          "direction": "long",
+          "entry": 1805.049,
+          "exit": 1667.574,
+          "lots": 4,
+          "pnl": -551.29
+        },
+        {
+          "entry_ts": "2026-11-30 11:27:00",
+          "exit_ts": "2026-12-01 06:27:00",
+          "direction": "long",
+          "entry": 1650.164,
+          "exit": 1516.635,
+          "lots": 4,
+          "pnl": -535.38
+        },
+        {
+          "entry_ts": "2026-12-01 20:27:00",
+          "exit_ts": "2026-12-03 05:27:00",
+          "direction": "long",
+          "entry": 1602.009,
+          "exit": 1462.496,
+          "lots": 4,
+          "pnl": -559.28
+        },
+        {
+          "entry_ts": "2026-12-03 22:27:00",
+          "exit_ts": "2026-12-04 17:27:00",
+          "direction": "long",
+          "entry": 1539.638,
+          "exit": 1400.979,
+          "lots": 4,
+          "pnl": -555.81
+        }
+      ]
+    }
+  ]
+}
