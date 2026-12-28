@@ -14,7 +14,7 @@ data:
     h1: 260
     m15: 300
     m5: 300
-  tqsdk_timeout_sec: 90
+  tqsdk_timeout_sec: 300
 
 screening:
   top_n: 8

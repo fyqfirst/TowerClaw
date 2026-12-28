@@ -136,7 +136,7 @@ def fetch_tqsdk(products: list[dict], settings: dict) -> tuple[list[dict], dict]
                     series.append((p, main_sym, tf, df))
             quotes = {p["product"].lower(): api.get_quote(actual) for p, actual in selected}
 
-        deadline = time.time() + 45
+        deadline = time.time() + 180
         while time.time() < deadline:
             with redirect_stdout(io.StringIO()):
                 api.wait_update()
