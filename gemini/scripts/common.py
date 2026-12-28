@@ -13,6 +13,9 @@ from zoneinfo import ZoneInfo
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+# macOS 系统代理会导致 requests 访问部分行情域名超时，统一直连（不影响 curl/浏览器）
+os.environ.setdefault("NO_PROXY", "*")
+os.environ.setdefault("no_proxy", "*")
 CONFIG_DIR = ROOT / "config"
 DATA_DIR = ROOT / "data"
 SNAPSHOT_DIR = DATA_DIR / "snapshots"
