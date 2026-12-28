@@ -75,3 +75,20 @@ def health_check(db_path: Optional[str] = None) -> Dict[str, Any]:
         "scheduler": {"last_jobs": jobs},
         "warnings": warnings,
     }
+
+
+def main() -> int:
+    import argparse
+    import json
+
+    from .common import to_jsonable
+
+    parser = argparse.ArgumentParser(description="TowerClaw health check")
+    parser.add_argument("--json", action="store_true", default=True)
+    parser.parse_args()
+    print(json.dumps(to_jsonable(health_check()), ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
