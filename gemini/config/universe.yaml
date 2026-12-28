@@ -1,0 +1,71 @@
+# 国内五大交易所活跃商品期货产品目录
+# multiplier = 合约乘数, tick = 最小变动价位, night = 是否有夜盘
+# 运行时优先采用 TqSdk 行情返回的乘数/最小变动价位，本表为兜底
+products:
+  # ---------- SHFE ----------
+  - {exchange: SHFE, product: cu, name: 沪铜, sector: 有色, multiplier: 5, tick: 10, night: true}
+  - {exchange: SHFE, product: al, name: 沪铝, sector: 有色, multiplier: 5, tick: 5, night: true}
+  - {exchange: SHFE, product: zn, name: 沪锌, sector: 有色, multiplier: 5, tick: 5, night: true}
+  - {exchange: SHFE, product: pb, name: 沪铅, sector: 有色, multiplier: 5, tick: 5, night: true}
+  - {exchange: SHFE, product: ni, name: 沪镍, sector: 有色, multiplier: 1, tick: 10, night: true}
+  - {exchange: SHFE, product: sn, name: 沪锡, sector: 有色, multiplier: 1, tick: 10, night: true}
+  - {exchange: SHFE, product: ao, name: 氧化铝, sector: 有色, multiplier: 20, tick: 1, night: true}
+  - {exchange: SHFE, product: au, name: 沪金, sector: 贵金属, multiplier: 1000, tick: 0.02, night: true}
+  - {exchange: SHFE, product: ag, name: 沪银, sector: 贵金属, multiplier: 15, tick: 1, night: true}
+  - {exchange: SHFE, product: rb, name: 螺纹钢, sector: 黑色, multiplier: 10, tick: 1, night: true}
+  - {exchange: SHFE, product: hc, name: 热轧卷板, sector: 黑色, multiplier: 10, tick: 1, night: true}
+  - {exchange: SHFE, product: ss, name: 不锈钢, sector: 黑色, multiplier: 5, tick: 5, night: true}
+  - {exchange: SHFE, product: fu, name: 燃料油, sector: 能源, multiplier: 10, tick: 1, night: true}
+  - {exchange: SHFE, product: bu, name: 石油沥青, sector: 能源, multiplier: 10, tick: 1, night: true}
+  - {exchange: SHFE, product: ru, name: 天然橡胶, sector: 化工, multiplier: 10, tick: 5, night: true}
+  - {exchange: SHFE, product: br, name: 丁二烯橡胶, sector: 化工, multiplier: 5, tick: 5, night: true}
+  - {exchange: SHFE, product: sp, name: 纸浆, sector: 化工, multiplier: 10, tick: 2, night: true}
+  # ---------- DCE ----------
+  - {exchange: DCE, product: a, name: 豆一, sector: 油脂油料, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: b, name: 豆二, sector: 油脂油料, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: m, name: 豆粕, sector: 油脂油料, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: y, name: 豆油, sector: 油脂油料, multiplier: 10, tick: 2, night: true}
+  - {exchange: DCE, product: p, name: 棕榈油, sector: 油脂油料, multiplier: 10, tick: 2, night: true}
+  - {exchange: DCE, product: c, name: 玉米, sector: 农产品, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: cs, name: 玉米淀粉, sector: 农产品, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: jd, name: 鸡蛋, sector: 农产品, multiplier: 10, tick: 1, night: false}
+  - {exchange: DCE, product: lh, name: 生猪, sector: 农产品, multiplier: 16, tick: 5, night: false}
+  - {exchange: DCE, product: l, name: 塑料, sector: 化工, multiplier: 5, tick: 1, night: true}
+  - {exchange: DCE, product: v, name: PVC, sector: 化工, multiplier: 5, tick: 1, night: true}
+  - {exchange: DCE, product: pp, name: 聚丙烯, sector: 化工, multiplier: 5, tick: 1, night: true}
+  - {exchange: DCE, product: j, name: 焦炭, sector: 黑色, multiplier: 100, tick: 0.5, night: true}
+  - {exchange: DCE, product: jm, name: 焦煤, sector: 黑色, multiplier: 60, tick: 0.5, night: true}
+  - {exchange: DCE, product: i, name: 铁矿石, sector: 黑色, multiplier: 100, tick: 0.5, night: true}
+  - {exchange: DCE, product: eg, name: 乙二醇, sector: 化工, multiplier: 10, tick: 1, night: true}
+  - {exchange: DCE, product: eb, name: 苯乙烯, sector: 化工, multiplier: 5, tick: 1, night: true}
+  - {exchange: DCE, product: pg, name: 液化石油气, sector: 能源, multiplier: 20, tick: 1, night: true}
+  - {exchange: DCE, product: lg, name: 原木, sector: 农产品, multiplier: 90, tick: 0.5, night: true}
+  # ---------- CZCE ----------
+  - {exchange: CZCE, product: CF, name: 棉花, sector: 软商品, multiplier: 5, tick: 5, night: true}
+  - {exchange: CZCE, product: CY, name: 棉纱, sector: 软商品, multiplier: 5, tick: 5, night: true}
+  - {exchange: CZCE, product: SR, name: 白糖, sector: 软商品, multiplier: 10, tick: 1, night: true}
+  - {exchange: CZCE, product: TA, name: PTA, sector: 化工, multiplier: 5, tick: 2, night: true}
+  - {exchange: CZCE, product: MA, name: 甲醇, sector: 化工, multiplier: 10, tick: 1, night: true}
+  - {exchange: CZCE, product: FG, name: 玻璃, sector: 化工, multiplier: 20, tick: 1, night: true}
+  - {exchange: CZCE, product: SA, name: 纯碱, sector: 化工, multiplier: 20, tick: 1, night: true}
+  - {exchange: CZCE, product: RM, name: 菜粕, sector: 油脂油料, multiplier: 10, tick: 1, night: true}
+  - {exchange: CZCE, product: OI, name: 菜油, sector: 油脂油料, multiplier: 10, tick: 1, night: true}
+  - {exchange: CZCE, product: PK, name: 花生, sector: 油脂油料, multiplier: 5, tick: 2, night: true}
+  - {exchange: CZCE, product: SF, name: 硅铁, sector: 黑色, multiplier: 5, tick: 2, night: true}
+  - {exchange: CZCE, product: SM, name: 锰硅, sector: 黑色, multiplier: 5, tick: 2, night: true}
+  - {exchange: CZCE, product: UR, name: 尿素, sector: 化工, multiplier: 20, tick: 1, night: true}
+  - {exchange: CZCE, product: AP, name: 苹果, sector: 农产品, multiplier: 10, tick: 1, night: false}
+  - {exchange: CZCE, product: CJ, name: 红枣, sector: 农产品, multiplier: 5, tick: 5, night: false}
+  - {exchange: CZCE, product: PX, name: 对二甲苯, sector: 化工, multiplier: 5, tick: 2, night: true}
+  - {exchange: CZCE, product: SH, name: 烧碱, sector: 化工, multiplier: 30, tick: 1, night: true}
+  - {exchange: CZCE, product: PR, name: 瓶片, sector: 化工, multiplier: 15, tick: 2, night: true}
+  # ---------- INE ----------
+  - {exchange: INE, product: sc, name: 原油, sector: 能源, multiplier: 1000, tick: 0.1, night: true}
+  - {exchange: INE, product: lu, name: 低硫燃料油, sector: 能源, multiplier: 10, tick: 1, night: true}
+  - {exchange: INE, product: nr, name: 20号胶, sector: 化工, multiplier: 10, tick: 5, night: true}
+  - {exchange: INE, product: bc, name: 国际铜, sector: 有色, multiplier: 5, tick: 10, night: true}
+  - {exchange: INE, product: ec, name: 集运指数欧线, sector: 航运, multiplier: 50, tick: 0.1, night: false}
+  # ---------- GFEX ----------
+  - {exchange: GFEX, product: si, name: 工业硅, sector: 新能源金属, multiplier: 5, tick: 5, night: true}
+  - {exchange: GFEX, product: lc, name: 碳酸锂, sector: 新能源金属, multiplier: 1, tick: 50, night: true}
+  - {exchange: GFEX, product: ps, name: 多晶硅, sector: 新能源金属, multiplier: 3, tick: 5, night: true}
