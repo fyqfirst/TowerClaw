@@ -14,7 +14,13 @@
     "bash": {
       "*": "ask",
       ".venv/bin/python -m futures_ai.*": "allow",
-      ".venv/bin/python -m pytest*": "allow"
+      "./.venv/bin/python -m futures_ai.*": "allow",
+      "*&& .venv/bin/python -m futures_ai.*": "allow",
+      "*&& ./.venv/bin/python -m futures_ai.*": "allow",
+      ".venv/bin/python -m pytest*": "allow",
+      "./.venv/bin/python -m pytest*": "allow",
+      "*&& .venv/bin/python -m pytest*": "allow",
+      "*&& ./.venv/bin/python -m pytest*": "allow"
     }
   }
 }
