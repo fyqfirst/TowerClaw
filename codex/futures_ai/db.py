@@ -3,9 +3,16 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
 from . import config as C
+
+_INITIALIZED: set = set()
+
+
+def _key(path: Optional[str] = None) -> str:
+    return str(Path(path or str(C.db_path())).resolve())
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -184,26 +191,30 @@ CREATE TABLE IF NOT EXISTS meta (
 
 def _ro(path: Optional[str] = None) -> sqlite3.Connection:
     p = path or str(C.db_path())
-    conn = sqlite3.connect(p)
+    conn = sqlite3.connect(p, timeout=20.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=20000")
     return conn
 
 
 def init_db(path: Optional[str] = None) -> None:
     C.ensure_dirs()
     p = path or str(C.db_path())
-    conn = sqlite3.connect(p)
+    conn = sqlite3.connect(p, timeout=20.0)
     try:
         conn.executescript(SCHEMA)
         conn.commit()
     finally:
         conn.close()
+    _INITIALIZED.add(_key(p))
 
 
 @contextmanager
 def connect(path: Optional[str] = None) -> Iterator[sqlite3.Connection]:
-    init_db(path)
-    conn = _ro(path)
+    p = path or str(C.db_path())
+    if _key(p) not in _INITIALIZED:
+        init_db(p)
+    conn = _ro(p)
     try:
         yield conn
         conn.commit()
