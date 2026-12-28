@@ -36,6 +36,9 @@ SINA_MARK_ALIASES = {
 
 
 def _ak():
+    from .net import apply_timeout
+
+    apply_timeout(10.0)
     import akshare as ak
 
     return ak

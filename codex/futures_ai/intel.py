@@ -32,7 +32,14 @@ NEWS_KEYWORDS = [
 ]
 
 
+def _apply_timeout():
+    from .net import apply_timeout
+
+    apply_timeout(10.0)
+
+
 def fetch_foreign() -> Dict[str, Any]:
+    _apply_timeout()
     import akshare as ak
 
     symbols = ",".join(f["symbol"] for f in FOREIGN_SYMBOLS)
