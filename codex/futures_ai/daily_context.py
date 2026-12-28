@@ -12,7 +12,7 @@ from . import common as U
 from . import config as C
 from . import daily_review as DR
 from . import db as D
-from . import ledger as LEDGER
+from . import risk as RISK
 from . import signal_manager as SM
 
 
@@ -86,7 +86,15 @@ def build_next_day_context(for_date: Optional[str] = None, db_path: Optional[str
                     "lots": s.get("lots"), "status": s.get("status"), "outcome": s.get("outcome"),
                 })
 
-        positions = LEDGER.positions_summary(db_path=db_path)
+        rules = C.load_rules()
+        acct = RISK.account_state(conn, rules)
+        open_views = [RISK.position_market_view(conn, p, rules) for p in RISK.open_positions(conn)]
+        positions = {
+            "ok": True, "generated_at": C.now_iso(), "count": len(open_views), "positions": open_views,
+            "total_unrealized_pnl": round(sum(float(v.get("unrealized_pnl") or 0.0) for v in open_views), 2),
+            "total_margin_used": round(sum(float(v.get("margin_used") or 0.0) for v in open_views), 2),
+            "account": acct,
+        }
         recent = _recent_reviews(conn, for_date, limit=5)
 
         # recent performance + consecutive losses

@@ -233,9 +233,6 @@ def generate_trade_recommendations(
 
         approved = [r for r in recommendations if r["verdict"] == "APPROVED"]
         top_pick = max(approved, key=lambda r: abs(float(r.get("score") or 0.0))) if approved else None
-        context = None
-        if include_context:
-            context = CTX.build_next_day_context(fd, db_path=db_path, persist=True)
 
         out = {
             "ok": True, "ready": True, "generated_at": generated,
@@ -259,12 +256,17 @@ def generate_trade_recommendations(
                     "daily_drawdown_circuit_pct": rules["risk"]["daily_drawdown_circuit_pct"],
                 },
             },
-            "context": context,
             "screened": {"funnel": screened.get("funnel"), "as_of": screened.get("as_of")},
         }
+
+    context = None
+    if include_context:
+        context = CTX.build_next_day_context(fd, db_path=db_path, persist=True)
+    out["context"] = context
+    with D.connect(db_path) as conn:
         D.save_snapshot(conn, "advice_latest", out, as_of=generated)
-        U.save_json(C.snapshots_dir() / "advice_latest.json", out)
-        return out
+    U.save_json(C.snapshots_dir() / "advice_latest.json", out)
+    return out
 
 
 def _strategy_name(direction: str) -> str:

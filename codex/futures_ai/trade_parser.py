@@ -51,7 +51,7 @@ def cn_int(token: str) -> Optional[int]:
     return None
 
 
-NUM_TOKEN = r"(?:\d+(?:\.\d+)?|[零一二两三四五六七八九十]+)"
+NUM_TOKEN = r"(\d+(?:\.\d+)?|[零一二两三四五六七八九十]+)"
 
 
 def _normalize(text: str) -> str:
