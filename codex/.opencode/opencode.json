@@ -12,7 +12,7 @@
       "futures_ai/risk.py": "deny"
     },
     "bash": {
-      "*": "ask",
+      "*": "allow",
       ".venv/bin/python -m futures_ai.*": "allow",
       "./.venv/bin/python -m futures_ai.*": "allow",
       "*&& .venv/bin/python -m futures_ai.*": "allow",
