@@ -155,6 +155,8 @@ def evaluate(quote: dict, kls: dict[str, pd.DataFrame], settings: dict) -> dict 
         flags.append(f"ATR波动率{atr_pct:.2f}%偏高")
     if not quote.get("night", True):
         flags.append("无夜盘")
+    if quote.get("price_source") == "daily_close":
+        flags.append("盘前/非交易时点参考收盘价")
     if not timing_ok:
         flags.append("5m未共振")
 

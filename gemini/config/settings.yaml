@@ -15,6 +15,7 @@ data:
     m15: 300
     m5: 300
   tqsdk_timeout_sec: 300
+  tqsdk_batch_size: 10
 
 screening:
   top_n: 8

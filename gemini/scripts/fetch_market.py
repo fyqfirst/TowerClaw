@@ -94,119 +94,131 @@ def fetch_tqsdk(products: list[dict], settings: dict) -> tuple[list[dict], dict]
         from tqsdk import TqApi, TqAuth
     bars_cfg = settings["data"]["kline_bars"]
     margin_default = float(settings["strategy"].get("default_margin_ratio", 0.12))
+    batch_size = int(settings["data"].get("tqsdk_batch_size", 10))
+    ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
+    session = session_by_time()
 
     def _timeout_handler(signum, frame):
-        raise TimeoutError("TqSdk 连接超时")
+        raise TimeoutError("TqSdk 请求超时")
 
     old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
-    signal.alarm(int(settings["data"].get("tqsdk_timeout_sec", 90)))
-    api = None
-    klines_out: dict[str, dict[str, pd.DataFrame]] = {}
+    actual_map: dict[str, str] | None = None
+    out: list[dict] = []
+    klines_out: dict = {}
+    batches = [products[i:i + batch_size] for i in range(0, len(products), batch_size)]
     try:
-        with redirect_stdout(io.StringIO()):
-            api = TqApi(auth=TqAuth(user, pwd))
-            cont_symbols = list(api.query_cont_quotes() or [])
-        actual_map: dict[str, str] = {}
-        for s in cont_symbols:
-            parts = str(s).split(".")
-            if len(parts) != 2:
-                continue
-            ex, code = parts
-            prod = "".join(ch for ch in code if ch.isalpha()).lower()
-            actual_map[prod] = str(s)
-
-        selected = []
-        for p in products:
-            prod = p["product"].lower()
-            if prod not in actual_map:
-                continue
-            actual = actual_map[prod]
-            if not actual.upper().startswith(p["exchange"].upper() + "."):
-                continue
-            selected.append((p, actual))
-
-        series: list[tuple[dict, str, str, pd.DataFrame]] = []
-        with redirect_stdout(io.StringIO()):
-            for p, actual in selected:
-                ex_part, code_part = actual.split(".", 1)
-                prod_code = "".join(ch for ch in code_part if ch.isalpha())
-                main_sym = f"KQ.m@{ex_part}.{prod_code}"
-                for tf, dur in TIMEFRAMES.items():
-                    df = api.get_kline_serial(main_sym, dur, data_length=int(bars_cfg.get(tf, 300)))
-                    series.append((p, main_sym, tf, df))
-            quotes = {p["product"].lower(): api.get_quote(actual) for p, actual in selected}
-
-        deadline = time.time() + 180
-        while time.time() < deadline:
-            with redirect_stdout(io.StringIO()):
-                api.wait_update()
-            ready = True
-            for q in quotes.values():
-                if _q(q, "last_price") is None:
-                    ready = False
-                    break
-            if ready and all(len(df) > 0 and df["close"].iloc[-1] == df["close"].iloc[-1] for _, _, _, df in series):
-                break
-            time.sleep(0.1)
-
-        ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
-        session = session_by_time()
-        out: list[dict] = []
-        for p, actual in selected:
-            prod = p["product"].lower()
-            q = quotes[prod]
-            kls = {}
-            for pp, sym, tf, df in series:
-                if pp["product"].lower() != prod:
+        for bi, batch in enumerate(batches, 1):
+            t_batch = time.time()
+            api = None
+            selected: list[tuple[dict, str]] = []
+            try:
+                signal.alarm(90)
+                with redirect_stdout(io.StringIO()):
+                    api = TqApi(auth=TqAuth(user, pwd))
+                    if actual_map is None:
+                        cont_symbols = list(api.query_cont_quotes() or [])
+                if actual_map is None:
+                    actual_map = {}
+                    for s in cont_symbols:
+                        parts = str(s).split(".")
+                        if len(parts) == 2:
+                            prod = "".join(ch for ch in parts[1] if ch.isalpha()).lower()
+                            actual_map[prod] = str(s)
+                for p in batch:
+                    actual = actual_map.get(p["product"].lower())
+                    if actual and actual.upper().startswith(p["exchange"].upper() + "."):
+                        selected.append((p, actual))
+                if not selected:
                     continue
-                norm = _norm_kline(df, tf)
-                if norm is not None and len(norm) > 0:
-                    kls[tf] = norm
-                    klines_out[prod] = {**klines_out.get(prod, {}), tf: norm}
-            last = _q(q, "last_price")
-            pre_close = _q(q, "pre_close") or _q(q, "settlement")
-            if last is None:
-                continue
-            multiplier = _q(q, "volume_multiple") or float(p.get("multiplier") or 1)
-            tick = _q(q, "price_tick") or float(p.get("tick") or 1)
-            bid = _q(q, "bid_price1") or last
-            ask = _q(q, "ask_price1") or last
-            out.append({
-                "ts": ts,
-                "trade_date": ts[:10],
-                "session": session,
-                "source": "tqsdk",
-                "product": prod,
-                "exchange": p["exchange"],
-                "symbol": actual.split(".")[-1],
-                "name": p["name"],
-                "sector": p["sector"],
-                "last_price": last,
-                "pre_close": pre_close,
-                "change_pct": ((last / pre_close - 1) * 100) if pre_close else None,
-                "volume": _q(q, "volume"),
-                "open_interest": _q(q, "open_interest"),
-                "bid_price": bid,
-                "ask_price": ask,
-                "open": _q(q, "open"),
-                "high": _q(q, "high"),
-                "low": _q(q, "low"),
-                "settlement": _q(q, "settlement"),
-                "multiplier": multiplier,
-                "tick_size": tick,
-                "margin_ratio": margin_default,
-                "night": bool(p.get("night", True)),
-            })
-        return out, klines_out
+                quotes = {}
+                series = []
+                with redirect_stdout(io.StringIO()):
+                    for p, actual in selected:
+                        quotes[p["product"].lower()] = api.get_quote(actual)
+                    for p, actual in selected:
+                        ex_part, code_part = actual.split(".", 1)
+                        prod_code = "".join(ch for ch in code_part if ch.isalpha())
+                        main_sym = f"KQ.m@{ex_part}.{prod_code}"
+                        for tf, dur in TIMEFRAMES.items():
+                            df = api.get_kline_serial(main_sym, dur, data_length=int(bars_cfg.get(tf, 300)))
+                            series.append((p, main_sym, tf, df))
+                deadline = time.time() + 35
+                while time.time() < deadline:
+                    with redirect_stdout(io.StringIO()):
+                        api.wait_update()
+                    ready = True
+                    for _p, _sym, _tf, df in series:
+                        try:
+                            v = float(df["close"].iloc[-1])
+                            if not np.isfinite(v):
+                                ready = False
+                                break
+                        except Exception:
+                            ready = False
+                            break
+                    if ready:
+                        break
+                    time.sleep(0.1)
+                per_prod: dict[str, dict[str, pd.DataFrame]] = {}
+                for p, _sym, tf, df in series:
+                    norm = _norm_kline(df, tf)
+                    if norm is not None and len(norm) > 0:
+                        per_prod.setdefault(p["product"].lower(), {})[tf] = norm
+                for p, actual in selected:
+                    prod = p["product"].lower()
+                    kls = per_prod.get(prod, {})
+                    if not kls:
+                        continue
+                    klines_out[prod] = kls
+                    q = quotes.get(prod)
+                    last = _q(q, "last_price")
+                    price_source = "last_price"
+                    if last is None and "daily" in kls:
+                        last = float(kls["daily"]["close"].iloc[-1])
+                        price_source = "daily_close"
+                    if last is None:
+                        continue
+                    pre_close = _q(q, "pre_close") or _q(q, "settlement")
+                    if pre_close is None and "daily" in kls and len(kls["daily"]) > 1:
+                        pre_close = float(kls["daily"]["close"].iloc[-2])
+                    multiplier = _q(q, "volume_multiple") or float(p.get("multiplier") or 1)
+                    tick = _q(q, "price_tick") or float(p.get("tick") or 1)
+                    bid = _q(q, "bid_price1") or last
+                    ask = _q(q, "ask_price1") or last
+                    daily_last = kls.get("daily")
+                    volume = _q(q, "volume")
+                    oi = _q(q, "open_interest")
+                    if daily_last is not None and len(daily_last) > 0:
+                        volume = volume if volume is not None else float(daily_last["volume"].iloc[-1])
+                        oi = oi if oi is not None else float(daily_last["open_interest"].iloc[-1])
+                    out.append({
+                        "ts": ts, "trade_date": ts[:10], "session": session, "source": "tqsdk",
+                        "product": prod, "exchange": p["exchange"],
+                        "symbol": actual.split(".")[-1], "name": p["name"], "sector": p["sector"],
+                        "last_price": float(last), "pre_close": float(pre_close) if pre_close is not None else None,
+                        "change_pct": ((float(last) / float(pre_close) - 1) * 100) if pre_close else None,
+                        "volume": volume, "open_interest": oi,
+                        "bid_price": bid, "ask_price": ask,
+                        "open": _q(q, "open"), "high": _q(q, "high"), "low": _q(q, "low"),
+                        "settlement": _q(q, "settlement"),
+                        "multiplier": multiplier, "tick_size": tick, "margin_ratio": margin_default,
+                        "night": bool(p.get("night", True)), "price_source": price_source,
+                    })
+                log(f"TqSdk 批次 {bi}/{len(batches)} 品种={len(selected)} 用时={time.time() - t_batch:.1f}s")
+            finally:
+                signal.alarm(0)
+                if api is not None:
+                    try:
+                        with redirect_stdout(io.StringIO()):
+                            api.close()
+                    except Exception:
+                        pass
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, old_handler)
-        if api is not None:
-            try:
-                with redirect_stdout(io.StringIO()):
-                    api.close()
-            except Exception:
-                pass
+    if not out:
+        raise RuntimeError("TqSdk 未返回任何行情")
+    return out, klines_out
 
 
 def fetch_akshare(products: list[dict], settings: dict) -> tuple[list[dict], dict]:
