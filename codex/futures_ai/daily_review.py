@@ -379,6 +379,12 @@ def _build_markdown(doc: Dict[str, Any]) -> str:
     for s in doc["improvements"]:
         lines.append("- " + s)
     lines.append("")
+    lines.append("## 十、AI 复盘解读（模型仅做文字解读，不参与任何数字计算）")
+    if doc.get("ai_narrative"):
+        lines.append(doc["ai_narrative"])
+    else:
+        lines.append("- 模型未配置或已降级，本复盘为确定性摘要。")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -479,6 +485,12 @@ def run_daily_review(date: Optional[str] = None, db_path: Optional[str] = None) 
             "error_analysis": errors,
             "improvements": improvements,
             "disclaimer": "本复盘由确定性 Python 计算；不构成投资建议；系统不包含自动下单。",
+        }
+        doc["ai_narrative"] = _llm_narrative(doc)
+        doc["llm_status"] = {
+            "configured": bool((LLM.status() or {}).get("configured")),
+            "model": (LLM.status() or {}).get("model"),
+            "degraded": bool((LLM.status() or {}).get("degraded")),
         }
 
         year, month = date[:4], date[5:7]

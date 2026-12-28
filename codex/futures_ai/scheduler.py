@@ -20,6 +20,7 @@ from . import daily_review as DR
 from . import db as D
 from . import market_data as MD
 from . import intel as INTEL
+from . import maintenance as MAINT
 from . import screener as SCREEN
 from . import trade_advisor as ADVISOR
 
