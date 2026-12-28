@@ -142,10 +142,10 @@ def fetch_tqsdk(products: list[dict], settings: dict) -> tuple[list[dict], dict]
                         for tf, dur in TIMEFRAMES.items():
                             df = api.get_kline_serial(main_sym, dur, data_length=int(bars_cfg.get(tf, 300)))
                             series.append((p, main_sym, tf, df))
-                deadline = time.time() + 35
+                deadline = time.time() + 25
                 while time.time() < deadline:
                     with redirect_stdout(io.StringIO()):
-                        api.wait_update()
+                        api.wait_update(deadline=time.time() + 1.0)
                     ready = True
                     for _p, _sym, _tf, df in series:
                         try:
@@ -158,7 +158,6 @@ def fetch_tqsdk(products: list[dict], settings: dict) -> tuple[list[dict], dict]
                             break
                     if ready:
                         break
-                    time.sleep(0.1)
                 per_prod: dict[str, dict[str, pd.DataFrame]] = {}
                 for p, _sym, tf, df in series:
                     norm = _norm_kline(df, tf)
