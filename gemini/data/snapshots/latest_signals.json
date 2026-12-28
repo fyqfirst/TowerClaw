@@ -1,14 +1,14 @@
 {
-  "ts": "2026-12-28 21:26:41",
+  "ts": "2026-12-28 21:53:45",
   "trade_date": "2026-12-28",
-  "session": "night",
+  "session": "day",
   "source": "demo",
   "is_demo": true,
   "universe_count": 62,
-  "candidate_count": 57,
+  "candidate_count": 62,
   "selected_count": 8,
   "skipped": {
-    "夜盘过滤": 5,
+    "夜盘过滤": 0,
     "流动性": 0,
     "临近交割": 0,
     "K线不足/无信号": 0
@@ -17,7 +17,7 @@
   "rule_top_n": 8,
   "signals": [
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -44,10 +44,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 9
+      "id": 17
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -74,10 +74,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 10
+      "id": 18
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -104,10 +104,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 11
+      "id": 19
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -134,10 +134,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 12
+      "id": 20
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -164,10 +164,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 13
+      "id": 21
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -194,10 +194,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 14
+      "id": 22
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -224,10 +224,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 15
+      "id": 23
     },
     {
-      "ts": "2026-12-28 21:26:40",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -254,7 +254,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 16
+      "id": 24
     }
   ]
 }

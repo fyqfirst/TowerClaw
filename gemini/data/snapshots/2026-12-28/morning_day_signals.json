@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-28 21:26:05",
+  "ts": "2026-12-28 21:53:45",
   "trade_date": "2026-12-28",
   "session": "day",
   "source": "demo",
@@ -17,7 +17,7 @@
   "rule_top_n": 8,
   "signals": [
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -44,10 +44,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 1
+      "id": 17
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -74,10 +74,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 2
+      "id": 18
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -104,10 +104,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 3
+      "id": 19
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -134,10 +134,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 4
+      "id": 20
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -164,10 +164,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 5
+      "id": 21
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -194,10 +194,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 6
+      "id": 22
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -224,10 +224,10 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 7
+      "id": 23
     },
     {
-      "ts": "2026-12-28 21:26:05",
+      "ts": "2026-12-28 21:53:45",
       "trade_date": "2026-12-28",
       "session": "night",
       "source": "demo",
@@ -254,7 +254,7 @@
       "flags": "",
       "risk_status": "pending",
       "is_demo": true,
-      "id": 8
+      "id": 24
     }
   ]
 }
