@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-28 21:26:05",
+  "ts": "2026-12-28 21:53:45",
   "trade_date": "2026-12-28",
   "session": "night",
   "source": "demo",
@@ -139,6 +139,48 @@
     {
       "category": "news",
       "title": "全球财经快讯-东方财富",
+      "content": "美股存储板块短线走低 闪迪跌超6%",
+      "time": "2026-12-28 21:50:36",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "美参议院民主党领袖谴责对古巴军事打击 称国会事先未获征询",
+      "time": "2026-12-28 21:48:10",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "赛意信息携手华为共建制造行业智算中心 加速工业AI落地",
+      "time": "2026-12-28 21:38:58",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "摩尔线程：拟发布新产品 尚未形成销售收入",
+      "time": "2026-12-28 21:31:00",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "云眼视界终止北交所IPO",
+      "time": "2026-12-28 21:29:30",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "墨西哥坎昆飞往古巴哈瓦那的航班被取消",
+      "time": "2026-12-28 21:29:16",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
       "content": "美国航空取消24个往返古巴航班",
       "time": "2026-12-28 21:19:47",
       "source": "akshare:stock_news_global_em"
@@ -146,50 +188,8 @@
     {
       "category": "news",
       "title": "全球财经快讯-东方财富",
-      "content": "Strategy上周未买入比特币 回购2.43亿美元STRC优先股",
-      "time": "2026-12-28 21:12:22",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "美国国会参议院民主党领袖舒默：特朗普未出示证据证明对古巴发动军事打击的合理性",
-      "time": "2026-12-28 21:12:09",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "特朗普：古巴方面告诉卢比奥他们希望“实现和平”",
-      "time": "2026-12-28 21:10:46",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "国家能源局：决定将16个赛马平台认定为国家能源局研发创新平台",
-      "time": "2026-12-28 21:07:29",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "光模块涨价了？业内反馈：这种物料一直紧缺",
-      "time": "2026-12-28 21:02:12",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "福建将加快探索建设两岸共同市场",
-      "time": "2026-12-28 21:01:33",
-      "source": "akshare:stock_news_global_em"
-    },
-    {
-      "category": "news",
-      "title": "全球财经快讯-东方财富",
-      "content": "12月28日东方财富财经晚报（附新闻联播）",
-      "time": "2026-12-28 21:00:25",
+      "content": "SemiAnalysis展望2027年：AI交易或迎通缩冲击 CPU出货增速有望比肩GPU",
+      "time": "2026-12-28 21:19:22",
       "source": "akshare:stock_news_global_em"
     }
   ],
