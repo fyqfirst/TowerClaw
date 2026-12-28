@@ -59,6 +59,7 @@ backtest:
   fee_rate: 0.0001
   risk_per_trade_pct: 1.5
   initial_equity: 100000
+  products: [rb, i, cu, au, ag, sc, m, y, p, TA, MA, lc]
 
 review:
   dir: data/reviews
