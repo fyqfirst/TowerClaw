@@ -126,6 +126,33 @@
     return h + '</tbody></table></div>';
   }
 
+  function candlestick(series) {
+    if (!series || !series.length) return '<div class="muted small">无数据</div>';
+    const w = 320, h = 128, padX = 4, padTop = 8, padBot = 6;
+    const highs = series.map(p => Number(p.h)).filter(v => !isNaN(v));
+    const lows = series.map(p => Number(p.l)).filter(v => !isNaN(v));
+    if (!highs.length || !lows.length) return '<div class="muted small">无数据</div>';
+    const max = Math.max.apply(null, highs), min = Math.min.apply(null, lows);
+    const span = (max - min) || 1;
+    const step = series.length > 1 ? (w - padX * 2) / (series.length - 1) : 0;
+    const bw = Math.max(1.2, Math.min(7, step * 0.62));
+    const y = (v) => padTop + (h - padTop - padBot) * (1 - (v - min) / span);
+    let svg = '<svg class="kline" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">';
+    series.forEach((p, i) => {
+      const o = Number(p.o), c = Number(p.c), hi = Number(p.h), lo = Number(p.l);
+      if (isNaN(o) || isNaN(c) || isNaN(hi) || isNaN(lo)) return;
+      const x = series.length > 1 ? padX + i * step : w / 2;
+      const up = c >= o;
+      const col = up ? '#37d0a4' : '#f05d5e';
+      svg += '<line x1="' + x.toFixed(1) + '" y1="' + y(hi).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + y(lo).toFixed(1) + '" stroke="' + col + '" stroke-width="1"/>';
+      const top = Math.min(y(o), y(c));
+      const bh = Math.max(1, Math.abs(y(o) - y(c)));
+      svg += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + col + '"/>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
   function sparkline(series) {
     if (!series || !series.length) return '<div class="muted small">无数据</div>';
     const vals = series.map(p => Number(p.c)).filter(v => !isNaN(v));
@@ -165,8 +192,12 @@
       const acct = d.account || {};
       $('chip-equity').textContent = '权益 ' + fmt(acct.equity, 0);
       const pnl = $('chip-pnl');
-      pnl.textContent = '今日盈亏 ' + fmt(acct.day_pnl, 0) + '（实现·合并）';
-      pnl.className = 'chip ' + (Number(acct.day_pnl || 0) >= 0 ? 'ok' : 'bad');
+      const ps = d.pnl_split || {};
+      const manNet = ((ps.manual || {}).realized_pnl_net);
+      const papNet = ((ps.paper || {}).realized_pnl_net);
+      pnl.textContent = '人工申报 ' + fmt(manNet, 2) + ' · 建议模拟 ' + fmt(papNet, 2);
+      pnl.className = 'chip';
+      pnl.title = '分账口径：manual=人工申报成交账本；paper=交易建议模拟表现，两者不混算';
       $('chip-pos').textContent = '持仓 ' + (acct.open_positions || 0) + ' 笔';
       const h = d.health || {};
       const warn = (h.warnings || []);
@@ -191,6 +222,7 @@
       '<div class="chat-input"><textarea id="chat-input" placeholder="例如：今天行情怎么样？给我下单建议。 / 我在 3500 价格开了 2 手 RB 多单，帮我记账。"></textarea><button id="chat-send" class="btn primary">发送</button></div>' +
       '</div>' +
       '<div>' +
+      '<div class="card mb12" id="assistant-account"><div class="card-title">账户与行情状态</div><div class="muted small"><span class="spinner"></span> 加载…</div></div>' +
       '<div class="card mb12"><div class="card-title">一句话示例 <span class="card-sub">点击填入</span></div><div class="quick" id="quick-btns">' +
       ['今天行情怎么样？给我下单建议。', '帮我查看现在持仓情况。', '我的账户权益和盈亏怎么样？', '查看昨天复盘', '系统健康状态'].map(q => '<button class="btn" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
       '</div></div>' +
