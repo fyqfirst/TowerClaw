@@ -329,7 +329,7 @@ def fetch_demo(products: list[dict], settings: dict) -> tuple[list[dict], dict]:
         out.append({
             "ts": ts, "trade_date": ts[:10], "session": session, "source": "demo",
             "product": prod, "exchange": p["exchange"],
-            "symbol": f"{prod_raw.upper()}2610" if prod_raw in {"CF", "TA", "SR", "MA", "FG", "SA", "RM", "OI", "SF", "SM", "UR", "AP", "CJ", "PK", "PX", "SH", "PR"} else f"{prod_raw.lower()}2610",
+            "symbol": f"{prod_raw}2705" if p["exchange"] == "CZCE" else f"{prod_raw.lower()}2705",
             "name": p["name"], "sector": p["sector"],
             "last_price": last, "pre_close": float(prev_bar["close"]),
             "change_pct": (last / float(prev_bar["close"]) - 1) * 100,
