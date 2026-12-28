@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md"],
+  "skills": {
+    "paths": [".opencode/skills"]
+  },
+  "permission": {
+    "edit": {
+      "*": "allow",
+      "config/risk_rules.yaml": "deny",
+      "config/risk_rules.sha256": "deny",
+      "futures_ai/risk.py": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      ".venv/bin/python -m futures_ai.*": "allow",
+      ".venv/bin/python -m pytest*": "allow"
+    }
+  }
+}
