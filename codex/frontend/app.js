@@ -626,12 +626,22 @@
         $('manual-result').innerHTML = '<div class="banner"><span class="spinner"></span> 解析并记账…</div>';
         try {
           const r = await api('/api/ledger/manual', { method: 'POST', body: JSON.stringify({ message: text, client_msg_id: newId() }) });
-          if (!r.ok) $('manual-result').innerHTML = '<div class="banner banner-warn">' + esc(r.question || r.error || '未记录') + '</div>';
-          else if (r.duplicate) $('manual-result').innerHTML = '<div class="banner banner-warn">重复消息，未重复记账（' + esc(r.event_id) + '）</div>';
-          else $('manual-result').innerHTML = '<div class="banner banner-ok">已记录 ' + esc(r.event_id) + ' · ' + esc(r.event_type) + ' · ' + esc(r.root) + ' ' + esc(r.lots || '') + ' 手 · 手续费 ' + fmt(r.fee, 2) + ' 元</div>';
+          let html;
+          if (!r.ok) html = '<div class="banner banner-warn">' + esc(r.question || r.error || '未记录') + '</div>';
+          else if (r.duplicate) html = '<div class="banner banner-warn">重复消息，未重复记账（' + esc(r.event_id) + '）</div>';
+          else html = '<div class="banner banner-ok">已记录 ' + esc(r.event_id) + ' · ' + esc(r.event_type) + ' · ' + esc(r.root) + ' ' + esc(r.lots || '') + ' 手 · 手续费 ' + fmt(r.fee, 2) + ' 元</div>';
+          const box = $('manual-result');
+          if (box) box.innerHTML = html;
           refreshStats();
-          setTimeout(() => renderLedger(), 900);
-        } catch (e) { $('manual-result').innerHTML = errorBox(e); }
+          // 仅在确实入账后刷新列表；追问/重复/失败时保留提示和输入，避免被整页重绘冲掉
+          if (r.ok && !r.duplicate) {
+            setTimeout(async () => {
+              await renderLedger();
+              const b = $('manual-result');
+              if (b) b.innerHTML = html;
+            }, 900);
+          }
+        } catch (e) { const b = $('manual-result'); if (b) b.innerHTML = errorBox(e); }
       });
     } catch (e) { c.innerHTML = errorBox(e); }
   }
