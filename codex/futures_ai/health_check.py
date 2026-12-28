@@ -25,7 +25,18 @@ def health_check(db_path: Optional[str] = None) -> Dict[str, Any]:
         audit = AUDIT.verify_audit_chain(conn)
     integrity = RISK.rules_integrity()
     llm_status = LLM.status()
+    pmap = C.product_map()
+    specs = C.load_specs()
+    missing_specs = sorted([r for r in pmap if r not in specs])
+    config_check = {
+        "products": len(pmap), "specs": len(specs),
+        "missing_specs": missing_specs,
+        "fees_file_exists": (C.CONFIG_DIR / "fees.yaml").exists(),
+        "sectors": len(C.load_sectors().get("sectors", {})),
+    }
     ov = MQ.get_market_overview(db_path)
+    if missing_specs:
+        warnings.append("合约参数缺失: %s" % ", ".join(missing_specs))
     if ov.get("data_status") != "ok":
         warnings.append("行情数据状态: %s" % ov.get("data_status"))
     if not ov.get("ready_for_advice"):
@@ -58,6 +69,7 @@ def health_check(db_path: Optional[str] = None) -> Dict[str, Any]:
             "macro_count": len(ov.get("macro_events") or []),
         },
         "risk_rules": {"integrity": integrity.get("status"), "path": str(C.rules_path())},
+        "config_check": config_check,
         "llm": llm_status,
         "audit": audit,
         "scheduler": {"last_jobs": jobs},

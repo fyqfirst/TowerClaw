@@ -5,6 +5,8 @@ Read-only market/research endpoints; all writes go through controlled services
 """
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,6 +27,7 @@ from . import hermes_gateway as HG
 from . import intel as INTEL
 from . import ledger as LEDGER
 from . import llm as LLM
+from . import maintenance as MAINT
 from . import market_data as MD
 from . import market_query as MQ
 from . import risk as RISK
@@ -145,6 +148,19 @@ def create_app() -> FastAPI:
                 "not_ready_reasons": ov.get("not_ready_reasons"),
             },
             "account": acct,
+            "pnl_split": {
+                "manual": {
+                    "realized_pnl_net": ((acct.get("books") or {}).get("manual") or {}).get("realized_pnl_net"),
+                    "unrealized_pnl": acct.get("unrealized_pnl"),
+                    "equity": ((acct.get("books") or {}).get("manual") or {}).get("equity"),
+                    "label": "人工申报账本",
+                },
+                "paper": {
+                    "realized_pnl_net": ((acct.get("books") or {}).get("paper") or {}).get("realized_pnl_net"),
+                    "equity": ((acct.get("books") or {}).get("paper") or {}).get("equity"),
+                    "label": "建议模拟表现",
+                },
+            },
             "positions": pos_views,
             "signals": today_signals,
             "advice_snapshot": adv_snap.get("payload") if adv_snap else None,
@@ -194,6 +210,14 @@ def create_app() -> FastAPI:
     def advice_generate():
         return ADVISOR.generate_trade_recommendations()
 
+    @app.post("/api/signals/{signal_id}/cancel")
+    def signal_cancel(signal_id: str):
+        with D.connect() as conn:
+            res = SM.cancel_signal(conn, signal_id, reason="manual cancel from workbench", actor="workbench")
+        if not res.get("ok"):
+            raise HTTPException(status_code=400, detail=res.get("error") or "取消失败")
+        return res
+
     # ---------- Risk / portfolio / ledger ----------
     @app.get("/api/risk")
     def risk_center():
@@ -202,9 +226,11 @@ def create_app() -> FastAPI:
             acct = RISK.account_state(conn, rules)
             integrity = RISK.rules_integrity()
             advice_snap = D.load_snapshot(conn, "advice_latest")
+            corr = RISK.sector_correlation(conn)
         return {
             "integrity": integrity,
             "account": acct,
+            "sector_correlation": corr,
             "thresholds": {
                 "max_risk_per_trade_pct": rules["risk"]["max_risk_per_trade_pct"],
                 "max_total_margin_pct": rules["risk"]["max_total_margin_pct"],
@@ -270,6 +296,22 @@ def create_app() -> FastAPI:
         return {
             "health": h,
             "jobs": SCH.job_status(limit=20),
+            "schedule": SCH.schedule_overview(),
+            "services": {
+                "api": "running",
+                "python": sys.version.split()[0],
+                "pid": os.getpid(),
+                "platform": sys.platform,
+                "llm": LLM.status(),
+                "services": [
+                    {"name": "hermes_gateway", "status": "ready", "role": "统一入口/意图调度"},
+                    {"name": "market_query/market_data", "status": "ready", "role": "真实行情与时效校验"},
+                    {"name": "trade_advisor/screener/risk", "status": "ready", "role": "研究/反向校验/硬风控"},
+                    {"name": "trade_parser/ledger", "status": "ready", "role": "自然语言解析与人工账本"},
+                    {"name": "daily_review/daily_context", "status": "ready", "role": "自动复盘与次日上下文"},
+                    {"name": "scheduler", "status": "ready", "role": "launchd 定时任务"},
+                ],
+            },
             "audit": audit,
             "audit_chain": audit_verify,
             "config": {
@@ -277,9 +319,18 @@ def create_app() -> FastAPI:
                 "db_path": str(C.db_path()),
                 "risk_rules": str(C.rules_path()),
                 "llm": LLM.status(),
+                "config_check": h.get("config_check"),
             },
             "disclaimer": "系统不包含任何实盘自动下单接口；所有真实委托由账户持有人人工完成。",
         }
+
+    @app.post("/api/system/backup")
+    def system_backup():
+        return MAINT.backup_db()
+
+    @app.get("/api/system/maintenance")
+    def system_maintenance():
+        return MAINT.db_info()
 
     # ---------- frontend static ----------
     @app.get("/")

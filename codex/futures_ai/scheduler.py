@@ -49,11 +49,53 @@ def _step_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
     return CTX.build_next_day_context(for_date=ctx_date, db_path=ctx.get("db_path"), persist=True)
 
 
+def _step_backup(ctx: Dict[str, Any]) -> Dict[str, Any]:
+    return MAINT.backup_db(ctx.get("db_path"))
+
+
 JOBS: Dict[str, List[tuple]] = {
     "premarket": [("fetch_intel", _step_intel), ("fetch_market", _step_market), ("screen_universe", _step_screen)],
-    "postclose": [("daily_review", _step_review), ("build_next_day_context", _step_context)],
+    "postclose": [("daily_review", _step_review), ("build_next_day_context", _step_context), ("backup_db", _step_backup)],
     "night": [("fetch_intel", _step_intel), ("fetch_market", _step_market), ("screen_universe", _step_screen)],
 }
+
+SCHEDULES: Dict[str, Dict[str, Any]] = {
+    "premarket": {"label": "盘前准备", "time": "08:30", "hour": 8, "minute": 30,
+                  "steps": ["fetch_intel", "fetch_market", "screen_universe"]},
+    "postclose": {"label": "收盘复盘", "time": "15:15", "hour": 15, "minute": 15,
+                  "steps": ["daily_review", "build_next_day_context", "backup_db"]},
+    "night": {"label": "夜盘前", "time": "20:30", "hour": 20, "minute": 30,
+              "steps": ["fetch_intel", "fetch_market", "screen_universe"]},
+}
+
+
+def next_run(job_id: str, now: Optional[Any] = None) -> Optional[str]:
+    meta = SCHEDULES.get(job_id)
+    if not meta:
+        return None
+    now = now or C.now()
+    cand = now.replace(hour=int(meta["hour"]), minute=int(meta["minute"]), second=0, microsecond=0)
+    if cand <= now:
+        cand = cand + timedelta(days=1)
+    while cand.weekday() >= 5:
+        cand = cand + timedelta(days=1)
+    return cand.strftime("%Y-%m-%dT%H:%M:%S+08:00")
+
+
+def schedule_overview(db_path: Optional[str] = None) -> List[Dict[str, Any]]:
+    last_jobs = job_status(db_path, limit=60)
+    out = []
+    for jid, meta in SCHEDULES.items():
+        last = next((j for j in last_jobs if j["job_id"] == jid and j.get("finished_at")), None)
+        out.append({
+            "job_id": jid, "label": meta["label"], "time": meta["time"], "steps": meta["steps"],
+            "next_run": next_run(jid),
+            "last_run": None if not last else {
+                "run_key": last.get("run_key"), "started_at": last.get("started_at"),
+                "finished_at": last.get("finished_at"), "ok": last.get("ok"), "error": last.get("error"),
+            },
+        })
+    return out
 
 RUN_KEY_TEMPLATE = "{job_id}:{date}"
 
