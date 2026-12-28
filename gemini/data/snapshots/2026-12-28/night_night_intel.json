@@ -1,0 +1,201 @@
+{
+  "ts": "2026-12-28 21:26:41",
+  "trade_date": "2026-12-28",
+  "session": "night",
+  "source": "demo",
+  "is_demo": true,
+  "market_breadth": {
+    "up_count": 32,
+    "down_count": 30,
+    "flat_count": 0
+  },
+  "top_gainers": [
+    {
+      "product": "ru",
+      "name": "天然橡胶",
+      "sector": "化工",
+      "change_pct": 1.3,
+      "last_price": 5032.907641317341
+    },
+    {
+      "product": "zn",
+      "name": "沪锌",
+      "sector": "有色",
+      "change_pct": 1.16,
+      "last_price": 36793.77159145466
+    },
+    {
+      "product": "eb",
+      "name": "苯乙烯",
+      "sector": "化工",
+      "change_pct": 0.89,
+      "last_price": 5851.341712766053
+    },
+    {
+      "product": "ma",
+      "name": "甲醇",
+      "sector": "化工",
+      "change_pct": 0.89,
+      "last_price": 9395.017802707534
+    },
+    {
+      "product": "cj",
+      "name": "红枣",
+      "sector": "农产品",
+      "change_pct": 0.81,
+      "last_price": 8461.696704965665
+    }
+  ],
+  "top_losers": [
+    {
+      "product": "rm",
+      "name": "菜粕",
+      "sector": "油脂油料",
+      "change_pct": -1.28,
+      "last_price": 1777.3940919314527
+    },
+    {
+      "product": "ss",
+      "name": "不锈钢",
+      "sector": "黑色",
+      "change_pct": -1.15,
+      "last_price": 3738.766059760653
+    },
+    {
+      "product": "j",
+      "name": "焦炭",
+      "sector": "黑色",
+      "change_pct": -1.04,
+      "last_price": 2333.4999504958205
+    },
+    {
+      "product": "sc",
+      "name": "原油",
+      "sector": "能源",
+      "change_pct": -0.93,
+      "last_price": 304.12871810065235
+    },
+    {
+      "product": "px",
+      "name": "对二甲苯",
+      "sector": "化工",
+      "change_pct": -0.83,
+      "last_price": 6700.336950899388
+    }
+  ],
+  "sector_performance": [
+    {
+      "sector": "有色",
+      "avg_change_pct": 0.369,
+      "count": 8
+    },
+    {
+      "sector": "化工",
+      "avg_change_pct": 0.182,
+      "count": 17
+    },
+    {
+      "sector": "软商品",
+      "avg_change_pct": 0.169,
+      "count": 3
+    },
+    {
+      "sector": "新能源金属",
+      "avg_change_pct": -0.025,
+      "count": 3
+    },
+    {
+      "sector": "农产品",
+      "avg_change_pct": -0.098,
+      "count": 7
+    },
+    {
+      "sector": "贵金属",
+      "avg_change_pct": -0.111,
+      "count": 2
+    },
+    {
+      "sector": "能源",
+      "avg_change_pct": -0.156,
+      "count": 5
+    },
+    {
+      "sector": "黑色",
+      "avg_change_pct": -0.26,
+      "count": 8
+    },
+    {
+      "sector": "油脂油料",
+      "avg_change_pct": -0.402,
+      "count": 8
+    },
+    {
+      "sector": "航运",
+      "avg_change_pct": -0.492,
+      "count": 1
+    }
+  ],
+  "news": [
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "美国航空取消24个往返古巴航班",
+      "time": "2026-12-28 21:19:47",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "Strategy上周未买入比特币 回购2.43亿美元STRC优先股",
+      "time": "2026-12-28 21:12:22",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "美国国会参议院民主党领袖舒默：特朗普未出示证据证明对古巴发动军事打击的合理性",
+      "time": "2026-12-28 21:12:09",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "特朗普：古巴方面告诉卢比奥他们希望“实现和平”",
+      "time": "2026-12-28 21:10:46",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "国家能源局：决定将16个赛马平台认定为国家能源局研发创新平台",
+      "time": "2026-12-28 21:07:29",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "光模块涨价了？业内反馈：这种物料一直紧缺",
+      "time": "2026-12-28 21:02:12",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "福建将加快探索建设两岸共同市场",
+      "time": "2026-12-28 21:01:33",
+      "source": "akshare:stock_news_global_em"
+    },
+    {
+      "category": "news",
+      "title": "全球财经快讯-东方财富",
+      "content": "12月28日东方财富财经晚报（附新闻联播）",
+      "time": "2026-12-28 21:00:25",
+      "source": "akshare:stock_news_global_em"
+    }
+  ],
+  "manual_notes": "",
+  "unavailable": [
+    "期货资讯-上海金属网(futures_news_shmet) 不可用: _Timeout: ",
+    "全球财经快讯-财联社(stock_news_global_cls) 不可用: _Timeout: "
+  ]
+}
