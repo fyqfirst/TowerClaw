@@ -219,6 +219,15 @@ def parse_trade_message(
     missing: List[str] = []
 
     if action in ("OPEN", "ADD"):
+        if action == "ADD" and (not sym["root"] or not direction):
+            cand = _match_positions(positions, sym["root"], direction)
+            if len(cand) == 1:
+                pos = cand[0]
+                if not sym["root"]:
+                    sym = {"root": pos.get("root") or U.root_from_symbol(pos.get("symbol", "")),
+                           "contract": pos.get("contract") or pos.get("symbol"), "ambiguous": False}
+                if not direction:
+                    direction = str(pos.get("direction") or "").upper() or None
         if not sym["root"]:
             missing.append("品种")
         if not direction:
